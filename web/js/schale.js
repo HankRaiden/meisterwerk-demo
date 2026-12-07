@@ -1,0 +1,211 @@
+// Die Schale um alle Bildschirme: Seitenleiste, Kopfzeile, untere Leiste am
+// Handy. Der Bereich [data-app] ist die gezeigte Software; [data-demo] gehört
+// zur Demo und bleibt in jeder Sicht gleich.
+import { h, leere } from './dom.js';
+import { erlaubt } from './sichten.js';
+import { wortmarke, symbol, knopf } from './bausteine.js';
+import { zahl } from './format.js';
+
+const SICHT_NAMEN = [['inhaber', 'Inhaber'], ['team', 'Team'], ['kaeufer', 'Käufer']];
+
+// Gliederung der Software. name kann je Sicht verschieden sein.
+function gliederung(k) {
+  const team = k.zustand.sicht === 'team';
+  const schritte = k.stamm.schritte.map(schritt => ({
+    route: `schritt/${schritt.nr}`, nr: schritt.nr,
+    name: team ? schritt.werkzeug_name : schritt.satz, kurz: team ? schritt.werkzeug_name : schritt.kurz,
+  }));
+  return [
+    { id: 'start', titel: null, eintraege: [{ route: 'cockpit', name: 'Cockpit' }, { route: 'heute', name: 'Heute dran' }] },
+    { id: 'formel', titel: team ? 'Im Alltag' : 'Die Formel in fünf Schritten', eintraege: schritte },
+    { id: 'reife', titel: 'Verkaufsreife', eintraege: [
+      { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
+      { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
+    { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }] },
+  ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
+    .filter(gruppe => gruppe.eintraege.length);
+}
+
+const DEMO_NAMEN = { pakete: 'Pakete', kontakt: 'Kontakt', einordnung: 'Einordnung', 'meine-zahlen': 'Mit meinen Zahlen rechnen', ergebnis: 'Ihr Ergebnis' };
+
+// Die fünf Ziele der unteren Leiste am Handy, je Sicht.
+function fussziele(k) {
+  const sicht = k.zustand.sicht;
+  if (sicht === 'team') return [
+    { route: 'heute', name: 'Heute', symbol: 'heute', gruppe: 'start' },
+    { route: 'schritt/1', name: 'Vertretung', symbol: 'personen', nur: 'schritt/1' },
+    { route: 'schritt/2', name: 'Abläufe', symbol: 'liste', nur: 'schritt/2' }];
+  if (sicht === 'kaeufer') return [
+    { route: 'uebergabemappe', name: 'Mappe', symbol: 'mappe', gruppe: 'uebergabe' },
+    { route: 'schritt/1', name: 'Formel', symbol: 'formel', gruppe: 'formel' },
+    { route: 'kaeuferbrille', name: 'Käuferbrille', symbol: 'brille', gruppe: 'reife' }];
+  return [
+    { route: 'cockpit', name: 'Cockpit', symbol: 'cockpit', gruppe: 'start' },
+    { route: 'schritt/1', name: 'Formel', symbol: 'formel', gruppe: 'formel' },
+    { route: 'exit-score', name: 'Verkaufsreife', symbol: 'reife', gruppe: 'reife' },
+    { route: 'uebergabemappe', name: 'Übergabe', symbol: 'mappe', gruppe: 'uebergabe' }];
+}
+
+function findeOrt(k) {
+  for (const gruppe of gliederung(k)) {
+    const eintrag = gruppe.eintraege.find(e => e.route === k.route);
+    if (eintrag) return { gruppe, eintrag };
+  }
+  return { gruppe: null, eintrag: null };
+}
+
+export function zeichneSchale(el, k) {
+  leere(el);
+  el.removeAttribute('data-laden');
+
+  const leiste = h('aside', { class: 'leiste', id: 'leiste', 'aria-label': 'Navigation' },
+    h('div', { class: 'leiste-kopf' }, wortmarke('/'),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-icon leiste-zu', data: { aktion: 'leiste-zu' }, 'aria-label': 'Menü schließen' }, symbol('schliessen'))),
+    h('div', { class: 'leiste-sicht', data: { demo: true } },
+      h('span', { class: 'leiste-titel', id: 'sicht-titel' }, 'Wer schaut?'),
+      h('div', { class: 'seg sicht-schalter', role: 'radiogroup', 'aria-labelledby': 'sicht-titel' },
+        SICHT_NAMEN.map(([wert, name]) => h('label', { class: 'seg-opt' },
+          h('input', { type: 'radio', name: 'sicht', value: wert, onchange: () => k.speicher.aendere(z => { z.sicht = wert; }) }), name)))),
+    h('div', { data: { app: true }, class: 'leiste-app' },
+      h('div', { class: 'leiste-firma', data: { firma: true } }),
+      h('nav', { 'aria-label': 'Software', data: { gliederung: true } })),
+    h('div', { class: 'leiste-demo', data: { demo: true } },
+      h('span', { class: 'leiste-titel' }, 'Demo'),
+      h('nav', { 'aria-label': 'Demo', class: 'leiste-liste' },
+        h('a', { href: '#/pakete', data: { route: 'pakete' } }, 'Pakete'),
+        h('a', { href: '#/kontakt', data: { route: 'kontakt' } }, 'Kontakt'),
+        h('button', { type: 'button', data: { aktion: 'tour-starten' }, hidden: true }, 'Demo-Tour starten'),
+        h('button', { type: 'button', data: { aktion: 'demo-zuruecksetzen' } }, 'Demo zurücksetzen')),
+      h('p', { class: 'leiste-hinweis', data: { 'demo-hinweis': true } }, 'Das Beispielunternehmen ist erfunden. Ihre Eingaben bleiben in diesem Browser.'),
+      h('nav', { 'aria-label': 'Rechtliches', class: 'leiste-recht' },
+        h('a', { href: '#/einordnung', data: { route: 'einordnung' } }, 'Einordnung'),
+        h('a', { href: '/impressum' }, 'Impressum'), h('a', { href: '/datenschutz' }, 'Datenschutz'))));
+
+  const kopf = h('header', { class: 'kopf' },
+    h('div', { class: 'kopf-marke' }, wortmarke('/')),
+    h('nav', { class: 'krumen', 'aria-label': 'Sie sind hier', data: { app: true, krumen: true } }),
+    h('div', { class: 'kopf-rechts', data: { demo: true } },
+      h('button', { type: 'button', class: 'btn btn-secondary btn-icon', data: { aktion: 'schema' } }),
+      h('a', { class: 'btn btn-kontur', href: '#/kontakt' }, 'Kontakt')));
+
+  const buehne = h('div', { class: 'buehne' }, kopf,
+    h('nav', { class: 'unterleiste', 'aria-label': 'Bereich', data: { app: true, unterleiste: true } }),
+    h('main', { id: 'inhalt', data: { app: true }, tabindex: '-1' }));
+
+  const fuss = h('nav', { class: 'fussleiste', 'aria-label': 'Hauptbereiche', data: { app: true, fussleiste: true } });
+  const schleier = h('div', { class: 'schleier', data: { aktion: 'leiste-zu' }, hidden: true });
+  const meldung = h('div', { class: 'meldung', role: 'status', 'aria-live': 'polite', data: { meldung: true } });
+
+  el.append(leiste, schleier, buehne, fuss, meldung);
+
+  // Menü am Handy: öffnet die Seitenleiste als Schublade.
+  let zurueckZu = null;
+  const schliesse = () => {
+    if (!leiste.hasAttribute('data-offen')) return;
+    leiste.removeAttribute('data-offen'); schleier.hidden = true; buehne.inert = false; fuss.inert = false;
+    if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus();
+    zurueckZu = null;
+  };
+  const oeffne = ausloeser => {
+    zurueckZu = ausloeser; leiste.setAttribute('data-offen', ''); schleier.hidden = false; buehne.inert = true; fuss.inert = true;
+    leiste.querySelector('.leiste-zu').focus();
+  };
+
+  el.addEventListener('click', ereignis => {
+    const ziel = ereignis.target.closest('[data-aktion]');
+    if (ziel) {
+      const aktion = ziel.dataset.aktion;
+      if (aktion === 'mehr') oeffne(ziel);
+      if (aktion === 'leiste-zu') schliesse();
+      if (aktion === 'schema') k.speicher.aendere(z => { z.schema = document.documentElement.dataset.schema === 'dunkel' ? 'hell' : 'dunkel'; });
+      if (aktion === 'demo-zuruecksetzen') { k.speicher.setzeBeispielZurueck(); schliesse(); k.melde('Die Demo ist zurückgesetzt.'); }
+      if (aktion === 'tour-starten' && k.befehle.tourStarten) { schliesse(); k.befehle.tourStarten(); }
+      if (aktion === 'beispiel-zeigen') k.speicher.aendere(z => { z.modus = 'beispiel'; });
+      if (aktion === 'eigene-zeigen') k.speicher.aendere(z => { if (z.eigen) z.modus = 'eigen'; });
+    }
+    if (ereignis.target.closest('.leiste a')) schliesse();
+  });
+  document.addEventListener('keydown', ereignis => { if (ereignis.key === 'Escape') schliesse(); });
+
+  aktualisiereSchale(el, k);
+}
+
+export function aktualisiereSchale(el, k) {
+  const z = k.zustand;
+  const gruppen = gliederung(k);
+  const ort = findeOrt(k);
+
+  for (const feld of el.querySelectorAll('input[name="sicht"]')) feld.checked = feld.value === z.sicht;
+
+  // Firmenzeile und Einstieg in die eigenen Zahlen.
+  const firma = leere(el.querySelector('[data-firma]'));
+  const u = k.stamm.beispiel.unternehmen;
+  const eigen = k.lage.modus === 'eigen';
+  firma.append(
+    h('strong', null, eigen ? 'Ihr Unternehmen' : u.name),
+    h('span', null, eigen ? 'mit Ihren Zahlen gerechnet' : `${zahl(u.mitarbeitende)} Mitarbeitende · Beispiel`));
+  if (erlaubt(z.sicht, 'meine-zahlen')) {
+    firma.append(z.eigen
+      ? knopf(eigen ? 'Beispiel zeigen' : 'Meine Zahlen zeigen', { data: { aktion: eigen ? 'beispiel-zeigen' : 'eigene-zeigen' }, class: 'btn-klein' })
+      : h('a', { class: 'btn btn-secondary btn-klein', href: '#/meine-zahlen' }, 'Mit meinen Zahlen rechnen'));
+  }
+
+  // Gliederung der Software.
+  const nav = leere(el.querySelector('[data-gliederung]'));
+  for (const gruppe of gruppen) {
+    if (gruppe.titel) nav.append(h('span', { class: 'leiste-titel' }, gruppe.titel));
+    nav.append(h('ul', { class: 'leiste-liste' }, gruppe.eintraege.map(e => h('li', null,
+      h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null, data: { schritt: e.nr || null } },
+        e.nr ? h('span', { class: 'leiste-nr', 'aria-hidden': 'true' }, e.nr) : null, h('span', null, e.name))))));
+  }
+  for (const a of el.querySelectorAll('.leiste-demo a[data-route]')) {
+    if (a.dataset.route === k.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  el.querySelector('[data-aktion="tour-starten"]').hidden = !k.befehle.tourStarten;
+
+  // Brotkrumen.
+  const krumen = leere(el.querySelector('[data-krumen]'));
+  const name = ort.eintrag ? (ort.eintrag.nr && z.sicht !== 'team' ? `Schritt ${ort.eintrag.nr}` : ort.eintrag.name) : (DEMO_NAMEN[k.route] || '');
+  const oben = ort.gruppe && ort.gruppe.titel ? ort.gruppe.titel : (ort.eintrag ? null : 'Demo');
+  if (oben) krumen.append(h('span', { class: 'krumen-gruppe' }, oben), h('span', { class: 'krumen-trenner', 'aria-hidden': 'true' }, '/'));
+  krumen.append(h('span', { class: 'krumen-ort', 'aria-current': 'page' }, name));
+
+  // Unterleiste am Handy: Geschwister des offenen Bildschirms.
+  const unter = leere(el.querySelector('[data-unterleiste]'));
+  const geschwister = ort.gruppe && ort.gruppe.id !== 'start' && ort.gruppe.eintraege.length > 1 ? ort.gruppe.eintraege : [];
+  unter.hidden = !geschwister.length;
+  for (const e of geschwister) {
+    unter.append(h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null },
+      e.nr ? `${e.nr} · ${e.kurz}` : e.name));
+  }
+  const offen = unter.querySelector('[aria-current]');
+  if (offen && typeof offen.scrollIntoView === 'function') offen.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+  // Untere Leiste am Handy.
+  const fuss = leere(el.querySelector('[data-fussleiste]'));
+  for (const ziel of fussziele(k)) {
+    const aktiv = ziel.nur ? ziel.nur === k.route : (ort.gruppe && ort.gruppe.id === ziel.gruppe);
+    fuss.append(h('a', { href: `#/${ziel.route}`, 'aria-current': aktiv ? 'true' : null }, symbol(ziel.symbol), h('span', null, ziel.name)));
+  }
+  fuss.append(h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
+    'aria-current': !ort.eintrag ? 'true' : null }, symbol('mehr'), h('span', null, 'Mehr')));
+
+  // Hell/Dunkel.
+  const dunkel = document.documentElement.dataset.schema === 'dunkel';
+  const schalter = leere(el.querySelector('[data-aktion="schema"]'));
+  schalter.append(symbol(dunkel ? 'sonne' : 'mond'));
+  schalter.setAttribute('aria-label', dunkel ? 'Helles Farbschema einschalten' : 'Dunkles Farbschema einschalten');
+}
+
+// Kurze Rückmeldung am unteren Rand, auch für Vorleseprogramme.
+export function erzeugeMelder(el) {
+  let uhr = null;
+  return text => {
+    const feld = el.querySelector('[data-meldung]');
+    if (!feld) return;
+    feld.textContent = text;
+    feld.setAttribute('data-sichtbar', '');
+    clearTimeout(uhr);
+    uhr = setTimeout(() => { feld.removeAttribute('data-sichtbar'); feld.textContent = ''; }, 4500);
+  };
+}

@@ -1,0 +1,103 @@
+/* Gemeinsame Grundlage für Landingpage und Demo. Ergänzt industry.css um
+   das dunkle Farbschema, lesbare Akzentfarben, Tippflächen und die Wortmarke.
+   industry.css selbst bleibt unverändert. */
+
+:root {
+  color-scheme: light;
+  --akzent-text: var(--color-accent-700);
+  --akzent-flaeche: var(--color-accent-700);
+  --akzent-flaeche-hover: var(--color-accent-800);
+  --auf-akzent: #f4f6f9;
+  --text-leise: color-mix(in srgb, var(--color-text) 68%, var(--color-bg));
+  --linie: var(--color-divider);
+  --linie-fein: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --toenung: color-mix(in srgb, var(--color-text) 5%, transparent);
+  --akzent-toenung: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  --warnung: #8f4318;
+  --warnung-toenung: color-mix(in srgb, #b3541e 13%, transparent);
+  --raum-10: 34px;
+  --raum-12: 40.8px;
+  --raum-16: 54.4px;
+  --raum-24: 81.6px;
+  --kurve: cubic-bezier(0.2, 0, 0, 1);
+  --rand: clamp(16px, 4vw, 40px);
+}
+
+html[data-schema="dunkel"] {
+  color-scheme: dark;
+  --color-bg: #15181b;
+  --color-surface: #1d2125;
+  --color-text: #e3e6e9;
+  --color-accent: #86abd0;
+  --color-accent-2: #9ebbd8;
+  --color-divider: color-mix(in srgb, #e3e6e9 18%, transparent);
+  --akzent-text: #a6c6e5;
+  --akzent-flaeche: #8fb3d6;
+  --akzent-flaeche-hover: #a9c8e6;
+  --auf-akzent: #10151a;
+  --warnung: #e6a57c;
+  --warnung-toenung: color-mix(in srgb, #e6a57c 15%, transparent);
+  --shadow-sm: 0 0 0 1px color-mix(in srgb, #e3e6e9 10%, transparent);
+  --shadow-md: 0 0 0 1px color-mix(in srgb, #e3e6e9 10%, transparent), 0 6px 18px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 0 0 1px color-mix(in srgb, #e3e6e9 12%, transparent), 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 76px; }
+body { font-size: 16px; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+[hidden] { display: none !important; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: var(--akzent-text); }
+:focus-visible { outline: 2px solid var(--akzent-text); outline-offset: 2px; }
+.ziffern { font-variant-numeric: tabular-nums; }
+
+/* Knöpfe und Felder: mindestens 44 Pixel hoch, Eingabeschrift 16 Pixel. */
+.btn {
+  min-height: 44px; font-size: 16px; letter-spacing: 0.01em; text-align: center;
+  transition: background-color 0.14s ease-out, border-color 0.14s ease-out, transform 0.08s ease-out;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--akzent-flaeche); border-color: var(--akzent-flaeche); color: var(--auf-akzent); }
+.btn-primary:hover { background: var(--akzent-flaeche-hover); border-color: var(--akzent-flaeche-hover); }
+.btn-primary:active { background: var(--akzent-flaeche-hover); }
+.btn-secondary { border-color: color-mix(in srgb, var(--color-text) 34%, transparent); }
+.btn-kontur { border-color: var(--akzent-text); color: var(--akzent-text); }
+.btn-kontur:hover { background: var(--akzent-toenung); }
+.btn-ghost { color: var(--akzent-text); }
+.btn-icon { width: 44px; height: 44px; }
+.btn-klein { min-height: 36px; font-size: 14px; padding-block: 4px; }
+@media (pointer: coarse) { .btn-klein { min-height: 44px; } }
+.input { min-height: 44px; font-size: 16px; }
+.field > label { font-size: 14px; color: var(--text-leise); }
+.tag-accent { background: var(--akzent-toenung); color: var(--akzent-text); }
+
+/* Wortmarke: Zeichen aus vier Feldern um eine Mitte, Name weit gesperrt. */
+.marke {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+  font-family: var(--font-heading); font-weight: 600; font-size: 17px;
+  letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none; color: var(--color-text);
+}
+.zeichen { flex: none; display: block; }
+.zeichen rect { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.zeichen .zeichen-mitte { fill: var(--akzent-flaeche); stroke: none; }
+.symbol { flex: none; display: block; }
+.symbol path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.sprung {
+  position: absolute; left: 12px; top: -80px; z-index: 100; padding: 10px 14px;
+  background: var(--color-text); color: var(--color-bg); text-decoration: none;
+}
+.sprung:focus { top: 12px; }
+
+.vorzeile {
+  margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--akzent-text);
+}
+.leise { color: var(--text-leise); }
+.fussnote { margin: 0; font-size: 13px; color: var(--text-leise); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}

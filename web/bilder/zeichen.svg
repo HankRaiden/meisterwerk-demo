@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Meisterwerk">
+  <g fill="none" stroke="#1d1f20" stroke-width="1.5">
+    <rect x="3.75" y="3.75" width="8.5" height="8.5"/>
+    <rect x="19.75" y="3.75" width="8.5" height="8.5"/>
+    <rect x="3.75" y="19.75" width="8.5" height="8.5"/>
+    <rect x="19.75" y="19.75" width="8.5" height="8.5"/>
+  </g>
+  <rect x="13" y="13" width="6" height="6" fill="#416180"/>
+</svg>
