@@ -5,7 +5,7 @@ import { BESCHRIFTUNG, KONTRAST } from './hilfe-messen.mjs';
 
 const ROUTEN = ['cockpit', 'schritt/1', 'schritt/2', 'schritt/3', 'schritt/4', 'schritt/5', 'exit-score', 'kaeuferbrille', 'preishebel',
   'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen', 'pakete', 'kontakt', 'einordnung',
-  'ausfall', 'verlauf', 'unterlagen', 'bankblatt', 'woche'];
+  'ausfall', 'verlauf', 'unterlagen', 'bankblatt', 'woche', 'sichern'];
 
 export async function pruefe(t) {
   await t.oeffne('/demo#/cockpit');

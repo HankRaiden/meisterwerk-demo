@@ -24,6 +24,7 @@ function gliederung(k) {
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }] },
+    { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'sichern', name: 'Sichern und laden' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
     .filter(gruppe => gruppe.eintraege.length);
 }

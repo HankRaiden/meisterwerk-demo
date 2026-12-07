@@ -30,8 +30,9 @@ import { verlaufAnsicht } from './ansichten/verlauf.js';
 import { unterlagenCheck } from './ansichten/unterlagen.js';
 import { bankblattAnsicht } from './ansichten/bankblatt.js';
 import { meineWoche } from './ansichten/woche.js';
+import { sicherung } from './ansichten/sichern.js';
 
-const ANSICHTEN = { woche: meineWoche, bankblatt: bankblattAnsicht, ausfall: ausfallTest, verlauf: verlaufAnsicht, unterlagen: unterlagenCheck, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
+const ANSICHTEN = { sichern: sicherung, woche: meineWoche, bankblatt: bankblattAnsicht, ausfall: ausfallTest, verlauf: verlaufAnsicht, unterlagen: unterlagenCheck, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 

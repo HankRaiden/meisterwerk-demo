@@ -98,24 +98,30 @@ function ergaenzeAlltag(z) {
     woche: { eigen: istObjekt(a.woche) && gueltigeStunden(a.woche.eigen) ? a.woche.eigen : null } };
 }
 
+export const istGueltigerStand = z => gueltig(z);
+
+// Macht einen gelesenen Stand benutzbar: ergänzt, was ältere Stände nicht kennen,
+// und beginnt das Beispiel frisch, wenn sich dessen Daten geändert haben.
+function bereite(zustand, stamm) {
+  ergaenzeAlltag(zustand);
+  if (zustand.beispielMarke !== beispielMarke(stamm)) {
+    zustand.beispiel = frischesBeispiel(stamm);
+    zustand.beispielMarke = beispielMarke(stamm);
+    zustand.erledigt.beispiel = [];
+    zustand.mappeErstellt = false;
+    zustand.alltag.aufgaben.beispiel = null;
+    zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
+    zustand.alltag.unterlagen.beispiel = null;
+  }
+  return zustand;
+}
+
 export function erzeugeSpeicher(stamm, ablage) {
   let zustand = null;
   try {
     const roh = ablage.getItem(SCHLUESSEL);
     const gelesen = roh ? JSON.parse(roh) : null;
-    if (gueltig(gelesen)) {
-      zustand = gelesen;
-      ergaenzeAlltag(zustand);
-      if (zustand.beispielMarke !== beispielMarke(stamm)) {
-        zustand.beispiel = frischesBeispiel(stamm);
-        zustand.beispielMarke = beispielMarke(stamm);
-        zustand.erledigt.beispiel = [];
-        zustand.mappeErstellt = false;
-        zustand.alltag.aufgaben.beispiel = null;
-        zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
-        zustand.alltag.unterlagen.beispiel = null;
-      }
-    }
+    if (gueltig(gelesen)) zustand = bereite(gelesen, stamm);
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
   if (!zustand) zustand = startzustand(stamm);
 
@@ -150,6 +156,18 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.sicht = 'inhaber';
       fassung++;
       sichern();
+    },
+    // Ersetzt den Stand durch einen aus einer Datei. Schema und Tour gehören zum Gerät und bleiben.
+    uebernimm(neu) {
+      if (!gueltig(neu)) return false;
+      const { schema, tour } = zustand;
+      zustand = bereite(JSON.parse(JSON.stringify(neu)), stamm);
+      zustand.schema = schema;
+      zustand.tour = tour;
+      zustand.sicht = 'inhaber';
+      fassung++;
+      sichern();
+      return true;
     },
     loescheEigeneZahlen() {
       zustand.eigen = null;

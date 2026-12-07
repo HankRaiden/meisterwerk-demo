@@ -269,6 +269,72 @@ async function meineWoche(t) {
   await t.leereSpeicher();
 }
 
+async function sichern(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/aktionsplan');
+  await t.klick('label:has(input[data-massnahme="k1_ein_satz"])');
+  await t.klick('[data-gliederung] a[href="#/sichern"]');
+  await t.warteBis(`location.hash === '#/sichern' && !!document.querySelector('[data-sicherung]')`);
+  assert.equal(await t.js('document.title'), 'Sichern und laden · Meisterwerk');
+  assert.match(await t.text('[data-sicherung-inhalt]'), /1 erledigte Maßnahme/);
+  assert.match(await t.text('main'), /nur in diesem Browser/);
+  // Nur was da ist, steht in der Liste: keine Zeilen mit einer Null.
+  assert.doesNotMatch(await t.text('[data-sicherung-inhalt]'), /(^|\D)0 /);
+
+  // Sichern: Der Klick erzeugt eine Datei mit dem Stand. Die Prüfung fängt sie ab, statt sie herunterzuladen.
+  await t.cdp('Page.setDownloadBehavior', { behavior: 'deny' });
+  await t.js(`(() => { window.__datei = null; const alt = URL.createObjectURL; URL.createObjectURL = b => { window.__datei = b; return alt.call(URL, b); }; })()`);
+  await t.klick('[data-aktion="stand-sichern"]');
+  await t.warteBis('!!window.__datei');
+  const text = await t.js('window.__datei.text()');
+  const paket = JSON.parse(text);
+  assert.equal(paket.art, 'meisterwerk-stand');
+  assert.deepEqual(paket.zustand.erledigt.beispiel, ['k1_ein_satz']);
+  assert.match(await t.js(`document.querySelector('[data-sicherung-link]').getAttribute('download')`), /^meisterwerk-stand-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.match(await t.text('[data-meldung]'), /gesichert/);
+
+  // Laden: erst zeigen, was in der Datei steckt, dann nach einem zweiten Klick ersetzen.
+  const lade = inhalt => t.js(`(() => { const f = document.querySelector('[data-eingabe="stand-datei"]'); const dt = new DataTransfer();
+    dt.items.add(new File([${JSON.stringify(inhalt)}], 'stand.json', { type: 'application/json' })); f.files = dt.files;
+    f.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="stand-datei"]').labels.length`), 1);
+  await lade('das ist kein Stand');
+  await t.warteBis(`!document.querySelector('[data-sicherung-fehler]').hidden`);
+  assert.match(await t.text('[data-sicherung-fehler]'), /keine Meisterwerk-Datei|nicht lesen/);
+  assert.equal(await t.gibtEs('[data-aktion="stand-laden"]'), false);
+
+  paket.zustand.erledigt.beispiel = ['k1_ein_satz', 'i1_stellvertretung', 'p1_top5_checklisten'];
+  paket.erstellt = '2026-11-30';
+  await lade(JSON.stringify(paket));
+  await t.warteAuf('[data-aktion="stand-laden"]');
+  assert.match(await t.text('[data-sicherung-fund]'), /30\.11\.2026/);
+  assert.match(await t.text('[data-sicherung-fund]'), /3 erledigte Maßnahmen/);
+  assert.match(await t.text('[data-sicherung-fund]'), /ersetzt/);
+  // Noch ist nichts ersetzt.
+  assert.match(await t.text('[data-sicherung-inhalt]'), /1 erledigte Maßnahme/);
+  await t.klick('[data-aktion="stand-laden"]');
+  await t.warteBis(`/3 erledigte Maßnahmen/.test(document.querySelector('[data-sicherung-inhalt]').textContent)`);
+  assert.match(await t.text('[data-meldung]'), /geladen/);
+  await t.oeffne('/demo#/aktionsplan');
+  assert.equal(await t.js(`document.querySelector('input[data-massnahme="i1_stellvertretung"]').checked`), true);
+
+  // Abbrechen lässt alles, wie es ist. Am Handy läuft nichts über; Team und Käufer sehen die Seite nicht.
+  await t.oeffne('/demo#/sichern', 390);
+  paket.zustand.erledigt.beispiel = [];
+  await lade(JSON.stringify(paket));
+  await t.klick('[data-aktion="stand-verwerfen"]');
+  assert.equal(await t.gibtEs('[data-sicherung-fund]'), false);
+  assert.match(await t.text('[data-sicherung-inhalt]'), /3 erledigte Maßnahmen/);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-sicht="team"]');
+  await t.warteBis(`location.hash === '#/heute'`);
+  assert.equal(await t.gibtEs('[data-gliederung] a[href="#/sichern"]'), false);
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+  await t.leereSpeicher();
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
@@ -277,4 +343,5 @@ export async function pruefe(t) {
   await unterlagen(t);
   await bankblatt(t);
   await meineWoche(t);
+  await sichern(t);
 }
