@@ -28,3 +28,10 @@ export function standwort(punkte, gewicht) {
   if (anteil >= 0.34) return 'auf dem Weg';
   return 'am Anfang';
 }
+
+// Eigene Zahlen sind Eigenangaben. Belegt ist nur, was aus erledigten Maßnahmen kommt.
+export function belegtSatz(belegt) {
+  return belegt > 0 ? `Belegt sind davon ${zahl(belegt)}.` : 'Belegt ist davon noch nichts.';
+}
+export const belegtZusatz = belegt => (belegt > 0 ? 'aus erledigten Maßnahmen' : 'Eigenangaben belegen noch nichts');
+

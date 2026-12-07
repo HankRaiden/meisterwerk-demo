@@ -91,13 +91,7 @@ export async function pruefe(t) {
   assert.equal(await t.js(`localStorage.getItem('mw:zugang')`), null);
   assert.equal(await t.js(`getComputedStyle(document.querySelector('${FORM} input[name="website"]').closest('[data-falle]')).display`), 'none');
 
-  // Lässt der Browser das Speichern nicht zu, sagt die Seite das, statt im Kreis zu leiten.
-  await t.oeffne('/');
-  await t.js(`Storage.prototype.setItem = () => { throw new Error('gesperrt'); }`);
-  await t.tippe(FELD, 'chef@firma.de');
-  await t.klick(`${FORM} button[type="submit"]`);
-  assert.match(await t.text(FEHLER), /lässt das Speichern nicht zu/);
-  assert.equal(await t.js('location.pathname'), '/');
+  // Gesperrter Speicher: siehe schluss.pruefung.mjs (die Demo öffnet sich trotzdem).
 
   // Das zweite Formular am Ende der Seite öffnet die Demo genauso.
   await t.leereSpeicher();

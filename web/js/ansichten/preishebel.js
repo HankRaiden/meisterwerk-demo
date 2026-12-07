@@ -66,7 +66,7 @@ function zeichneErgebnis(el, k) {
       h('h2', null, 'Was der Aktionsplan zurückholt'),
       h('p', { class: 'zurueck', data: { zurueck: true } },
         h('span', { class: 'ziffern' }, euro(zurueck[0])), ' bis ', h('span', { class: 'ziffern' }, euro(zurueck[1]))),
-      h('p', { class: 'leise' }, 'So viel kleiner wird der Abschlag, wenn die Maßnahmen des Plans erledigt und belegt sind: vorn mit halber, hinten mit voller Wirkung. Offene Ausschlussgründe bleiben in dieser Rechnung stehen.'),
+      h('p', { class: 'leise' }, 'So viel kleiner wird der Abschlag, wenn die noch offenen Maßnahmen des Plans erledigt und belegt sind: vorn mit halber, hinten mit voller Wirkung. Offene Ausschlussgründe bleiben in dieser Rechnung stehen.'),
       h('p', null, h('a', { class: 'btn btn-secondary', href: '#/aktionsplan' }, 'Zum Aktionsplan'))) : null);
 }
 

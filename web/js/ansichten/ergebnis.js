@@ -4,7 +4,7 @@ import { h, fuege, neuZeichnen } from '../dom.js';
 import { zahl, euro, prozent, punktzahl, monat } from '../format.js';
 import { balken, kennzeichen, knopf } from '../bausteine.js';
 import { leiteAb } from '../kern/ableitung.js';
-import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort } from './gemeinsam.js';
+import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort, belegtSatz, belegtZusatz } from './gemeinsam.js';
 import { fahrplanSatz } from './fahrplan.js';
 
 const pz = n => prozent(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
@@ -29,7 +29,7 @@ function zeichne(el, k) {
   fuege(el, h('div', { class: 'seite' },
     h('header', { class: 'seitenkopf' },
       h('p', { class: 'vorzeile' }, `Ihr Ergebnis · Stand ${monat(lage.heute)}`),
-      h('h1', null, `Sie sagen ${zahl(e.score)} von 100 Punkten. Belegt ist davon noch nichts.`),
+      h('h1', null, `Sie sagen ${zahl(e.score)} von 100 Punkten. ${belegtSatz(e.score_belegt)}`),
       h('p', { class: 'einleitung', data: { 'belegt-erklaerung': true } },
         'Ein Käufer glaubt, was belegt ist. Ihre Antworten sind Eigenangaben. Belegt ist erst, was sich mit Unterlagen zeigen lässt, und genau dort beginnt die Arbeit.')),
 
@@ -41,7 +41,7 @@ function zeichne(el, k) {
       h('div', { class: 'zweizahl' },
         h('span', { class: 'kennzahl-name' }, 'Davon belegt'),
         h('span', { class: 'zweizahl-wert' }, h('span', { class: 'kennzahl-zahl', data: { wert: 'score-belegt' } }, zahl(e.score_belegt)), h('span', { class: 'kennzahl-einheit' }, 'von 100')),
-        h('span', { class: 'leise' }, 'Eigenangaben belegen noch nichts'))),
+        h('span', { class: 'leise' }, belegtZusatz(e.score_belegt)))),
 
     h('section', { class: 'unterblock unterblock-fest', 'aria-labelledby': 'erg-schritte' },
       h('h2', { id: 'erg-schritte' }, 'Ihr Stand in den fünf Schritten'),
@@ -50,7 +50,7 @@ function zeichne(el, k) {
         return h('li', { class: 'zeile', data: { schritt: s.nr } },
           h('span', { class: 'leiste-nr ziffern' }, `${s.nr}`),
           h('a', { href: `#/schritt/${s.nr}` }, schritt.satz),
-          balken(s.punkte / s.gewicht, 0, `${punktzahl(s.punkte)} von ${zahl(s.gewicht)} Punkten gesagt, nichts belegt`),
+          balken(s.punkte / s.gewicht, s.punkte_belegt / s.gewicht, `${punktzahl(s.punkte)} von ${zahl(s.gewicht)} Punkten gesagt, ${s.punkte_belegt > 0 ? `${punktzahl(s.punkte_belegt)} belegt` : 'nichts belegt'}`),
           h('span', { class: 'ziffern rechts' }, `${punktzahl(s.punkte)} von ${zahl(s.gewicht)}`),
           h('span', { class: 'leise rechts' }, standwort(s.punkte, s.gewicht)));
       })),

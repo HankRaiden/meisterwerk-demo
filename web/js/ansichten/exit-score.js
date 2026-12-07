@@ -4,7 +4,7 @@ import { h, fuege } from '../dom.js';
 import { zahl, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzeichen, zaehle, rahmen, knopf } from '../bausteine.js';
 import { berechne } from '../kern/score.js';
-import { schrittZuMessgroesse, wertText } from './gemeinsam.js';
+import { schrittZuMessgroesse, wertText, belegtSatz } from './gemeinsam.js';
 import { belegText } from '../kern/ableitung.js';
 
 // Bereich der Regler je Einheit.
@@ -43,7 +43,7 @@ function fuelle(el, k) {
   const eigen = lage.modus === 'eigen';
 
   el.querySelector('h1').textContent = eigen
-    ? `Sie sagen ${zahl(e.score)} von 100 Punkten. Belegt ist davon noch nichts.`
+    ? `Sie sagen ${zahl(e.score)} von 100 Punkten. ${belegtSatz(e.score_belegt)}`
     : `Gesagt sind ${zahl(e.score)} von 100 Punkten. Belegt sind ${zahl(e.score_belegt)}.`;
   zaehle(el.querySelector('[data-wert="score"]'), e.score);
   zaehle(el.querySelector('[data-wert="score-belegt"]'), e.score_belegt);

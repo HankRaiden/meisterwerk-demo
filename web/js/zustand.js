@@ -31,6 +31,15 @@ export async function ladeStamm(holen = pfad => fetch(pfad)) {
 
 const kopie = x => JSON.parse(JSON.stringify(x));
 
+// Kennung für den Stand der Beispieldaten. Ändern sich die Daten, wird ein
+// gespeichertes Beispiel ersetzt, statt mit alter Form weiterzurechnen.
+export function beispielMarke(stamm) {
+  const text = JSON.stringify(stamm.beispiel);
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
 const frischesBeispiel = stamm => ({ ...kopie(stamm.beispiel), wunschtermin: null });
 const frischeAnnahmen = () => ({ preishebel: { ...PREISHEBEL }, fahrplan: { ...FAHRPLAN } });
 
@@ -41,6 +50,7 @@ export function startzustand(stamm) {
     sicht: 'inhaber',
     schema: 'auto',
     beispiel: frischesBeispiel(stamm),
+    beispielMarke: beispielMarke(stamm),
     eigen: null,
     entwurf: null,
     erledigt: { beispiel: [], eigen: [] },
@@ -76,11 +86,21 @@ export function erzeugeSpeicher(stamm, ablage) {
   try {
     const roh = ablage.getItem(SCHLUESSEL);
     const gelesen = roh ? JSON.parse(roh) : null;
-    if (gueltig(gelesen)) zustand = gelesen;
+    if (gueltig(gelesen)) {
+      zustand = gelesen;
+      if (zustand.beispielMarke !== beispielMarke(stamm)) {
+        zustand.beispiel = frischesBeispiel(stamm);
+        zustand.beispielMarke = beispielMarke(stamm);
+        zustand.erledigt.beispiel = [];
+        zustand.mappeErstellt = false;
+      }
+    }
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
   if (!zustand) zustand = startzustand(stamm);
 
   const abonnenten = new Set();
+  // Zählt hoch, wenn die Grundlage wechselt (zurückgesetzt, gelöscht). Offene Bildschirme zeichnen dann neu.
+  let fassung = 0;
 
   function sichern() {
     try { ablage.setItem(SCHLUESSEL, JSON.stringify(zustand)); } catch { /* gilt dann nur für diesen Lauf */ }
@@ -93,6 +113,9 @@ export function erzeugeSpeicher(stamm, ablage) {
     lies: () => zustand,
     aendere(fn) { fn(zustand); sichern(); },
     abonniere(fn) { abonnenten.add(fn); return () => abonnenten.delete(fn); },
+    fassung: () => fassung,
+    // Letzter Ausweg, wenn mit dem gespeicherten Stand nicht zu rechnen ist.
+    beginneNeu() { zustand = startzustand(stamm); fassung++; sichern(); },
     // Leert alles, was der Besucher am Beispiel verändert hat. Eigene Zahlen bleiben.
     setzeBeispielZurueck() {
       zustand.beispiel = frischesBeispiel(stamm);
@@ -101,6 +124,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.wasWaereWenn = null;
       zustand.mappeErstellt = false;
       zustand.sicht = 'inhaber';
+      fassung++;
       sichern();
     },
     loescheEigeneZahlen() {
@@ -108,6 +132,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.entwurf = null;
       zustand.erledigt.eigen = [];
       zustand.modus = 'beispiel';
+      fassung++;
       sichern();
     },
   };

@@ -174,11 +174,14 @@ export function leiteAb(stamm, zustand, heute) {
 
   // Was der Plan beim belegten Score bringt: alle eingeplanten Maßnahmen,
   // vorsichtig mit halber, sonst mit voller Wirkung (wie die Spanne im Plan).
-  const belegtBasis = ergebnisBasis.messgroessen.reduce((s, m) => s + (m.status === 'belegt' ? m.punkte : 0), 0);
-  const gewinn = [...plan.tage_30, ...plan.tage_90, ...plan.tage_180].reduce((s, r) => s + r.punktgewinn, 0);
+  // Gerechnet wird vom heutigen belegten Stand aus (mit dem schon Abgehakten) und
+  // nur mit dem, was noch offen ist. So wird der Betrag nie negativ.
+  const belegtJetzt = ergebnis.messgroessen.reduce((s, m) => s + m.punkte_belegt, 0);
+  const gewinn = [...plan.tage_30, ...plan.tage_90, ...plan.tage_180]
+    .filter(r => !erledigt.includes(r.massnahme.id)).reduce((s, r) => s + r.punktgewinn, 0);
   const nachPlan = {
-    belegtVorsichtig: Math.min(100, kaufmRunden(belegtBasis + gewinn / 2)),
-    belegtVoll: Math.min(100, kaufmRunden(belegtBasis + gewinn)),
+    belegtVorsichtig: Math.min(100, kaufmRunden(belegtJetzt + gewinn / 2)),
+    belegtVoll: Math.min(100, kaufmRunden(belegtJetzt + gewinn)),
   };
   nachPlan.preisVorsichtig = preisMit(nachPlan.belegtVorsichtig);
   nachPlan.preisVoll = preisMit(nachPlan.belegtVoll);
@@ -190,6 +193,8 @@ export function leiteAb(stamm, zustand, heute) {
     wunschtermin = jetzt === null ? null : monatstext(jetzt + beispiel.unternehmen.wunschtermin_monate);
   }
   if (monatszahl(wunschtermin) === null) wunschtermin = null;
+  // Ein Termin vor heute lässt sich nicht planen. Er bleibt stehen, damit die Seite ihn nennen kann.
+  const terminVergangen = wunschtermin !== null && monatszahl(heute) !== null && monatszahl(wunschtermin) < monatszahl(heute);
 
   let stunden = null;
   if (!eigen) {
@@ -210,5 +215,5 @@ export function leiteAb(stamm, zustand, heute) {
   });
 
   return { modus, heute, befund, ergebnisBasis, ergebnis, brille, rang, plan, erledigt, preis, nachPlan,
-    wunschtermin, fahrplan: fahrplan(wunschtermin, heute, annahmen.fahrplan), stunden, schritte: lageSchritte };
+    wunschtermin, terminVergangen, fahrplan: terminVergangen ? null : fahrplan(wunschtermin, heute, annahmen.fahrplan), stunden, schritte: lageSchritte };
 }

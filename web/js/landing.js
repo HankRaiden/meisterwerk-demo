@@ -1,13 +1,12 @@
 // Landingpage: Der Inhalt steht im HTML. Dieses Skript kümmert sich nur um
 // den Zugang zur Demo: E-Mail-Adresse prüfen, merken, senden, Demo öffnen.
-import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach } from './zugang.js';
+import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach, OHNE_SPEICHER } from './zugang.js';
 import { verbindung, geraetetyp } from './verbindung.js';
 import { kontaktformular } from './kontaktformular.js';
 import { leere, fuege } from './dom.js';
 
 const LEER = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
 const UNVOLLSTAENDIG = 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de';
-const KEIN_SPEICHER = 'Ihr Browser lässt das Speichern nicht zu. Die Demo braucht den Speicher Ihres Browsers.';
 const WARTEN_HOECHSTENS = 1200;   // So lange wartet der Klick höchstens auf die Datenbank.
 
 let ablage = null;
@@ -37,12 +36,14 @@ async function sende(formular) {
   if (knopf.getAttribute('aria-busy') === 'true') return;
 
   const email = feld.value.trim().toLowerCase();
-  if (!merkeZugang(ablage, email)) { zeigeFehler(formular, KEIN_SPEICHER); feld.focus(); return; }
   const eintrag = {
     email, geraet: geraetetyp(),
     einwilligung: formular.querySelector('[data-einwilligung]').textContent.replace(/\s+/g, ' ').trim(),
   };
-  merkeOffen(ablage, eintrag);
+  // Manche Browser (in Apps, im privaten Modus) speichern nichts. Die Adresse geht
+  // trotzdem hinaus, und die Demo öffnet sich für diesen einen Besuch.
+  const gemerkt = merkeZugang(ablage, email);
+  if (gemerkt) merkeOffen(ablage, eintrag);
 
   knopf.setAttribute('aria-busy', 'true');
   knopf.style.setProperty('min-width', `${knopf.offsetWidth}px`);
@@ -55,7 +56,7 @@ async function sende(formular) {
     new Promise(fertig => setTimeout(() => fertig({ ok: false, grund: 'netz' }), WARTEN_HOECHSTENS)),
   ]);
   if (antwort.ok || antwort.grund === 'abgelehnt') vergissOffen(ablage);
-  window.location.assign('/demo');
+  window.location.assign(gemerkt ? '/demo' : `/demo?${OHNE_SPEICHER}`);
 }
 
 function richteFormularEin(formular) {

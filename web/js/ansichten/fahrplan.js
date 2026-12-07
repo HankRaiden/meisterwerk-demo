@@ -27,8 +27,9 @@ function zeichneStrahl(el, k) {
   const { lage } = k;
   const plan = lage.fahrplan;
   if (!plan) {
-    fuege(el, h('p', { class: 'bitte', data: { 'bitte-termin': true }, role: 'status' },
-      'Bitte wählen Sie Monat und Jahr, in dem Sie verkaufen möchten. Dann rechnet der Fahrplan rückwärts.'));
+    fuege(el, h('p', { class: 'bitte', data: { 'bitte-termin': true }, role: 'status' }, lage.terminVergangen
+      ? 'Bitte wählen Sie einen neuen Termin. Dann rechnet der Fahrplan rückwärts.'
+      : 'Bitte wählen Sie Monat und Jahr, in dem Sie verkaufen möchten. Dann rechnet der Fahrplan rückwärts.'));
     return;
   }
   const dauer = gueltigeAnnahmen(k.zustand.annahmen.fahrplan);
@@ -58,7 +59,7 @@ function zeichneStrahl(el, k) {
 function fuelle(el, k) {
   const { lage } = k;
   const plan = lage.fahrplan;
-  el.querySelector('h1').textContent = !plan ? 'Wann wollen Sie verkaufen?'
+  el.querySelector('h1').textContent = !plan ? (lage.terminVergangen ? `${monat(lage.wunschtermin)} liegt in der Vergangenheit.` : 'Wann wollen Sie verkaufen?')
     : (plan.pufferMonate < 0
       ? `Für einen Verkauf im ${monat(lage.wunschtermin)} wird die Zeit knapp.`
       : `Für einen Verkauf im ${monat(lage.wunschtermin)} beginnen Sie spätestens im ${monat(plan.beginnSpaetestens)}.`);

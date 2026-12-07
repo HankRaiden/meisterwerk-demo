@@ -14,9 +14,20 @@ function lies(ablage, schluessel) {
   try { const roh = ablage.getItem(schluessel); return roh ? JSON.parse(roh) : null; } catch { return null; }
 }
 
-export function hatZugang(ablage) {
+// Lässt der Browser das Speichern zu? In manchen In-App-Browsern und im privaten Modus nicht.
+export function speicherNutzbar(ablage) {
+  try { ablage.setItem('mw:probe', '1'); ablage.removeItem('mw:probe'); return true; } catch { return false; }
+}
+
+// Vermerk in der Adresse für Besucher, deren Browser nichts speichert. Die
+// Landingpage setzt ihn nach dem Eintragen der E-Mail-Adresse. Mit arbeitendem
+// Speicher öffnet er nichts.
+export const OHNE_SPEICHER = 'ohne-speicher=1';
+
+export function hatZugang(ablage, suche = '') {
   const eintrag = ablage ? lies(ablage, SCHLUESSEL) : null;
-  return !!eintrag && gueltigeEmail(eintrag.email);
+  if (!!eintrag && gueltigeEmail(eintrag.email)) return true;
+  return !speicherNutzbar(ablage) && new RegExp(`[?&]${OHNE_SPEICHER}(&|$)`).test(suche);
 }
 
 export function merkeZugang(ablage, email, zeit = new Date().toISOString()) {

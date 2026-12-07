@@ -5,6 +5,7 @@ import { zahl, punktzahl } from '../format.js';
 import { balken, kennzeichen, rahmen, symbol } from '../bausteine.js';
 import { erlaubt } from '../sichten.js';
 import { offeneMassnahmen, aufwandText, wertText } from './gemeinsam.js';
+import { belegText } from '../kern/ableitung.js';
 import { werkzeug as vertretung } from './werkzeuge/vertretung.js';
 import { werkzeug as ablaeufe } from './werkzeuge/ablaeufe.js';
 import { werkzeug as vertraege } from './werkzeuge/vertraege.js';
@@ -36,7 +37,7 @@ function zeichneStand(el, k, schritt) {
         h('span', { class: 'ziffern' }, `${punktzahl(punkte)} von ${zahl(zeile.gewicht)} Punkten`),
         h('span', null, `Ziel: ${formel.ziel}`)),
       h('p', { class: 'stand-beleg' }, belegt && beleg
-        ? [h('span', { class: 'vorzeile' }, 'Beleg'), ` ${beleg.datei}: ${beleg.fundstelle}`]
+        ? [h('span', { class: 'vorzeile' }, 'Beleg'), ` ${belegText(zeile)}`]
         : (zeile.wert === null ? 'Noch kein Wert. Erst messen, dann handeln.'
           : (kaeufer ? 'Für diesen Punkt liegt noch kein Beleg vor.' : 'Nur gesagt, noch ohne Beleg. Ein Käufer rechnet diesen Wert nicht mit.')))));
   }

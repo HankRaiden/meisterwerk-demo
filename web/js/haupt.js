@@ -8,7 +8,7 @@ import { erzeugeRouter } from './router.js';
 import { zeichneSchale, aktualisiereSchale, erzeugeMelder } from './schale.js';
 import { h, leere, fuege } from './dom.js';
 import { erzeugeTour } from './tour.js';
-import { hatZugang } from './zugang.js';
+import { hatZugang, reicheNach } from './zugang.js';
 import { spieleUebergang } from './uebergang.js';
 import { verbindung, geraetetyp } from './verbindung.js';
 import { cockpit } from './ansichten/cockpit.js';
@@ -39,7 +39,9 @@ async function starte() {
   let ablage;
   try { ablage = window.localStorage; } catch { /* gesperrt */ }
   // Die Demo öffnet sich erst mit E-Mail-Adresse (Landingpage).
-  if (!hatZugang(ablage)) { window.location.replace('/#demo-starten'); return; }
+  if (!hatZugang(ablage, window.location.search)) { window.location.replace('/#demo-starten'); return; }
+  // Eine Adresse, die beim Eintragen nicht ankam, geht jetzt hinaus.
+  reicheNach(ablage, verbindung.sendeZugang);
   // Erstes Öffnen im Tab: kurzer Übergang, und der Start wird gezählt. Die Meldung blockiert nie.
   if (spieleUebergang()) verbindung.meldeStart({ geraet: geraetetyp() });
 
@@ -55,7 +57,18 @@ async function starte() {
   }
 
   const speicher = erzeugeSpeicher(stamm, ablage);
-  let lage = leiteAb(stamm, speicher.lies(), heute());
+  // Lässt sich mit dem gespeicherten Stand nicht rechnen, beginnt die Demo neu, statt stehen zu bleiben.
+  const rechne = () => {
+    try { return leiteAb(stamm, speicher.lies(), heute()); } catch (fehler) {
+      console.warn('Gespeicherter Stand verworfen:', fehler);
+      speicher.beginneNeu();
+      return leiteAb(stamm, speicher.lies(), heute());
+    }
+  };
+  let lage = rechne();
+  // Worauf der offene Bildschirm gezeichnet wurde. Wechselt die Grundlage, wird er ganz neu gezeichnet.
+  let grundlage = null;
+  const grundlageJetzt = () => `${lage.modus}:${speicher.fassung()}`;
 
   let router;
   let offen = null;          // { ansicht, route }
@@ -83,6 +96,7 @@ async function starte() {
     offen = { ansicht, route: ziel.route };
     leere(haupt);
     ansicht.zeichne(haupt, k);
+    grundlage = grundlageJetzt();
     document.title = `${ansicht.titel(k)} · Meisterwerk`;
     aktualisiereSchale(wurzel, k);
     if (!erstesMal) {
@@ -106,8 +120,9 @@ async function starte() {
     wendeSchemaAn(k.zustand.schema);
     // Nach einem Wechsel der Sicht kann der offene Bildschirm gesperrt sein.
     if (!erlaubt(k.zustand.sicht, k.route)) { router.pruefe(); return; }
-    if (offen.ansicht.aktualisiere) offen.ansicht.aktualisiere(haupt, k);
-    else { leere(haupt); offen.ansicht.zeichne(haupt, k); }
+    // Beispiel oder eigene Zahlen, zurückgesetzt oder gelöscht: Listen und Felder gehören zur alten Grundlage.
+    if (offen.ansicht.aktualisiere && grundlage === grundlageJetzt()) offen.ansicht.aktualisiere(haupt, k);
+    else { leere(haupt); offen.ansicht.zeichne(haupt, k); grundlage = grundlageJetzt(); }
     document.title = `${offen.ansicht.titel(k)} · Meisterwerk`;
     aktualisiereSchale(wurzel, k);
     tour.zeige();

@@ -4,7 +4,7 @@ import { h, leere, setzeWert, fuege } from '../dom.js';
 import { zahl, monat, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzahl, zaehle, verweis, rahmen, symbol } from '../bausteine.js';
 import { monatszahl } from '../kern/fahrplan.js';
-import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort } from './gemeinsam.js';
+import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort, belegtSatz, belegtZusatz } from './gemeinsam.js';
 
 const ZAHLWORT = ['Kein', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben'];
 
@@ -15,14 +15,14 @@ export function lagesatz(lage) {
   const offen = treffer === 0
     ? (brille.ungeklaert.length ? `Kein Ausschlussgrund trifft zu, ${zahl(brille.ungeklaert.length)} sind noch ungeklärt.` : 'Kein Ausschlussgrund ist offen.')
     : `${ZAHLWORT[treffer] || zahl(treffer)} ${treffer === 1 ? 'Ausschlussgrund ist' : 'Ausschlussgründe sind'} offen.`;
-  if (lage.modus === 'eigen') return `Sie sagen ${zahl(ergebnis.score)} von 100 Punkten. Belegt ist davon noch nichts. ${offen}`;
+  if (lage.modus === 'eigen') return `Sie sagen ${zahl(ergebnis.score)} von 100 Punkten. ${belegtSatz(ergebnis.score_belegt)} ${offen}`;
   return `Ein Käufer sähe heute ${zahl(ergebnis.score_belegt)} von 100 Punkten belegt. ${offen}`;
 }
 
 function monateBisTermin(lage) {
   const ziel = monatszahl(lage.wunschtermin);
   const jetzt = monatszahl(lage.heute);
-  return ziel === null || jetzt === null ? null : ziel - jetzt;
+  return ziel === null || jetzt === null || lage.terminVergangen ? null : ziel - jetzt;
 }
 
 function fuelle(el, k) {
@@ -36,16 +36,18 @@ function fuelle(el, k) {
   // Nächster Handgriff.
   const naechste = offeneMassnahmen(lage);
   const handgriff = leere(el.querySelector('[data-handgriff]'));
+  // Der Weg zu den eigenen Zahlen steht auch hier: Am Handy ist das Menü zu.
+  const eigene = verweis(lage.modus === 'eigen' ? 'Zahlen ändern' : 'Mit meinen Zahlen rechnen', 'meine-zahlen');
   if (naechste.length) {
     const erste = naechste[0];
     const schritt = schrittZuMessgroesse(stamm, erste.massnahme.messgroesse);
     fuege(handgriff, 
       verweis(`Weiter mit Schritt ${schritt.nr}`, `schritt/${schritt.nr}`, 'primary', { data: { hauptknopf: true } }),
-      verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'), verweis('Übergabemappe', 'uebergabemappe'),
+      verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'), verweis('Übergabemappe', 'uebergabemappe'), eigene,
       h('p', { class: 'handgriff-zeile' }, h('span', { class: 'vorzeile' }, 'Nächster Handgriff'), ` ${erste.massnahme.titel}`));
   } else {
     fuege(handgriff, verweis('Übergabemappe erstellen', 'uebergabemappe', 'primary', { data: { hauptknopf: true } }),
-      verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'),
+      verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'), eigene,
       h('p', { class: 'handgriff-zeile' }, 'Alle Maßnahmen des Plans sind erledigt. Jetzt zählt, den Stand zu halten und zu belegen.'));
   }
 
@@ -54,11 +56,11 @@ function fuelle(el, k) {
   zaehle(el.querySelector('[data-wert="score-belegt"]'), ergebnis.score_belegt);
   zaehle(el.querySelector('[data-wert="treffer"]'), brille.treffer.length);
   el.querySelector('[data-zusatz="score"]').textContent = ergebnis.stufe;
-  el.querySelector('[data-zusatz="score-belegt"]').textContent = lage.modus === 'eigen' ? 'Eigenangaben belegen noch nichts' : ergebnis.stufe_belegt;
+  el.querySelector('[data-zusatz="score-belegt"]').textContent = lage.modus === 'eigen' ? belegtZusatz(ergebnis.score_belegt) : ergebnis.stufe_belegt;
   el.querySelector('[data-zusatz="treffer"]').textContent = brille.ungeklaert.length ? `${zahl(brille.ungeklaert.length)} weitere ungeklärt` : 'keiner ungeklärt';
   const monate = monateBisTermin(lage);
   setzeWert(el, 'monate', monate === null ? '–' : zahl(monate));
-  el.querySelector('[data-zusatz="monate"]').textContent = monate === null ? 'Wunschtermin im Fahrplan angeben'
+  el.querySelector('[data-zusatz="monate"]').textContent = monate === null ? (lage.terminVergangen ? `${monat(lage.wunschtermin)} liegt in der Vergangenheit` : 'Wunschtermin im Fahrplan angeben')
     : `${monat(lage.wunschtermin)}${lage.fahrplan ? (lage.fahrplan.pufferMonate >= 0 ? ` · ${zahl(lage.fahrplan.pufferMonate)} Monate Puffer` : ` · es fehlen ${zahl(-lage.fahrplan.pufferMonate)} Monate`) : ''}`;
 
   // Die fünf Schritte.

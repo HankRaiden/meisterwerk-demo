@@ -174,7 +174,8 @@ export const eigeneZahlen = {
           z.eigen = { messwerte, kaeuferbrille: brille, wunschtermin: x.wunschtermin || null, jahresergebnis: zahlOderNull(x.jahresergebnis), faktor: zahlOderNull(x.faktor) };
           z.modus = 'eigen';
           z.erledigt.eigen = [];
-          z.entwurf = { ...x, blatt: 1 };
+          // Der nächste Entwurf entsteht aus den gespeicherten Zahlen, mit allem, was in den Werkzeugen dazukam.
+          z.entwurf = null;
         });
         k.geheZu('ergebnis');
       }
