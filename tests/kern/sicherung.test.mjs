@@ -81,3 +81,20 @@ test('Sicherung laden: Unbrauchbares ändert nichts, ein älterer Stand wird erg
   assert.deepEqual(speicher.lies().erledigt.beispiel, [], 'ein veraltetes Beispiel beginnt frisch');
   assert.deepEqual(speicher.lies().erledigt.eigen, ['i1_stellvertretung']);
 });
+
+test('Große Schrift: gehört zum Gerät, fehlt in alten Ständen und übersteht das Laden einer Datei', () => {
+  assert.equal(startzustand(stamm).schrift, 'normal');
+  for (const [roh, erwartet] of [[undefined, 'normal'], ['gross', 'gross'], ['riesig', 'normal'], [7, 'normal']]) {
+    const alt = startzustand(stamm);
+    if (roh === undefined) delete alt.schrift; else alt.schrift = roh;
+    assert.equal(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().schrift, erwartet, String(roh));
+  }
+  const speicher = erzeugeSpeicher(stamm, lager());
+  speicher.aendere(z => { z.schrift = 'gross'; });
+  const fremd = gefuellt();
+  fremd.schrift = 'normal';
+  assert.equal(speicher.uebernimm(fremd), true);
+  assert.equal(speicher.lies().schrift, 'gross');
+  speicher.setzeBeispielZurueck();
+  assert.equal(speicher.lies().schrift, 'gross', 'Zurücksetzen der Demo lässt die Schrift, wie sie ist');
+});

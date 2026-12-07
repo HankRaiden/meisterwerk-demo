@@ -41,6 +41,10 @@ function wendeSchemaAn(wahl) {
   document.documentElement.dataset.schema = dunkel ? 'dunkel' : 'hell';
 }
 
+function wendeSchriftAn(wahl) {
+  if (wahl === 'gross') document.documentElement.dataset.schrift = 'gross'; else delete document.documentElement.dataset.schrift;
+}
+
 async function starte() {
   let ablage;
   try { ablage = window.localStorage; } catch { /* gesperrt */ }
@@ -91,7 +95,7 @@ async function starte() {
   const tour = erzeugeTour(stamm.tour, { wurzel, speicher, geheZu: route => router.geheZu(route), route: () => k.route, melde: text => k.melde(text) });
   k.befehle.tourStarten = () => tour.starte();
 
-  wendeSchemaAn(k.zustand.schema);
+  wendeSchemaAn(k.zustand.schema); wendeSchriftAn(k.zustand.schrift);
   zeichneSchale(wurzel, k);
   k.melde = erzeugeMelder(wurzel);
   const haupt = wurzel.querySelector('main');
@@ -123,7 +127,7 @@ async function starte() {
 
   speicher.abonniere(() => {
     lage = leiteAb(stamm, speicher.lies(), heute());
-    wendeSchemaAn(k.zustand.schema);
+    wendeSchemaAn(k.zustand.schema); wendeSchriftAn(k.zustand.schrift);
     // Nach einem Wechsel der Sicht kann der offene Bildschirm gesperrt sein.
     if (!erlaubt(k.zustand.sicht, k.route)) { router.pruefe(); return; }
     // Beispiel oder eigene Zahlen, zurückgesetzt oder gelöscht: Listen und Felder gehören zur alten Grundlage.
@@ -135,7 +139,7 @@ async function starte() {
   });
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    wendeSchemaAn(k.zustand.schema); aktualisiereSchale(wurzel, k);
+    wendeSchemaAn(k.zustand.schema); wendeSchriftAn(k.zustand.schrift); aktualisiereSchale(wurzel, k);
   });
 
   router.starte();

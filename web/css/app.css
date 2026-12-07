@@ -958,3 +958,15 @@ select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; 
 /* Fahrplan: Termine in den Kalender. */
 .kalender { display: grid; gap: var(--space-3); justify-items: start; }
 .kalender .abschnitt-kopf { width: 100%; }
+
+/* Große Schrift: Der Inhalt wird als Ganzes größer, die Navigation bekommt größere Schrift.
+   Am schmalen Handy etwas weniger, damit nichts seitlich überläuft. */
+.schrift-knopf { font-family: var(--font-heading); font-weight: 600; font-size: 19px; line-height: 1; }
+.schrift-plus { font-size: 13px; vertical-align: 0.45em; margin-left: 1px; }
+.schrift-knopf[aria-pressed="true"] { border-color: var(--akzent-text); background: var(--akzent-toenung); color: var(--akzent-text); }
+html[data-schrift="gross"] main { zoom: 1.15; }
+html[data-schrift="gross"] .leiste-liste a, html[data-schrift="gross"] .leiste-liste button { font-size: 17px; }
+html[data-schrift="gross"] .unterleiste a { font-size: 16px; }
+html[data-schrift="gross"] .fussleiste span { font-size: 12.5px; }
+html[data-schrift="gross"] .krumen { font-size: 16px; }
+@media (max-width: 479.98px) { html[data-schrift="gross"] main { zoom: 1.1; } }

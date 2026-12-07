@@ -92,6 +92,8 @@ export function zeichneSchale(el, k) {
     h('div', { class: 'kopf-marke' }, wortmarke('/')),
     h('nav', { class: 'krumen', 'aria-label': 'Sie sind hier', data: { app: true, krumen: true } }),
     h('div', { class: 'kopf-rechts', data: { demo: true } },
+      h('button', { type: 'button', class: 'btn btn-secondary btn-icon schrift-knopf', data: { aktion: 'schrift' }, 'aria-pressed': 'false' },
+        h('span', { 'aria-hidden': 'true' }, 'A', h('span', { class: 'schrift-plus' }, '+'))),
       h('button', { type: 'button', class: 'btn btn-secondary btn-icon', data: { aktion: 'schema' } }),
       h('a', { class: 'btn btn-kontur', href: '#/kontakt' }, 'Kontakt')));
 
@@ -125,6 +127,11 @@ export function zeichneSchale(el, k) {
       const aktion = ziel.dataset.aktion;
       if (aktion === 'mehr') oeffne(ziel);
       if (aktion === 'leiste-zu') schliesse();
+      if (aktion === 'schrift') {
+        const gross = k.zustand.schrift !== 'gross';
+        k.speicher.aendere(z => { z.schrift = gross ? 'gross' : 'normal'; });
+        k.melde(gross ? 'Große Schrift ist eingeschaltet.' : 'Normale Schrift ist eingeschaltet.');
+      }
       if (aktion === 'schema') k.speicher.aendere(z => { z.schema = document.documentElement.dataset.schema === 'dunkel' ? 'hell' : 'dunkel'; });
       if (aktion === 'demo-zuruecksetzen') { k.speicher.setzeBeispielZurueck(); schliesse(); k.melde('Die Demo ist zurückgesetzt.'); }
       if (aktion === 'tour-starten' && k.befehle.tourStarten) { schliesse(); k.befehle.tourStarten(); }
@@ -202,6 +209,13 @@ export function aktualisiereSchale(el, k) {
   }
   fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
     'aria-current': !ort.eintrag ? 'true' : null }, symbol('mehr'), h('span', null, 'Mehr')));
+
+  // Große Schrift.
+  const gross = z.schrift === 'gross';
+  const schrift = el.querySelector('[data-aktion="schrift"]');
+  schrift.setAttribute('aria-pressed', gross ? 'true' : 'false');
+  schrift.setAttribute('aria-label', gross ? 'Große Schrift ausschalten' : 'Große Schrift einschalten');
+  schrift.setAttribute('title', gross ? 'Große Schrift ausschalten' : 'Große Schrift einschalten');
 
   // Hell/Dunkel.
   const dunkel = document.documentElement.dataset.schema === 'dunkel';

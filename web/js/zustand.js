@@ -52,6 +52,7 @@ export function startzustand(stamm) {
     modus: 'beispiel',
     sicht: 'inhaber',
     schema: 'auto',
+    schrift: 'normal',
     beispiel: frischesBeispiel(stamm),
     beispielMarke: beispielMarke(stamm),
     eigen: null,
@@ -104,6 +105,7 @@ export const istGueltigerStand = z => gueltig(z);
 // und beginnt das Beispiel frisch, wenn sich dessen Daten geändert haben.
 function bereite(zustand, stamm) {
   ergaenzeAlltag(zustand);
+  zustand.schrift = zustand.schrift === 'gross' ? 'gross' : 'normal';
   if (zustand.beispielMarke !== beispielMarke(stamm)) {
     zustand.beispiel = frischesBeispiel(stamm);
     zustand.beispielMarke = beispielMarke(stamm);
@@ -157,12 +159,13 @@ export function erzeugeSpeicher(stamm, ablage) {
       fassung++;
       sichern();
     },
-    // Ersetzt den Stand durch einen aus einer Datei. Schema und Tour gehören zum Gerät und bleiben.
+    // Ersetzt den Stand durch einen aus einer Datei. Schema, Schriftgröße und Tour gehören zum Gerät und bleiben.
     uebernimm(neu) {
       if (!gueltig(neu)) return false;
-      const { schema, tour } = zustand;
+      const { schema, tour, schrift } = zustand;
       zustand = bereite(JSON.parse(JSON.stringify(neu)), stamm);
       zustand.schema = schema;
+      zustand.schrift = schrift;
       zustand.tour = tour;
       zustand.sicht = 'inhaber';
       fassung++;

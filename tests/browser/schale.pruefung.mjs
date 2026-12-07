@@ -54,6 +54,41 @@ export async function pruefe(t) {
   assert.equal(await t.js('document.documentElement.dataset.schema'), 'dunkel');
   assert.notEqual(await t.js('getComputedStyle(document.body).backgroundColor'), 'rgb(242, 242, 243)');
 
+  // Große Schrift: ein Knopf im Kopf, bleibt über das Neuladen, vergrößert den Inhalt und die Navigation.
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/exit-score');
+  const mass = `(() => { const r = e => document.querySelector(e).getBoundingClientRect().height; return { titel: r('main h1'), nav: r('[data-gliederung] a') }; })()`;
+  const vorher = await t.js(mass);
+  assert.equal(await t.js(`document.querySelector('[data-aktion="schrift"]').getAttribute('aria-pressed')`), 'false');
+  assert.match(await t.js(`document.querySelector('[data-aktion="schrift"]').getAttribute('aria-label')`), /Große Schrift einschalten/);
+  await t.klick('[data-aktion="schrift"]');
+  assert.equal(await t.js('document.documentElement.dataset.schrift'), 'gross');
+  assert.equal(await t.js(`document.querySelector('[data-aktion="schrift"]').getAttribute('aria-pressed')`), 'true');
+  assert.match(await t.text('[data-meldung]'), /Große Schrift ist eingeschaltet/);
+  const gross = await t.js(mass);
+  assert.ok(gross.titel >= vorher.titel * 1.1, `Überschrift ${vorher.titel} → ${gross.titel}`);
+  assert.ok(gross.nav >= vorher.nav, 'Navigation nicht kleiner');
+  assert.ok(await t.js(`parseFloat(getComputedStyle(document.querySelector('[data-gliederung] a')).fontSize)`) >= 17, 'Navigation mindestens 17 Pixel');
+  await t.oeffne('/demo#/exit-score');
+  assert.equal(await t.js('document.documentElement.dataset.schrift'), 'gross');
+  // Mit großer Schrift läuft kein Bildschirm seitlich über, vom kleinen Handy bis zum Desktop.
+  const ueberlauf = [];
+  for (const breite of [320, 390, 768, 1280]) {
+    for (const route of ['cockpit', 'schritt/1', 'schritt/3', 'exit-score', 'kaeuferbrille', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen',
+      'ausfall', 'verlauf', 'unterlagen', 'bankblatt', 'woche', 'sichern', 'pakete', 'kontakt']) {
+      await t.oeffne(`/demo#/${route}`, breite);
+      if (!await t.js('document.documentElement.scrollWidth <= innerWidth')) ueberlauf.push(`${breite} #/${route}`);
+    }
+  }
+  assert.deepEqual(ueberlauf, []);
+  // Die Seitenleiste bleibt ganz erreichbar: Ihr letzter Eintrag lässt sich in den Blick rollen.
+  await t.oeffne('/demo#/cockpit', 1280);
+  assert.ok(await t.js(`(() => { const l = document.querySelector('.leiste'); return l.getBoundingClientRect().height <= innerHeight + 1; })()`), 'Seitenleiste nicht höher als das Fenster');
+  await t.klick('[data-aktion="schrift"]');
+  assert.equal(await t.js('document.documentElement.dataset.schrift || ""'), '');
+  assert.match(await t.text('[data-meldung]'), /Normale Schrift/);
+  await t.leereSpeicher();
+
   // Ohne eigene Wahl gilt die Einstellung des Geräts.
   await t.leereSpeicher(); await t.geraetDunkel(true);
   await t.oeffne('/demo#/cockpit');
