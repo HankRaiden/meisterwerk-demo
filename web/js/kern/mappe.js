@@ -1,7 +1,7 @@
 // Übergabemappe: der belegte Stand des Beispielunternehmens in sieben
 // Abschnitten. In der Mappe steht nur, was belegt ist; alles andere erscheint
 // als "noch nicht belegt" oder als offener Punkt.
-import { leiteAb, letzterUrlaubstest } from './ableitung.js';
+import { leiteAb, letzterUrlaubstest, belegText } from './ableitung.js';
 import { zahl, euro, prozent, datum, monat, tage } from '../format.js';
 
 const OFFEN = 'noch nicht belegt';
@@ -27,8 +27,7 @@ export function mappe(stamm, zustand, lage) {
     const m = mess(id);
     const ort = `Schritt ${s.nr} · ${s.satz}`;
     if (m.status !== 'belegt' || m.wert === null) return zeile(m.name, OFFEN, { zusatz: ort, offen: true });
-    const beleg = m.belege[0];
-    return zeile(m.name, wertText(m), { zusatz: ort, beleg: beleg ? `${beleg.datei}: ${beleg.fundstelle}` : '' });
+    return zeile(m.name, wertText(m), { zusatz: ort, beleg: belegText(m) });
   }));
 
   const alle = b.ablaeufe.ablaeufe;

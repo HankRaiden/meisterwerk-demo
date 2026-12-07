@@ -5,6 +5,7 @@ import { zahl, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzeichen, zaehle, rahmen, knopf } from '../bausteine.js';
 import { berechne } from '../kern/score.js';
 import { schrittZuMessgroesse, wertText } from './gemeinsam.js';
+import { belegText } from '../kern/ableitung.js';
 
 // Bereich der Regler je Einheit.
 const reglerMax = m => (m.einheit === 'arbeitstage' ? Math.max(15, m.voll_bei) : 100);
@@ -62,7 +63,7 @@ function fuelle(el, k) {
     const marke = feld.querySelector('[data-kennzeichen-feld]');
     marke.replaceChildren(kennzeichen(zeile.wert === null ? 'unbekannt' : (belegt ? 'belegt' : 'eigenangabe')));
     feld.querySelector('[data-beleg]').textContent = zeile.wert === null ? 'Noch kein Wert.'
-      : (belegt && beleg ? `${beleg.datei}: ${beleg.fundstelle}` : 'Noch ohne Beleg.');
+      : (belegt && beleg ? belegText(zeile) : 'Noch ohne Beleg.');
   }
 
   // Was-wäre-wenn.

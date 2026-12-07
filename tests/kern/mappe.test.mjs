@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
 import { startzustand } from '../../web/js/zustand.js';
-import { leiteAb } from '../../web/js/kern/ableitung.js';
+import { leiteAb, belegText } from '../../web/js/kern/ableitung.js';
 import { mappe } from '../../web/js/kern/mappe.js';
 
 const stamm = ladeStammFuerTests();
@@ -74,4 +74,22 @@ test('Leere Daten ergeben keine kaputten Zeilen', () => {
   const m = baue(mit(z => { z.beispiel.vertraege.vertraege = []; z.beispiel.vertretung.urlaubstests = []; for (const a of z.beispiel.ablaeufe.ablaeufe) a.stand = 'offen'; }));
   assert.doesNotMatch(JSON.stringify(m), /null|undefined|NaN/);
   assert.ok(m.abschnitte.every(a => a.zeilen.length > 0));
+});
+
+test('Nach einer erledigten Maßnahme widersprechen sich Wert und Beleg nicht', () => {
+  const stamm = ladeStammFuerTests();
+  const zustand = startzustand(stamm);
+  zustand.erledigt.beispiel = ['i1_stellvertretung'];
+  const lage = leiteAb(stamm, zustand, '2026-12');
+  const zeile = lage.ergebnis.messgroessen.find(m => m.id === 'inhaber_unabhaengigkeit');
+  assert.deepEqual([zeile.wert_basis, zeile.wert], [4, 7]);
+  assert.deepEqual(zeile.erledigt, ['Stellvertretung und Vollmachten regeln']);
+  assert.equal(belegText(zeile), 'Urlaubstest: 4 Arbeitstage ohne Störung · dazu erledigt: Stellvertretung und Vollmachten regeln');
+  const eintrag = mappe(stamm, zustand, lage).abschnitte.find(a => a.id === 'schritte').zeilen.find(z => z.name === 'Abwesenheit ohne Störung');
+  assert.equal(eintrag.wert, '7 Arbeitstage');
+  assert.match(eintrag.beleg, /4 Arbeitstage ohne Störung · dazu erledigt: Stellvertretung und Vollmachten regeln/);
+  // Ohne erledigte Maßnahme bleibt der Beleg, wie er war.
+  const ohne = leiteAb(stamm, startzustand(stamm), '2026-12').ergebnis.messgroessen.find(m => m.id === 'inhaber_unabhaengigkeit');
+  assert.deepEqual(ohne.erledigt, []);
+  assert.equal(belegText(ohne), 'Urlaubstest: 4 Arbeitstage ohne Störung');
 });

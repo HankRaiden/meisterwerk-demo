@@ -91,6 +91,16 @@ export function brilleAusBeispiel(beispiel) {
 // Basiswert gewonnenen Punkte zählen als belegt, weil die erledigte Maßnahme
 // ihren Beleg im System hinterlässt. Der Basisanteil zählt nur als belegt,
 // wenn sein Status "belegt" ist. Die Basis bleibt unverändert.
+// Der Beleg einer Messgröße als Text. Der Beleg stützt den Ausgangswert; was
+// erledigte Maßnahmen dazu beigetragen haben, steht dahinter, damit Wert und
+// Beleg sich nicht widersprechen.
+export function belegText(zeile) {
+  const beleg = zeile.belege && zeile.belege[0];
+  const basis = beleg ? `${beleg.datei}: ${beleg.fundstelle}` : '';
+  const dazu = zeile.erledigt && zeile.erledigt.length ? `dazu erledigt: ${zeile.erledigt.join(', ')}` : '';
+  return [basis, dazu].filter(Boolean).join(' · ');
+}
+
 export function mitErledigtem(ergebnis, formel, katalog, erledigtIds) {
   const erledigt = new Set(erledigtIds || []);
   const formelNachId = Object.fromEntries(formel.messgroessen.map(m => [m.id, m]));
@@ -100,16 +110,17 @@ export function mitErledigtem(ergebnis, formel, katalog, erledigtIds) {
   const zeilen = ergebnis.messgroessen.map(zeile => {
     const m = formelNachId[zeile.id];
     let wert = zeile.wert;
+    const erledigtes = [];
     if (wert !== null) {
       for (const x of katalog) {
-        if (x.messgroesse === zeile.id && erledigt.has(x.id)) wert = Math.min(m.max, wert + x.wirkung);
+        if (x.messgroesse === zeile.id && erledigt.has(x.id)) { wert = Math.min(m.max, wert + x.wirkung); erledigtes.push(x.titel); }
       }
     }
     const neuePunkte = punkte(m, wert, zeile.anzahl_bewertungen);
     const belegt = (zeile.status === 'belegt' ? zeile.punkte : 0) + (neuePunkte - zeile.punkte);
     summe += neuePunkte;
     summeBelegt += belegt;
-    return { ...zeile, wert, wert_basis: zeile.wert, punkte: neuePunkte, punkte_belegt: belegt, fehlende_punkte: m.gewicht - neuePunkte };
+    return { ...zeile, wert, wert_basis: zeile.wert, erledigt: erledigtes, punkte: neuePunkte, punkte_belegt: belegt, fehlende_punkte: m.gewicht - neuePunkte };
   });
 
   const score = kaufmRunden(summe);
