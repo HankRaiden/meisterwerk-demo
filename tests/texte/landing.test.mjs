@@ -250,3 +250,15 @@ test('Jedes Feld der Formel-Grafik führt zu seinem Schritt und trägt dessen Sa
   assert.match(html, /<button class="ff-knopf" type="button" data-figur-knopf hidden aria-label="Die fünf Schritte noch einmal zeigen">/);
   assert.doesNotMatch(figur, / style="/, 'keine Inline-Stile, die Sicherheitsrichtlinie verbietet sie');
 });
+
+test('Der Abschnitt zur Demo nennt drei Fragen des Inhabers und nur Werkzeuge, die es in der Demo gibt', () => {
+  const a = abschnitt('selbst-sehen');
+  for (const frage of ['Was sieht ein Käufer?', 'Läuft es ohne Sie?', 'Was wollen Sie selbst?']) assert.ok(a.includes(frage), frage);
+  const schale = lies('web/js/schale.js');
+  for (const name of ['Kurzprofil', 'Übergabemappe', 'Notfallkoffer', 'Aushang', 'Wunschkäufer', 'Brief an']) {
+    assert.ok(a.includes(name), `Landingpage: ${name}`);
+    assert.ok(schale.includes(name), `Demo: ${name}`);
+  }
+  assert.equal(/garant|bestimmt|€|Euro/i.test(a), false);
+  assert.match(a, /Diese Seiten sehen nur Sie\./);
+});

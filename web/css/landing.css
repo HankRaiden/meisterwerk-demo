@@ -153,6 +153,8 @@
 .lp-drei > li + li { padding-left: var(--space-6); border-left: 1px solid var(--linie); }
 .lp-drei-nummern > li::before { content: "0" counter(lp); font-family: var(--font-heading); font-size: 15px; letter-spacing: 0.1em; color: var(--akzent-text); font-variant-numeric: tabular-nums; }
 .lp-drei p { max-inline-size: 38ch; font-size: 17px; line-height: 1.5; color: var(--text-leise); }
+.lp-drei h4 { margin: 0; font-size: 22px; line-height: 1.15; }
+.lp-demo-inhalt .lp-kennzahlen-titel { margin-bottom: var(--space-4); }
 
 /* Beleg mit Quelle, Zahlen der Methode, Kennzahlen */
 .lp-beleg { margin-top: var(--space-6); max-inline-size: 80ch; font-size: 14px; line-height: 1.55; color: var(--text-leise); }
