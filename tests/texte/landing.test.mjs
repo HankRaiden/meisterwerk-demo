@@ -148,3 +148,12 @@ test('Beide Formulare zur Demo beschriften das Feld gleich', () => {
   const schilder = [...html.matchAll(/<label for="email-(?:oben|unten)">([^<]*)<\/label>/g)].map(m => m[1]);
   assert.deepEqual(schilder, ['E-Mail-Adresse', 'E-Mail-Adresse']);
 });
+
+test('Die drei Pakete sind gerahmt wie in der Demo: mit Passmarken an den Ecken', () => {
+  const karten = html.match(/<article class="lp-paket[^"]*"[\s\S]*?<\/article>/g);
+  assert.equal(karten.length, 3);
+  for (const karte of karten) {
+    assert.match(karte, /^<article class="lp-paket blueprint"/);
+    assert.deepEqual(['tl', 'tr', 'bl', 'br'].map(ecke => (karte.match(new RegExp(`<i class="corner ${ecke}" aria-hidden="true"></i>`, 'g')) || []).length), [1, 1, 1, 1]);
+  }
+});

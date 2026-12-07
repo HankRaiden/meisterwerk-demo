@@ -24,22 +24,32 @@
 }
 
 html[data-schema="dunkel"] {
+  /* Das dunkle Band des Designsystems Industry: derselbe Ton, dieselbe Tonleiter. */
   color-scheme: dark;
-  --color-bg: #15181b;
-  --color-surface: #1d2125;
-  --color-text: #e3e6e9;
-  --color-accent: #86abd0;
-  --color-accent-2: #9ebbd8;
-  --color-divider: color-mix(in srgb, #e3e6e9 18%, transparent);
-  --akzent-text: #a6c6e5;
-  --akzent-flaeche: #8fb3d6;
-  --akzent-flaeche-hover: #a9c8e6;
+  --color-bg: #1d1f20;
+  --color-surface: #2b2b2d;
+  --color-text: #e7e7ea;
+  --color-accent: #749dc4;
+  --color-accent-2: #7e9cb8;
+  --color-divider: color-mix(in srgb, #e7e7ea 20%, transparent);
+  --color-neutral-100: #2b2b2d; --color-neutral-200: #424244; --color-neutral-300: #5d5d60;
+  --color-neutral-400: #7a7a7d; --color-neutral-500: #98989b; --color-neutral-600: #b7b7ba;
+  --color-neutral-700: #d4d4d7; --color-neutral-800: #e7e7ea; --color-neutral-900: #f5f5f8;
+  --color-accent-100: #1d2d3d; --color-accent-200: #2c455d; --color-accent-300: #416180;
+  --color-accent-400: #597ea3; --color-accent-500: #749dc4; --color-accent-600: #94bce3;
+  --color-accent-700: #b5d9fd; --color-accent-800: #d6ebff; --color-accent-900: #eef6ff;
+  --color-accent-2-100: #1f2d3a; --color-accent-2-200: #314457; --color-accent-2-300: #486077;
+  --color-accent-2-400: #627d98; --color-accent-2-500: #7e9cb8; --color-accent-2-600: #9ebbd8;
+  --color-accent-2-700: #bdd8f2; --color-accent-2-800: #d6ebff; --color-accent-2-900: #eef6ff;
+  --akzent-text: var(--color-accent-700);
+  --akzent-flaeche: var(--color-accent-500);
+  --akzent-flaeche-hover: var(--color-accent-600);
   --auf-akzent: #10151a;
   --warnung: #e6a57c;
   --warnung-toenung: color-mix(in srgb, #e6a57c 15%, transparent);
-  --shadow-sm: 0 0 0 1px color-mix(in srgb, #e3e6e9 10%, transparent);
-  --shadow-md: 0 0 0 1px color-mix(in srgb, #e3e6e9 10%, transparent), 0 6px 18px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 0 0 1px color-mix(in srgb, #e3e6e9 12%, transparent), 0 16px 40px rgb(0 0 0 / 0.5);
+  --shadow-sm: 0 0 0 1px color-mix(in srgb, #e7e7ea 10%, transparent);
+  --shadow-md: 0 0 0 1px color-mix(in srgb, #e7e7ea 10%, transparent), 0 4px 14px color-mix(in srgb, #000 40%, transparent);
+  --shadow-lg: 0 0 0 1px color-mix(in srgb, #e7e7ea 12%, transparent), 0 16px 40px rgb(0 0 0 / 0.5);
 }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 76px; }
@@ -108,7 +118,7 @@ a { color: var(--akzent-text); }
 .zeichen rect { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .zeichen .zeichen-mitte { fill: var(--akzent-flaeche); stroke: none; }
 .symbol { flex: none; display: block; }
-.symbol path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.symbol path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .sprung {
   position: absolute; left: 12px; top: -80px; z-index: 100; padding: 10px 14px;
