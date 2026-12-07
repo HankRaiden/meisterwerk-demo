@@ -22,6 +22,8 @@ for (const datei of dateien) {
   try {
     await t.leereSpeicher(); await t.setzeZugang(true); t.leereAnfragen(); t.leereFehler();
     await pruefe(t);
+    const fremd = (await t.anfragen()).filter(a => /^https?:/.test(a) && !a.startsWith(t.basis));
+    if (fremd.length) throw new Error(`Anfrage nach außen:\n  ${[...new Set(fremd)].join('\n  ')}`);
     const fehler = t.fehler();
     if (fehler.length) throw new Error(`Fehler in der Konsole:\n  ${fehler.join('\n  ')}`);
     console.log(`ok      ${datei} (${Date.now() - beginn} ms)`);

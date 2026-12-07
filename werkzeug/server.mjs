@@ -29,7 +29,9 @@ async function finde(pfad) {
   return null;
 }
 
-export function starte(port = 0) {
+// ohneDatenbank: liefert konfig.js mit leerer Konfiguration aus. So senden die
+// automatischen Prüfungen nie an die echte Datenbank.
+export function starte(port = 0, { ohneDatenbank = false } = {}) {
   const fest = kopfzeilen();
   const server = createServer(async (anfrage, antwort) => {
     try {
@@ -38,7 +40,10 @@ export function starte(port = 0) {
       if (ziel !== WEB && !ziel.startsWith(WEB + sep)) { antwort.writeHead(403).end('Nicht erlaubt'); return; }
       const datei = await finde(ziel);
       if (!datei) { antwort.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; }
-      const inhalt = await readFile(datei);
+      let inhalt = await readFile(datei);
+      if (ohneDatenbank && datei === join(WEB, 'js', 'konfig.js')) {
+        inhalt = inhalt.toString('utf8').replace(/export const KONFIG = \{[^}]*\};/, "export const KONFIG = { url: '', schluessel: '' };");
+      }
       antwort.writeHead(200, { ...fest, 'content-type': ARTEN[extname(datei)] || 'application/octet-stream', 'cache-control': 'no-store' });
       antwort.end(inhalt);
     } catch (fehler) {

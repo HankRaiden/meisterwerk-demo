@@ -20,7 +20,7 @@ const ZUGANG = `try { localStorage.setItem('mw:zugang', JSON.stringify({ email: 
 export async function starte() {
   const chrome = chromePfad();
   if (!chrome) throw new Error('Chrome nicht gefunden');
-  const { server, port: serverPort } = await starteServer(0);
+  const { server, port: serverPort } = await starteServer(0, { ohneDatenbank: true });
   const basis = `http://127.0.0.1:${serverPort}`;
   const port = 9400 + Math.floor(Math.random() * 400);
   const profil = mkdtempSync(join(tmpdir(), 'mw-chrome-'));
