@@ -3,7 +3,7 @@
 // wird nichts gesendet.
 import { KONFIG } from './konfig.js';
 
-export function erzeugeVerbindung({ konfig = KONFIG, holen = (adresse, optionen) => fetch(adresse, optionen), frist = 6000 } = {}) {
+export function erzeugeVerbindung({ konfig = KONFIG, holen = (adresse, optionen) => fetch(adresse, optionen), frist = 8000 } = {}) {
   const eingerichtet = () => !!(konfig.url && konfig.schluessel);
 
   async function rufe(funktion, daten) {
@@ -32,6 +32,9 @@ export function erzeugeVerbindung({ konfig = KONFIG, holen = (adresse, optionen)
     eingerichtet,
     sendeZugang: ({ email, geraet, einwilligung }) => rufe('demo_zugang', { p_email: email, p_geraet: geraet, p_einwilligung: einwilligung }),
     meldeStart: ({ geraet }) => rufe('demo_start', { p_geraet: geraet }),
+    sendeKontakt: ({ name, email, unternehmen = '', telefon = '', branche = '', ergebnis = null, geraet, herkunft }) => rufe('kontakt_senden', {
+      p_name: name, p_email: email, p_unternehmen: unternehmen, p_telefon: telefon, p_branche: branche, p_ergebnis: ergebnis, p_geraet: geraet, p_herkunft: herkunft,
+    }),
   };
 }
 

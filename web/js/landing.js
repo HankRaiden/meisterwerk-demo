@@ -2,6 +2,8 @@
 // den Zugang zur Demo: E-Mail-Adresse prüfen, merken, senden, Demo öffnen.
 import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach } from './zugang.js';
 import { verbindung, geraetetyp } from './verbindung.js';
+import { kontaktformular } from './kontaktformular.js';
+import { leere, fuege } from './dom.js';
 
 const LEER = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
 const UNVOLLSTAENDIG = 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de';
@@ -90,4 +92,8 @@ if (document.readyState === 'complete') nachDemLaden(); else window.addEventList
 window.addEventListener('hashchange', () => folgeAnker(false));
 window.addEventListener('pageshow', ereignis => { if (ereignis.persisted) zeigeStand(); });
 reicheNach(ablage, verbindung.sendeZugang);
+
+// Das Kontaktformular ersetzt den Ausweg, der ohne Skript im HTML steht.
+const platz = document.querySelector('[data-kontaktformular]');
+if (platz) fuege(leere(platz), kontaktformular({ herkunft: 'landingpage' }));
 document.documentElement.dataset.bereit = 'ja';

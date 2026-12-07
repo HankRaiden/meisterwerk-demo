@@ -35,6 +35,7 @@ export async function pruefe(t) {
   assert.equal(await t.js(`[...document.querySelectorAll('.fussleiste a, .fussleiste button')].length`), 5);
   assert.ok(await t.js(`Math.min(...[...document.querySelectorAll('.fussleiste a, .fussleiste button, .kopf .btn')].map(e => e.getBoundingClientRect().height)) >= 44`));
   await t.klick('[data-aktion="mehr"]');
+  await t.warteBis(`getComputedStyle(document.querySelector('.leiste')).visibility === 'visible'`);
   assert.equal(await t.sichtbar('.leiste'), true);
   await t.taste('Escape');
   // Das Schließen endet mit dem nächsten Bild des Browsers, nicht im selben Augenblick.

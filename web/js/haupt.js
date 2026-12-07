@@ -24,11 +24,9 @@ import { ergebnis } from './ansichten/ergebnis.js';
 import { teamStart } from './ansichten/team-start.js';
 import { pakete } from './ansichten/pakete.js';
 import { einordnung } from './ansichten/einordnung.js';
+import { kontakt } from './ansichten/kontakt.js';
 
-const NOCH_OFFEN = ['kontakt'];
-const platzhalter = { titel: () => 'Folgt', zeichne(el) { fuege(el, h('div', { class: 'seite' }, h('h1', null, 'Dieser Bildschirm folgt.'))); } };
-
-const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
+const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 

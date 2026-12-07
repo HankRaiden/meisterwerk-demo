@@ -73,6 +73,31 @@ a { color: var(--akzent-text); }
 .feldfehler::before { content: "! "; font-weight: 700; }
 .tag-accent { background: var(--akzent-toenung); color: var(--akzent-text); }
 
+/* Kontaktformular: derselbe Baustein auf Landingpage und in der Demo. */
+.kontakt { display: grid; gap: var(--space-4); width: min(100%, 560px); }
+.kontakt form { display: grid; gap: var(--space-4); }
+.kontakt .field { display: grid; gap: 6px; align-content: start; }
+.kontakt .input { width: 100%; min-height: 48px; padding-inline: var(--space-3); }
+.kontakt .input[aria-invalid="true"] { border-color: var(--warnung); }
+.kontakt-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.freiwillig { color: var(--text-leise); }
+.kontakt-falle { display: none; }
+.kontakt-haken { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+.kontakt-haken input { width: 22px; height: 22px; margin: 0; accent-color: var(--akzent-flaeche); }
+.kontakt-haken label { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; cursor: pointer; }
+.kontakt-haken .kontakt-hinweis { grid-column: 2; }
+.kontakt-hinweis { margin: 0; max-inline-size: 58ch; font-size: 13px; line-height: 1.45; color: var(--text-leise); }
+.kontakt-hinweis a { text-underline-offset: 3px; }
+.kontakt-senden { display: grid; gap: var(--space-2); justify-items: start; }
+.kontakt-senden .btn { min-height: 52px; padding-inline: var(--space-6); font-size: 17px; }
+.kontakt-senden .btn[aria-busy="true"] { cursor: progress; }
+.kontakt-ausweg { margin: 0; padding: var(--space-3) var(--space-4); border-left: 2px solid var(--warnung); background: var(--warnung-toenung); font-size: 16px; line-height: 1.5; }
+.kontakt-gesendet { display: grid; gap: var(--space-2); padding: var(--space-6); border-left: 2px solid var(--akzent-flaeche); background: var(--akzent-toenung); }
+.kontakt-gesendet > * { margin: 0; }
+.kontakt-gesendet h3 { font-family: var(--font-heading); font-weight: 600; font-size: 26px; line-height: 1.15; }
+.kontakt-gesendet:focus-visible { outline-offset: 4px; }
+@media (max-width: 559.98px) { .kontakt-zwei { grid-template-columns: minmax(0, 1fr); } .kontakt-senden .btn { width: 100%; } }
+
 /* Wortmarke: Zeichen aus vier Feldern um eine Mitte, Name weit gesperrt. */
 .marke {
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
