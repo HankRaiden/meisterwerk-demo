@@ -104,7 +104,7 @@ export const cockpit = {
       h('a', { class: 'schrittzeile', href: `#/schritt/${s.nr}`, data: { schritt: s.nr } },
         h('span', { class: 'schritt-nr', 'aria-hidden': 'true' }, s.nr),
         h('span', { class: 'schritt-text' },
-          h('span', { class: 'schritt-satz' }, s.satz),
+          h('span', { class: 'schritt-satz' }, s.satz, h('span', { class: 'schritt-wirkung', data: { wirkung: true } }, s.wirkung)),
           balken(0, 0),
           h('span', { class: 'schritt-fuss' }, h('span', { data: { stand: true } }), h('span', { data: { punkte: true }, class: 'ziffern' }))),
         h('span', { class: 'schritt-pfeil', 'aria-hidden': 'true' }, symbol('pfeil', 18)))));

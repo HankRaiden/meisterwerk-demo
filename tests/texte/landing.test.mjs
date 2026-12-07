@@ -205,8 +205,16 @@ test('Die Formel-Grafik nennt je Schritt ein einziges Wort, dasselbe wie die Dem
   const schritte = json('web/daten/schritte.json');
   for (const name of namen) assert.match(name, /^\S+$/, name);
   for (const s of schritte) assert.match(s.kurz, /^\S+$/, `Schritt ${s.nr}: ${s.kurz}`);
-  // Reihenfolge in der Grafik: 2, 3, 4, 5 außen, 1 in der Mitte.
-  assert.deepEqual(namen, [2, 3, 4, 5, 1].map(nr => schritte.find(s => s.nr === nr).kurz));
+  // Anordnung wie im ursprünglichen Konzept (Vorgabe vom 7. Dezember 2026): oben wirkt nach außen, unten nach innen,
+  // nach rechts steigt der Wert. Oben links Positionierung (5), oben rechts Verträge (3),
+  // unten links Systeme (4), unten rechts Abläufe (2), in der Mitte die Unabhängigkeit (1).
+  assert.deepEqual(namen, [5, 3, 4, 2, 1].map(nr => schritte.find(s => s.nr === nr).kurz));
+  const mitte = feld => { const m = new RegExp(`<g class="ff-feld ff-${feld}"[\\s\\S]*?<text class="ff-name" x="([\\d.]+)" y="([\\d.]+)"`).exec(figur); return [Number(m[1]), Number(m[2])]; };
+  const [ol, or, ul, ur] = [1, 2, 3, 4].map(mitte);
+  assert.ok(ol[0] < or[0] && ul[0] < ur[0] && ol[1] < ul[1] && or[1] < ur[1], 'oben links, oben rechts, unten links, unten rechts');
+  const achsen = [...figur.matchAll(/<text class="ff-achse[^"]*"[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
+  assert.deepEqual(achsen.sort(), ['Extern', 'Intern', 'Wert']);
+  assert.match(html, /data-figur-legende[^>]*>[^<]*nach innen[^<]*nach außen[^<]*Wert/);
   assert.equal(schritte.find(s => s.nr === 1).kurz, 'Unabhängigkeit');
 });
 

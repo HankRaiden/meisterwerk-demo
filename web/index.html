@@ -86,37 +86,36 @@
         <div class="lp-held-figur">
           <svg class="formel-figur" viewBox="0 0 440 440" role="img" aria-labelledby="figur-titel figur-text">
         <title id="figur-titel">Die Meisterwerk-Formel</title>
-        <desc id="figur-text">Vier Felder um eine Mitte. In der Mitte Schritt 1: Unabhängigkeit. Darum die Schritte 2 bis 5: Aufgeschrieben, Verträge, System, Kerngebiet.</desc>
-        <g class="ff-hilfslinien" aria-hidden="true">
-          <path d="M0 220H440" pathLength="1"/><path d="M220 0V440" pathLength="1"/>
-          <path d="M160 160L162 162M280 160L278 162M160 280L162 278M280 280L278 278" pathLength="1"/>
+        <desc id="figur-text">Vier Felder um eine Mitte. In der Mitte: Unabhängigkeit. Oben, was nach außen wirkt: links Positionierung, rechts Verträge. Unten, was nach innen wirkt: links Systeme, rechts Prozesse. Nach rechts steigt der Wert für einen Käufer.</desc>
+        <g class="ff-achsen" aria-hidden="true">
+          <path d="M48 22H430M422 17L431 22L422 27" pathLength="1"/>
+          <path d="M22 436V56M17 64L22 55L27 64" pathLength="1"/>
+          <text class="ff-achse" x="418" y="12" text-anchor="end">Wert</text>
+          <text class="ff-achse" transform="translate(12 116) rotate(-90)" text-anchor="middle">Extern</text>
+          <text class="ff-achse" transform="translate(12 368) rotate(-90)" text-anchor="middle">Intern</text>
         </g>
-        <g class="ff-feld ff-1">
-          <rect x="10" y="10" width="150" height="150" pathLength="1"/>
-          <text class="ff-zahl" x="28" y="62">2</text>
-          <text class="ff-name" x="28" y="140">Aufgeschrieben</text>
+        <g class="ff-feld ff-1" data-feld="oben-links">
+          <path d="M48 48H138A46 46 0 0 1 184 94V184H94A46 46 0 0 1 48 138Z" pathLength="1"/>
+          <text class="ff-name" x="116" y="122" text-anchor="middle">Positionierung</text>
         </g>
-        <g class="ff-feld ff-2">
-          <rect x="280" y="10" width="150" height="150" pathLength="1"/>
-          <text class="ff-zahl" x="298" y="62">3</text>
-          <text class="ff-name" x="298" y="140">Verträge</text>
+        <g class="ff-feld ff-2" data-feld="oben-rechts">
+          <path d="M346 48H436V138A46 46 0 0 1 390 184H300V94A46 46 0 0 1 346 48Z" pathLength="1"/>
+          <text class="ff-name" x="368" y="122" text-anchor="middle">Verträge</text>
         </g>
-        <g class="ff-feld ff-3">
-          <rect x="10" y="280" width="150" height="150" pathLength="1"/>
-          <text class="ff-zahl" x="28" y="332">4</text>
-          <text class="ff-name" x="28" y="410">System</text>
+        <g class="ff-feld ff-3" data-feld="unten-links">
+          <path d="M94 300H184V390A46 46 0 0 1 138 436H48V346A46 46 0 0 1 94 300Z" pathLength="1"/>
+          <text class="ff-name" x="116" y="374" text-anchor="middle">Systeme</text>
         </g>
-        <g class="ff-feld ff-4">
-          <rect x="280" y="280" width="150" height="150" pathLength="1"/>
-          <text class="ff-zahl" x="298" y="332">5</text>
-          <text class="ff-name" x="298" y="410">Kerngebiet</text>
+        <g class="ff-feld ff-4" data-feld="unten-rechts">
+          <path d="M300 300H390A46 46 0 0 1 436 346V436H346A46 46 0 0 1 300 390Z" pathLength="1"/>
+          <text class="ff-name" x="368" y="374" text-anchor="middle">Prozesse</text>
         </g>
         <g class="ff-mitte">
-          <rect x="162" y="162" width="116" height="116"/>
-          <text class="ff-zahl" x="220" y="220" text-anchor="middle">1</text>
-          <text class="ff-name" x="220" y="252" text-anchor="middle">Unabhängigkeit</text>
+          <rect x="186" y="186" width="112" height="112"/>
+          <text class="ff-name" x="242" y="248" text-anchor="middle">Unabhängigkeit</text>
         </g>
       </svg>
+          <p class="ff-legende" data-figur-legende>Unten wirkt es nach innen, oben nach außen. Nach rechts steigt der Wert für einen Käufer.</p>
         </div>
       </div>
     </section>
@@ -151,12 +150,14 @@
         <header class="lp-abschnitt-kopf">
           <p class="vorzeile"><span class="ziffern">02</span> · Die Meisterwerk-Formel</p>
           <h2 id="formel-titel">Fünf Schritte zu einem Unternehmen, das man kaufen kann.</h2>
+          <p class="lp-absatz">In der Mitte steht die Unabhängigkeit vom Inhaber. Zwei Schritte wirken nach innen, zwei nach außen.</p>
           <p class="lp-absatz">Jeder Schritt wird gemessen, und zwar doppelt: Was ist gesagt, und was ist belegt? Für einen Käufer zählt, was belegt ist.</p>
         </header>
         <ol class="lp-schritte">
           <li data-schritt="1">
             <span class="lp-nr ziffern" aria-hidden="true">1</span>
             <div>
+              <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Mitte</span> · <span data-wort>Unabhängigkeit</span></p>
               <h3><span class="sr-only">Schritt 1: </span>Es läuft auch mal ohne Sie.</h3>
               <p>Ein Käufer will sehen, dass das Tagesgeschäft weiterläuft, wenn Sie nicht da sind.</p>
             </div>
@@ -164,6 +165,7 @@
           <li data-schritt="2">
             <span class="lp-nr ziffern" aria-hidden="true">2</span>
             <div>
+              <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Intern</span> · <span data-wort>Prozesse</span></p>
               <h3><span class="sr-only">Schritt 2: </span>Es steht aufgeschrieben.</h3>
               <p>Ein Käufer will die wichtigsten Abläufe nachlesen können, statt sie in Köpfen zu suchen.</p>
             </div>
@@ -171,6 +173,7 @@
           <li data-schritt="3">
             <span class="lp-nr ziffern" aria-hidden="true">3</span>
             <div>
+              <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Extern</span> · <span data-wort>Verträge</span></p>
               <h3><span class="sr-only">Schritt 3: </span>Das Geld kommt wieder.</h3>
               <p>Ein Käufer will Umsatz sehen, der schon vertraglich feststeht, bevor das Jahr beginnt.</p>
             </div>
@@ -178,6 +181,7 @@
           <li data-schritt="4">
             <span class="lp-nr ziffern" aria-hidden="true">4</span>
             <div>
+              <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Intern</span> · <span data-wort>Systeme</span></p>
               <h3><span class="sr-only">Schritt 4: </span>Es steht im System.</h3>
               <p>Ein Käufer will Aufträge, Kunden und Zahlen an einem Ort finden und prüfen können.</p>
             </div>
@@ -185,6 +189,7 @@
           <li data-schritt="5">
             <span class="lp-nr ziffern" aria-hidden="true">5</span>
             <div>
+              <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Extern</span> · <span data-wort>Positionierung</span></p>
               <h3><span class="sr-only">Schritt 5: </span>Jeder weiß, wofür Sie stehen.</h3>
               <p>Ein Käufer will in einem Satz sagen können, was er kauft.</p>
             </div>

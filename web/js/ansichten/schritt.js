@@ -1,5 +1,6 @@
 // Ein Schritt der Formel, für alle fünf gleich aufgebaut: der Satz, was ein
 // Käufer sehen will, die Testfrage, der Stand, das Werkzeug, der nächste Handgriff.
+import { lageplan } from '../formelfigur.js';
 import { h, leere, fuege } from '../dom.js';
 import { zahl, punktzahl } from '../format.js';
 import { balken, kennzeichen, rahmen, symbol } from '../bausteine.js';
@@ -83,7 +84,8 @@ export const schritt = {
 
     const seite = h('div', { class: 'seite schrittseite' },
       h('header', { class: 'seitenkopf' },
-        h('p', { class: 'vorzeile' }, team ? 'Im Alltag' : `Schritt ${s.nr} von 5`),
+        team ? null : lageplan(k.stamm.schritte, s.nr),
+        h('p', { class: 'vorzeile' }, team ? 'Im Alltag' : `Schritt ${s.nr} von 5 · ${s.wirkung}`),
         h('h1', null, team ? s.werkzeug_name : s.satz),
         team ? h('p', { class: 'einleitung' }, s.team_zeile)
           : h('p', { class: 'einleitung', data: { 'kaeufer-will': true } }, s.kaeufer_will),
