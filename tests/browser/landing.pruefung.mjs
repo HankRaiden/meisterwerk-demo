@@ -12,7 +12,7 @@ export async function pruefe(t) {
   await t.oeffne('/demo#/cockpit', 1280, { bereit: false });
   await t.warteBis(`location.pathname === '/' && location.hash === '#demo-starten'`);
   await t.warteAuf('html[data-bereit]');
-  assert.equal(await t.text('h1'), 'Verkaufen Sie Ihr Unternehmen leichter. Und zu einem besseren Preis.');
+  assert.equal(await t.text('h1'), 'Verkaufen Sie Ihr Unternehmen zu einem fairen Preis. Und mit Stolz.');
   assert.match(await t.text('[data-claim]'), /Vom Lebenswerk zum Meisterwerk/);
   await t.warteBis(`document.activeElement === document.querySelector('${FELD}')`);
   assert.equal(await t.sichtbar('[data-zugang-hinweis]'), true, 'Hinweis, warum man hier gelandet ist');

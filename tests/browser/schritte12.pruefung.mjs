@@ -5,7 +5,7 @@ export async function pruefe(t) {
   assert.match(await t.text('h1'), /Es läuft auch mal ohne Sie\./);
   assert.match(await t.text('[data-kaeufer-will]'), /Ein Käufer will sehen/);
   assert.match(await t.text('[data-testfrage]'), /zwei Wochen wegbleiben/);
-  assert.equal(await t.js('document.title'), 'Schritt 1: Ohne Sie · Meisterwerk');
+  assert.equal(await t.js('document.title'), 'Schritt 1: Unabhängigkeit · Meisterwerk');
 
   // Stand: zwei Messgrößen, beide belegt, mit Fundstelle.
   assert.equal(await t.js('document.querySelectorAll("[data-stand] [data-messgroesse]").length'), 2);

@@ -820,3 +820,23 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
 }
 @keyframes ue-mitte { to { transform: scale(0.2); opacity: 0; } }
 @keyframes ue-blende { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── Tablet hoch (600 bis 899) ──────────────────────────────────────────
+   Bedienung wie am Handy (Leiste unten), aber die Breite wird genutzt:
+   Knöpfe so breit wie ihr Inhalt, Zahlen und Eingaben nebeneinander. */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .knopfzeile .btn-primary, .knopfzeile .btn-secondary { flex: 0 1 auto; }
+  .zeile.bereich .bereich-aktion { justify-self: start; }
+  .zeile.bereich .bereich-aktion .btn { width: auto; }
+  .eingaben { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 899.98px) {
+  .kennzahlen:not(.kennzahlen-drei) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kennzahlen:not(.kennzahlen-drei) > .kennzahl:nth-child(odd) { padding-left: var(--space-4); border-left: 1px solid var(--linie); }
+  .kennzahlen:not(.kennzahlen-drei) > .kennzahl:first-child { padding-left: 0; border-left: 0; }
+  .kennzahlen:not(.kennzahlen-drei) > .kennzahl:nth-child(n + 3) { border-top: 0; }
+}
+@media (min-width: 760px) and (max-width: 899.98px) {
+  .pakete { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .pakete .rahmen { padding: var(--space-4); }
+}

@@ -28,6 +28,7 @@
 .lp-held h1 { font-size: clamp(38px, 1.5rem + 2.9vw, 64px); line-height: 1; letter-spacing: -0.015em; }
 .lp-held h1 span { display: block; text-wrap: balance; }
 .lp-vorspann { max-inline-size: 52ch; font-size: clamp(17px, 1rem + 0.35vw, 20px); line-height: 1.5; }
+.lp-methode-zeile { max-inline-size: 52ch; padding-left: var(--space-3); border-left: 2px solid var(--akzent-flaeche); font-size: 15px; line-height: 1.45; font-weight: 500; }
 .lp-zweitweg { font-size: 15px; color: var(--text-leise); }
 .lp-zweitweg a, .lp-einwilligung a { text-underline-offset: 3px; }
 .lp-zweitweg a { display: inline-block; padding-block: 12px; margin-block: -12px; }
@@ -67,8 +68,8 @@
 .ff-mitte { transform-box: fill-box; transform-origin: center; animation: ff-mitte 0.5s var(--kurve) 1.5s both; }
 .ff-mitte rect { fill: var(--akzent-flaeche); stroke: none; }
 .ff-mitte text { fill: var(--auf-akzent); }
-.ff-mitte .ff-zahl { font-size: 34px; }
-.ff-mitte .ff-name { font-size: 14px; letter-spacing: 0.03em; }
+.ff-mitte .ff-zahl { font-size: 40px; }
+.ff-mitte .ff-name { font-size: 18px; letter-spacing: 0; }
 @keyframes ff-zeichne { to { stroke-dashoffset: 0; } }
 @keyframes ff-erscheine { from { opacity: 0; } }
 @keyframes ff-mitte { from { opacity: 0; transform: scale(0.7); } }
@@ -80,6 +81,9 @@
 .lp-zweispalter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 96px); align-items: start; }
 .lp-zweispalter > .lp-abschnitt-kopf { margin-bottom: 0; position: sticky; top: 92px; }
 .landing h2 { font-size: clamp(30px, 1.3rem + 2.1vw, 52px); line-height: 1.04; letter-spacing: -0.01em; max-inline-size: 20ch; }
+/* Zwei Sätze, zwei Zeilen: Der Umbruch liegt am Satzende. */
+.landing h2 > span { display: block; }
+#problem-titel { max-inline-size: 27ch; }
 .landing h3 { font-size: clamp(22px, 1.1rem + 0.6vw, 28px); line-height: 1.15; }
 .lp-absatz { max-inline-size: 56ch; font-size: 17px; line-height: 1.55; color: var(--text-leise); }
 .lp-fliess { display: grid; gap: var(--space-4); }
@@ -89,8 +93,22 @@
 .lp-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: lp; border-top: 1px solid var(--color-text); }
 .lp-drei > li { counter-increment: lp; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6) var(--space-6) var(--space-6) 0; }
 .lp-drei > li + li { padding-left: var(--space-6); border-left: 1px solid var(--linie); }
-.lp-drei > li::before { content: "0" counter(lp); font-family: var(--font-heading); font-size: 15px; letter-spacing: 0.1em; color: var(--akzent-text); font-variant-numeric: tabular-nums; }
+.lp-drei-nummern > li::before { content: "0" counter(lp); font-family: var(--font-heading); font-size: 15px; letter-spacing: 0.1em; color: var(--akzent-text); font-variant-numeric: tabular-nums; }
 .lp-drei p { max-inline-size: 38ch; font-size: 17px; line-height: 1.5; color: var(--text-leise); }
+
+/* Beleg mit Quelle, Zahlen der Methode, Kennzahlen */
+.lp-beleg { margin-top: var(--space-6); max-inline-size: 80ch; font-size: 14px; line-height: 1.55; color: var(--text-leise); }
+.lp-beleg a { text-underline-offset: 3px; }
+.lp-zahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-text); }
+.lp-zahl { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6) var(--space-6) var(--space-6) 0; }
+.lp-zahl + .lp-zahl { padding-left: var(--space-6); border-left: 1px solid var(--linie); }
+.lp-zahl-wert { font-family: var(--font-heading); font-weight: 600; font-size: clamp(40px, 1.6rem + 3.2vw, 76px); line-height: 1; letter-spacing: -0.015em; }
+.lp-zahl p + p { max-inline-size: 40ch; font-size: 17px; line-height: 1.5; color: var(--text-leise); }
+.lp-kennzahlen-titel { margin-top: clamp(32px, 5vw, 64px) !important; }
+.lp-kennzahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-6); margin: var(--space-4) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
+.lp-kennzahlen li { display: grid; gap: 2px; align-content: start; padding: var(--space-4) 0; border-bottom: 1px solid var(--linie); }
+.lp-kz-schritt { font-family: var(--font-heading); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--akzent-text); }
+.lp-kennzahlen li span + span { font-size: 17px; line-height: 1.4; font-weight: 500; }
 
 /* Die fünf Schritte */
 .lp-schritte { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
@@ -146,20 +164,44 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
   .lp-held-raster, .lp-zweispalter { grid-template-columns: minmax(0, 1fr); }
   .lp-zweispalter > .lp-abschnitt-kopf { position: static; }
   .lp-held-figur { justify-self: start; width: min(100%, 360px); }
-  .lp-pakete { grid-template-columns: minmax(0, 1fr); }
+  .lp-pakete { gap: var(--space-4); }
+  .lp-paket { padding: var(--space-4); }
+  .lp-paket-nutzen { font-size: 19px; }
   .lp-fundament { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Tablet hoch: Die Figur steht neben dem Text, damit die rechte Hälfte nicht leer bleibt. */
+@media (min-width: 700px) and (max-width: 999.98px) {
+  .lp-held-raster { grid-template-columns: minmax(0, 1fr) clamp(240px, 36vw, 320px); gap: var(--space-8); }
+  .lp-held-figur { justify-self: end; width: 100%; }
+}
+@media (max-width: 759.98px) {
+  .lp-pakete { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .lp-paket { padding: var(--space-6); }
+  .lp-paket-nutzen { font-size: 21px; }
 }
 @media (max-width: 699.98px) {
   .lp-held-text { gap: var(--space-4); }
+  /* Am Handy kommt der Knopf zur Demo vor der Herkunft der Methode: Er soll ohne Rollen zu sehen sein. */
+  .lp-held-text > .vorzeile, .lp-held-text > h1, .lp-vorspann { order: -3; }
+  .lp-zugang, .lp-zugang-offen { order: -2; }
+  .lp-methode-zeile { order: -1; }
   .lp-nutzen ul { display: grid; }
   .lp-drei { grid-template-columns: minmax(0, 1fr); }
   .lp-drei > li, .lp-drei > li + li { padding: var(--space-4) 0; border-left: 0; }
   .lp-drei > li + li { border-top: 1px solid var(--linie); }
   .lp-fundament { grid-template-columns: minmax(0, 1fr); }
+  .lp-zahlen, .lp-kennzahlen { grid-template-columns: minmax(0, 1fr); }
+  .lp-zahl, .lp-zahl + .lp-zahl { padding: var(--space-4) 0; border-left: 0; }
+  .lp-zahl + .lp-zahl { border-top: 1px solid var(--linie); }
   .lp-schritte > li { grid-template-columns: 44px minmax(0, 1fr); padding: var(--space-4) 0; }
   .lp-bildrahmen { width: min(100%, 420px); }
 }
 @media (max-width: 479.98px) {
+  .lp-held { padding-top: 20px; }
+  .lp-held-text { gap: var(--space-3); }
+  .lp-vorspann { font-size: 16px; }
+  .lp-aufruf { font-size: 19px; }
   .lp-zugang-zeile { grid-template-columns: minmax(0, 1fr); }
   .lp-zugang .btn { width: 100%; }
   .lp-kopf .btn { padding-inline: var(--space-3); }

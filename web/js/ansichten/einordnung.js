@@ -3,10 +3,10 @@ import { h, fuege } from '../dom.js';
 
 const PUNKTE = [
   ['Keine Garantie', 'Meisterwerk gibt keine Garantie. Auch wer alle fünf Schritte umsetzt, findet nicht sicher einen Käufer. Käufer achten aber auf genau diese fünf Punkte. Wer sie belegen kann, steht besser da als ein vergleichbares Unternehmen, das es nicht kann.'],
-  ['Noch kein Verkauf', 'Stand: ein Konzept mit lauffähigem Werkzeug und dieser Demo. Es gibt noch kein Unternehmen, das mit dieser Methode vorbereitet und dann verkauft wurde.'],
+  ['Noch kein Verkauf', 'Stand: ein lauffähiges Werkzeug und diese Demo. Mit Meisterwerk selbst wurde noch kein Unternehmen vorbereitet und dann verkauft. Die Methode dahinter ist erprobt, die Software ist neu.'],
   ['Annahmen liegen offen', 'Gewichte, Zielwerte, die Wirkung der Maßnahmen, die Abschläge im Preishebel und die Dauern im Fahrplan sind Festlegungen und Erfahrungswerte, keine Messungen. Wo Sie rechnen, können Sie die Annahmen ändern.'],
   ['Keine Bewertung, keine Beratung', 'Der Exit-Score misst Struktur, nicht Wert. Er ist keine Unternehmensbewertung. Nichts in dieser Demo ist Rechts- oder Steuerberatung.'],
-  ['Was ich tue und was nicht', 'Ich bin Ihr Umsetzungspartner: Ich baue die Software für Ihr Unternehmen und führe sie mit Ihrem Team ein. Die Suche nach einem Käufer, die Bewertung und die Verträge bleiben bei Ihren Beratern für den Verkauf, bei Steuerberatung und Anwalt.'],
+  ['Was wir tun und was nicht', 'Wir sind Ihr Umsetzungspartner: Wir bauen die Software für Ihr Unternehmen und führen sie mit Ihrem Team ein. Die Suche nach einem Käufer, die Bewertung und die Verträge bleiben bei Ihren Beratern für den Verkauf, bei Steuerberatung und Anwalt.'],
   ['Woher die Formel kommt', 'Die Formel ist keine eigene Erfindung. Sie geht auf John Warrillow zurück, auf sein Buch „Built to Sell“ und das Value-Builder-System. „Built to Sell“ und „Value Builder System“ sind Titel und Marke von John Warrillow. Meisterwerk ist mit ihm nicht verbunden.'],
   ['Das Beispiel ist erfunden', 'Die Beispiel GmbH gibt es nicht. In dieser Demo stehen keine Daten, Namen oder Zahlen echter Unternehmen. Was Sie selbst eingeben, bleibt in Ihrem Browser.'],
 ];

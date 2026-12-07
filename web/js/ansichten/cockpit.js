@@ -118,7 +118,7 @@ export const cockpit = {
       h('dl', { class: 'kennzahlen', 'aria-label': 'Die Lage in vier Zahlen' },
         kennzahl({ name: 'Exit-Score gesagt', wert: '', einheit: 'von 100', wertName: 'score' }),
         kennzahl({ name: 'davon belegt', wert: '', einheit: 'von 100', wertName: 'score-belegt' }),
-        kennzahl({ name: 'Ausschlussgründe offen', wert: '', einheit: 'von 7', wertName: 'treffer' }),
+        kennzahl({ name: 'Ausschluss\u00ADgründe offen', wert: '', einheit: 'von 7', wertName: 'treffer' }),
         kennzahl({ name: 'Bis zum Wunschtermin', wert: '', einheit: 'Monate', wertName: 'monate' })),
 
       h('div', { class: 'cockpit-raster' },

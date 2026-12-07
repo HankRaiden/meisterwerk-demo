@@ -17,7 +17,7 @@ test('Claim und Name', () => {
 
 test('Die Kopfzeile sagt den Nutzen in einfachen Worten, ohne etwas zuzusagen', () => {
   const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.equal(h1, 'Verkaufen Sie Ihr Unternehmen leichter. Und zu einem besseren Preis.');
+  assert.equal(h1, 'Verkaufen Sie Ihr Unternehmen zu einem fairen Preis. Und mit Stolz.');
   assert.equal(/garantie|garantiert|sicher|höchst|maximal/i.test(h1), false, h1);
   assert.ok(h1.split(' ').length <= 12, 'höchstens zwölf Wörter');
 });
@@ -26,8 +26,12 @@ test('Der Kopf sagt sofort, was die Demo zeigt und was zu tun ist', () => {
   const held = /<section class="lp-held"[\s\S]*?<\/section>/.exec(html)[0];
   const klar = stueck => stueck.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const vorspann = klar(/class="lp-vorspann"[^>]*>([\s\S]*?)<\/p>/.exec(held)[1]);
-  assert.match(vorspann, /fünf Schritten/);
-  assert.ok(vorspann.length <= 170, `${vorspann.length} Zeichen`);
+  // Problem, Ursache, Lösung: in dieser Reihenfolge und in einfachen Worten.
+  for (const teil of ['kein Angebot', 'nicht verkaufsreif', 'Meisterwerk-Formel', 'fünf Schritten']) assert.ok(vorspann.includes(teil), teil);
+  assert.ok(vorspann.indexOf('kein Angebot') < vorspann.indexOf('nicht verkaufsreif') && vorspann.indexOf('nicht verkaufsreif') < vorspann.indexOf('Meisterwerk-Formel'));
+  assert.ok(vorspann.length <= 190, `${vorspann.length} Zeichen`);
+  const methode = klar(/data-methode[^>]*>([\s\S]*?)<\/p>/.exec(held)[1]);
+  assert.match(methode, /Built to Sell/); assert.match(methode, /John Warrillow/); assert.match(methode, /Software/);
   assert.ok(vorspann.split(/(?<=[.!?])\s+/).every(satz => satz.split(' ').length <= 12), 'kurze Sätze');
   const aufruf = klar(/data-aufruf[^>]*>([\s\S]*?)<\/p>/.exec(held)[1]);
   assert.match(aufruf, /Demo/);
@@ -61,15 +65,47 @@ test('Drei Pakete im Wortlaut der Demo, ohne Preise', () => {
 
 test('Die Landingpage ordnet ehrlich ein', () => {
   const einordnung = abschnitt('einordnung');
-  for (const teil of ['keine Garantie', 'noch kein Unternehmen', 'Annahmen', 'keine Unternehmensbewertung', 'Rechts- oder Steuerberatung', 'erfunden']) {
+  for (const teil of ['keine Garantie', 'Mit Meisterwerk selbst', 'noch kein Unternehmen', 'Annahmen', 'keine Unternehmensbewertung', 'Rechts- oder Steuerberatung', 'erfunden']) {
     assert.ok(einordnung.toLowerCase().includes(teil.toLowerCase()), teil);
   }
   assert.ok(text.includes('Auch ohne Verkauf'));
   assert.ok(text.includes('Built to Sell'));
 });
 
-test('Keine erfundenen Belege: keine Kundenstimmen, keine Erfolgszahlen', () => {
-  assert.equal(/Kundenstimme|Referenz|zufriedene Kunden|\d+\s?% (mehr|höher)|verkaufte Unternehmen/i.test(text), false);
+test('Keine erfundenen Belege: keine Kundenstimmen, Zahlen nur mit Quelle im Abschnitt zur Methode', () => {
+  const ohneMethode = html.replace(/<section[^>]*id="methode"[\s\S]*?<\/section>/, ' ').replace(/<[^>]+>/g, ' ');
+  assert.equal(/Kundenstimme|Referenz|zufriedene Kunden|\d+\s?% (mehr|höher)|verkaufte Unternehmen/i.test(ohneMethode), false);
+  // Was der Auftraggeber aus dem Gedächtnis nannte, ist so nicht belegt und steht nirgends.
+  assert.equal(/70\.000|70\s?% (höher|mehr)|Verkaufswahrscheinlichkeit|nachweisbar|nachweislich/i.test(text), false);
+});
+
+test('Roter Faden: Problem, Lösung, Methode, Ergebnis, Pakete, Einordnung, Demo, Kontakt', () => {
+  const folge = ['problem', 'formel', 'methode', 'bekommen', 'ohne-verkauf', 'pakete', 'einordnung', 'selbst-sehen', 'kontakt'];
+  const orte = folge.map(id => html.indexOf(`<section class="lp-abschnitt`) >= 0 ? html.search(new RegExp(`<section[^>]*id="${id}"`)) : -1);
+  assert.ok(orte.every(o => o > 0), `fehlt: ${folge.filter((_, i) => orte[i] < 0)}`);
+  assert.deepEqual([...orte].sort((a, b) => a - b), orte);
+  const nummern = [...html.matchAll(/<p class="vorzeile"><span class="ziffern">(\d\d)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(nummern, ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  assert.match(html, /<nav class="lp-nav"[\s\S]*?href="#methode"[\s\S]*?<\/nav>/);
+});
+
+test('Das Problem steht in einfachen Worten da: kein Angebot, niedriger Preis, auch Banken', () => {
+  const problem = abschnitt('problem');
+  for (const teil of ['kein Angebot', 'niedriges', 'Banken', 'nicht verkaufsreif', '569.000', '545.000', 'KfW']) assert.ok(problem.includes(teil), teil);
+  assert.match(html, /href="https:\/\/www\.kfw\.de\/[^"]+Pressemitteilungen-Details_876352\.html"/);
+});
+
+test('Die Methode nennt Herkunft, Kennzahlen und Zahlen so, wie die Quellen sie tragen', () => {
+  const methode = abschnitt('methode');
+  for (const teil of ['Built to Sell', 'John Warrillow', 'in Software übertragen', 'Mehr als 80.000', '71 %', 'Kaufangebote', 'keine Verkaufspreise',
+    'Angaben des Anbieters', 'nicht unabhängig geprüft', 'nicht für den Exit-Score von Meisterwerk', '6.955']) assert.ok(methode.includes(teil), teil);
+  const formel = json('web/daten/formel.json');
+  for (const m of formel.messgroessen) assert.ok(methode.includes(m.ziel), m.ziel);
+  assert.equal((methode.match(/Schritt \d/g) || []).length, 6);
+  const stueck = /<section[^>]*id="methode"[\s\S]*?<\/section>/.exec(html)[0];
+  assert.match(stueck, /href="https:\/\/valuebuilder\.com\/"/);
+  assert.match(stueck, /href="https:\/\/www\.gierschgroup\.com\/News\/HowtoIncreasetheValueofyourBusinessby71"/);
+  for (const [verweis] of stueck.matchAll(/<a [^>]*href="https:[^>]*>/g)) assert.match(verweis, /rel="noopener noreferrer"/);
 });
 
 test('Zugang mit E-Mail: Formular, Einwilligung, Falle', () => {
@@ -100,6 +136,7 @@ test('Kopf der Seite: Beschreibung, Vorschau, kein eingebettetes Skript', () => 
   assert.match(html, /<meta property="og:image" content="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/bilder\/vorschau\.png">/);
   assert.match(html, /<meta property="og:url" content="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/">/);
   assert.match(html, /<meta property="og:description" content="[^"]*erfunden[^"]*">/);
+  assert.match(html, /<meta property="og:description" content="Verkaufen Sie Ihr Unternehmen zu einem fairen Preis\. Und mit Stolz\./);
   assert.ok(gibtEs('web/bilder/vorschau.png'));
   assert.equal(/<script(?![^>]*\bsrc=)[^>]*>|<style|\sstyle=|\son[a-z]+=/i.test(html), false);
   assert.match(html, /<link rel="canonical" href="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/">/);
@@ -137,6 +174,7 @@ test('Die Einordnung sagt dasselbe auf der Landingpage und in der Demo, in einfa
   for (const quelle of [html, demo]) {
     assert.ok(quelle.includes('Käufer achten aber auf genau diese fünf Punkte. Wer sie belegen kann, steht besser da als ein vergleichbares Unternehmen, das es nicht kann.'));
     assert.equal(/mit höherer Wahrscheinlichkeit attraktiver/.test(quelle), false);
+    assert.ok(quelle.includes('Mit Meisterwerk selbst wurde noch kein Unternehmen vorbereitet und dann verkauft. Die Methode dahinter ist erprobt, die Software ist neu.'));
   }
 });
 
@@ -158,4 +196,28 @@ test('Die drei Pakete sind gerahmt wie in der Demo: mit Passmarken an den Ecken'
     assert.match(karte, /^<article class="lp-paket blueprint"/);
     assert.deepEqual(['tl', 'tr', 'bl', 'br'].map(ecke => (karte.match(new RegExp(`<i class="corner ${ecke}" aria-hidden="true"></i>`, 'g')) || []).length), [1, 1, 1, 1]);
   }
+});
+
+// Vorgabe des Auftraggebers (7. Dezember 2026): je Feld der Formel-Grafik genau ein Wort.
+test('Die Formel-Grafik nennt je Schritt ein einziges Wort, dasselbe wie die Demo', () => {
+  const figur = /<svg class="formel-figur"[\s\S]*?<\/svg>/.exec(html)[0];
+  const namen = [...figur.matchAll(/<text class="ff-name"[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
+  const schritte = json('web/daten/schritte.json');
+  for (const name of namen) assert.match(name, /^\S+$/, name);
+  for (const s of schritte) assert.match(s.kurz, /^\S+$/, `Schritt ${s.nr}: ${s.kurz}`);
+  // Reihenfolge in der Grafik: 2, 3, 4, 5 außen, 1 in der Mitte.
+  assert.deepEqual(namen, [2, 3, 4, 5, 1].map(nr => schritte.find(s => s.nr === nr).kurz));
+  assert.equal(schritte.find(s => s.nr === 1).kurz, 'Unabhängigkeit');
+});
+
+// Vorgabe des Auftraggebers (7. Dezember 2026): Landingpage und Demo sprechen in der Wir-Form.
+test('Landingpage und Demo sprechen in der Wir-Form, nicht in der Ich-Form', () => {
+  assert.equal(/(^|[^A-Za-zÄÖÜäöüß])(ich|mir|mich)(?![A-Za-zÄÖÜäöüß])/i.test(text), false, 'Landingpage');
+  for (const datei of ['web/js/kontaktformular.js', 'web/js/ansichten/einordnung.js', 'web/js/ansichten/kontakt.js', 'web/js/ansichten/pakete.js']) {
+    const worte = [...lies(datei).matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1]).filter(w => / /.test(w)).join(' ');
+    assert.equal(/(^|[^A-Za-zÄÖÜäöüß])(Ich|mir|mich)(?![A-Za-zÄÖÜäöüß])/.test(worte), false, datei);
+  }
+  assert.match(html, /willigen Sie ein, dass wir Sie per E-Mail zur Demo und zu Meisterwerk ansprechen dürfen\./);
+  // Ein Name schafft Vertrauen: Der Ansprechpartner bleibt genannt.
+  assert.match(abschnitt('kontakt'), /Ihr Ansprechpartner ist Felipe Medeiros Holanda\./);
 });

@@ -49,7 +49,7 @@ export function kontaktformular({ herkunft, ergebnis = () => null, sende = daten
   const knopftext = h('span', null, 'Gespräch anfragen');
   const knopf = h('button', { class: 'btn btn-primary', type: 'submit', data: { aktion: 'senden' } }, knopftext);
   const ausweg = h('p', { class: 'kontakt-ausweg', role: 'alert', hidden: true, data: { ausweg: true } },
-    'Das Senden hat nicht geklappt. Ihre Angaben stehen noch im Formular. Schreiben Sie mir bitte direkt: ',
+    'Das Senden hat nicht geklappt. Ihre Angaben stehen noch im Formular. Schreiben Sie uns bitte direkt: ',
     h('a', { href: `mailto:${KONTAKT_EMAIL}?subject=Meisterwerk%3A%20Gespr%C3%A4ch` }, KONTAKT_EMAIL));
 
   const formular = h('form', { novalidate: '', 'aria-label': 'Gespräch anfragen' },
@@ -62,14 +62,14 @@ export function kontaktformular({ herkunft, ergebnis = () => null, sende = daten
       h('p', { class: 'kontakt-hinweis', id: `${kennung}-ergebnis-hilfe` }, 'Score, Stufe, Ihre sechs Werte, Ihre Antworten zur Käuferbrille und der Wunschtermin. Keine Eurobeträge.')) : null,
     ausweg,
     h('div', { class: 'kontakt-senden' }, knopf,
-      h('p', { class: 'kontakt-hinweis' }, 'Ich nutze Ihre Angaben, um Ihre Anfrage zu beantworten. ', h('a', { href: '/datenschutz' }, 'Datenschutz'))));
+      h('p', { class: 'kontakt-hinweis' }, 'Wir nutzen Ihre Angaben, um Ihre Anfrage zu beantworten. ', h('a', { href: '/datenschutz' }, 'Datenschutz'))));
 
   const huelle = h('div', { class: 'kontakt' }, formular);
 
   function bestaetige() {
     const dank = h('div', { class: 'kontakt-gesendet', role: 'status', tabindex: '-1', data: { gesendet: true } },
       h('h3', null, 'Danke. Ihre Anfrage ist angekommen.'),
-      h('p', null, 'Ich melde mich bei Ihnen.'));
+      h('p', null, 'Wir melden uns bei Ihnen.'));
     formular.replaceWith(dank);
     dank.focus();
   }
