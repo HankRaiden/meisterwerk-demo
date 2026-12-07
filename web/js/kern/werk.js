@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -130,4 +130,16 @@ export function freiheitszahl(wert, preis) {
   const zahl = Math.max(0, summe - (wert.ruecklagen || 0));
   const vergleich = preis ? { unten: preis.preisUnten, oben: preis.preisOben, lage: zahl < preis.preisUnten ? 'darunter' : zahl <= preis.preisOben ? 'darin' : 'darueber' } : null;
   return { vollstaendig: true, luecke, summe, zahl, vergleich };
+}
+
+// Brief an den Nachfolger: fünf Absätze, die nur der Inhaber schreiben kann.
+export function briefVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'brief');
+  return Object.fromEntries(stamm.werk.brief.absaetze.map(a => [a.id, text(w[a.id], 600)]));
+}
+
+export function briefstand(daten, wert) {
+  const absaetze = daten.absaetze.map(a => ({ ...a, text: wert[a.id] || '' }));
+  const geschrieben = absaetze.filter(a => a.text !== '').length;
+  return { gesamt: absaetze.length, geschrieben, absaetze, fertig: geschrieben === absaetze.length };
 }

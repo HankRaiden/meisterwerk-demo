@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
@@ -202,4 +202,44 @@ test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den W
   e.werk.danach.eigen = { d_zeit: 'nein' };
   const text = JSON.stringify(ergebnisFuerKontakt(e, leiteAb(stamm, e, HEUTE), stamm));
   assert.doesNotMatch(text, /7123|2345|456789|1987654|d_zeit|werk|umschlag/);
+});
+
+test('Die Werkzeuge der zweiten Runde sieht nur der Inhaber', () => {
+  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief']) {
+    assert.equal(erlaubt('inhaber', route), true, route);
+    assert.equal(erlaubt('team', route), false, route);
+    assert.equal(erlaubt('kaeufer', route), false, route);
+  }
+});
+
+test('Brief an den Nachfolger: fünf Absätze mit je einer Frage; im Beispiel sind drei geschrieben', () => {
+  const d = stamm.werk.brief;
+  assert.equal(d.absaetze.length, 5);
+  assert.equal(new Set(d.absaetze.map(a => a.id)).size, 5);
+  for (const a of d.absaetze) {
+    assert.ok(a.titel.length <= 44, a.titel);
+    assert.ok(a.frage.endsWith('?') && a.frage.length <= 110, a.frage);
+  }
+  const z = startzustand(stamm);
+  const wert = briefVon(z, stamm, 'beispiel');
+  assert.deepEqual(Object.keys(wert), d.absaetze.map(a => a.id));
+  const stand = briefstand(d, wert);
+  assert.deepEqual([stand.gesamt, stand.geschrieben, stand.fertig], [5, 3, false]);
+  assert.deepEqual(stand.absaetze.map(a => a.text !== ''), [true, true, true, false, false]);
+  for (const a of stand.absaetze) {
+    assert.ok(a.text.length <= 600);
+    assert.doesNotMatch(a.text, /Beispiel GmbH|€|Euro|garant/i);
+  }
+});
+
+test('Brief an den Nachfolger: mit eigenen Zahlen leer; Text wird gekürzt, Fremdes fällt weg', () => {
+  const e = eigen(startzustand(stamm));
+  assert.equal(briefstand(stamm.werk.brief, briefVon(e, stamm, 'eigen')).geschrieben, 0);
+  e.werk.brief.eigen = { b_stolz: '  ' + 'a'.repeat(700) + '  ', b_kunden: 7, b_team: '   ', fremd: 'x' };
+  const wert = briefVon(e, stamm, 'eigen');
+  assert.equal(wert.b_stolz.length, 600);
+  assert.deepEqual([wert.b_kunden, wert.b_team, 'fremd' in wert], ['', '', false]);
+  assert.equal(briefstand(stamm.werk.brief, wert).geschrieben, 1);
+  const voll = Object.fromEntries(stamm.werk.brief.absaetze.map(a => [a.id, 'x']));
+  assert.equal(briefstand(stamm.werk.brief, voll).fertig, true);
 });

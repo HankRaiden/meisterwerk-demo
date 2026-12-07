@@ -223,5 +223,41 @@
       "ruecklagen": 250000,
       "umschlag": null
     }
+  },
+  "brief": {
+    "absaetze": [
+      {
+        "id": "b_stolz",
+        "titel": "Worauf ich stolz bin",
+        "frage": "Was haben Sie aufgebaut, das bleiben soll?"
+      },
+      {
+        "id": "b_kunden",
+        "titel": "Was unsere Kunden an uns schätzen",
+        "frage": "Warum kommen Ihre Kunden wieder?"
+      },
+      {
+        "id": "b_team",
+        "titel": "Auf wen Sie sich verlassen können",
+        "frage": "Welche Menschen tragen den Betrieb, und was sollte Ihr Nachfolger über sie wissen?"
+      },
+      {
+        "id": "b_fehler",
+        "titel": "Was ich heute anders machen würde",
+        "frage": "Welchen Fehler soll Ihr Nachfolger nicht wiederholen?"
+      },
+      {
+        "id": "b_wunsch",
+        "titel": "Was ich mir für das Unternehmen wünsche",
+        "frage": "Was soll in zehn Jahren noch so sein wie heute?"
+      }
+    ],
+    "beispiel": {
+      "b_stolz": "Wir haben zu viert angefangen. Heute sind wir 45. Darauf bin ich stolz, und auf jeden, der geblieben ist. Unsere Anlagen laufen bei Kunden, die uns seit vielen Jahren vertrauen.",
+      "b_kunden": "Unsere Kunden rufen an und haben am selben Tag eine Antwort. Wir sagen, was geht und was nicht geht. Das klingt einfach. Es ist der Grund, warum sie bleiben.",
+      "b_team": "Verlassen Sie sich auf die Menschen, die den Service und die Projekte leiten. Sie kennen jeden Kunden und jede Anlage. Hören Sie ihnen im ersten halben Jahr gut zu.",
+      "b_fehler": "",
+      "b_wunsch": ""
+    }
   }
 }

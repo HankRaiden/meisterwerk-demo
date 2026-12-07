@@ -1064,3 +1064,14 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
   .rechenweg > li > :last-child { text-align: left; }
   .umschlag-inhalt { padding: var(--space-4); }
 }
+
+/* Brief an den Nachfolger: ruhiger Brieftext, Frage und Zeichenzahl unter jedem Feld. */
+.feldstapel label { font-weight: 600; color: var(--color-text); }
+.brief-frage { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text-leise); }
+.brief-zeichen { margin: 0; text-align: right; }
+/* Am Desktop bleibt das Blatt beim Schreiben im Blick. */
+@media (min-width: 1100px) { .profil > .blatt { position: sticky; top: calc(var(--kopf-hoehe) + var(--space-6)); } }
+.brief-text { display: grid; gap: var(--space-4); font-size: 17px; line-height: 1.6; }
+.brief-text p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.brief-unterschrift { display: grid; gap: 4px; max-width: 260px; margin-top: var(--space-6) !important; font-size: 13px; }
+.brief-unterschrift .blatt-linie { display: block; min-height: 28px; }

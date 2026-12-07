@@ -196,10 +196,34 @@ async function freiheit(t) {
   }
 }
 
+async function brief(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/brief');
+  await t.warteAuf('[data-brief]');
+  assert.equal(await t.js('document.title'), 'Brief an den Nachfolger · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/brief"]'), 'Brief an den Nachfolger');
+  assert.match(await t.text('main h1'), /3 von 5 Absätzen/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-brief] [data-brief-absatz]').length`), 3);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-brief-felder] textarea')].length`), 5);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-brief-felder] textarea')].every(f => f.labels.length === 1 && f.maxLength === 600)`), true);
+  // Schreiben steht sofort im Brief; das Feld behält Fokus und Text.
+  await t.tippe('[data-eingabe="brief-b_fehler"]', 'Ich hätte früher Aufgaben abgegeben.');
+  await t.warteBis(`/4 von 5 Absätzen/.test(document.querySelector('main h1').textContent)`);
+  assert.match(await t.text('[data-brief]'), /Ich hätte früher Aufgaben abgegeben\./);
+  assert.equal(await t.js(`document.activeElement.dataset.eingabe`), 'brief-b_fehler');
+  assert.match(await t.text('[data-feld="b_fehler"] [data-zeichen]'), /36 von 600/);
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  await imDruck(t, '[data-brief]', ['[data-brief-felder]', '.seitenkopf', '.knopfzeile', '.merksatz']);
+  await t.oeffne('/demo#/brief');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="brief-b_fehler"]').value`), 'Ich hätte früher Aufgaben abgegeben.');
+  await schmal(t, 'brief');
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
   await kurzprofil(t);
   await teamfragen(t);
   await freiheit(t);
+  await brief(t);
 }
