@@ -8,6 +8,9 @@ import { erzeugeRouter } from './router.js';
 import { zeichneSchale, aktualisiereSchale, erzeugeMelder } from './schale.js';
 import { h, leere, fuege } from './dom.js';
 import { erzeugeTour } from './tour.js';
+import { hatZugang } from './zugang.js';
+import { spieleUebergang } from './uebergang.js';
+import { verbindung, geraetetyp } from './verbindung.js';
 import { cockpit } from './ansichten/cockpit.js';
 import { schritt } from './ansichten/schritt.js';
 import { exitScore } from './ansichten/exit-score.js';
@@ -35,6 +38,13 @@ function wendeSchemaAn(wahl) {
 }
 
 async function starte() {
+  let ablage;
+  try { ablage = window.localStorage; } catch { /* gesperrt */ }
+  // Die Demo öffnet sich erst mit E-Mail-Adresse (Landingpage).
+  if (!hatZugang(ablage)) { window.location.replace('/#demo-starten'); return; }
+  // Erstes Öffnen im Tab: kurzer Übergang, und der Start wird gezählt. Die Meldung blockiert nie.
+  if (spieleUebergang()) verbindung.meldeStart({ geraet: geraetetyp() });
+
   const wurzel = document.querySelector('[data-schale]');
   let stamm;
   try {
@@ -46,8 +56,6 @@ async function starte() {
     return;
   }
 
-  let ablage;
-  try { ablage = window.localStorage; } catch { /* gesperrt: Die Demo läuft ohne Speicher. */ }
   const speicher = erzeugeSpeicher(stamm, ablage);
   let lage = leiteAb(stamm, speicher.lies(), heute());
 

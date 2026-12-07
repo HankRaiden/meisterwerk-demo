@@ -69,6 +69,8 @@ a { color: var(--akzent-text); }
 @media (pointer: coarse) { .btn-klein { min-height: 44px; } }
 .input { min-height: 44px; font-size: 16px; }
 .field > label { font-size: 14px; color: var(--text-leise); }
+.feldfehler { margin: 0; font-size: 14px; font-weight: 500; color: var(--warnung); }
+.feldfehler::before { content: "! "; font-weight: 700; }
 .tag-accent { background: var(--akzent-toenung); color: var(--akzent-text); }
 
 /* Wortmarke: Zeichen aus vier Feldern um eine Mitte, Name weit gesperrt. */

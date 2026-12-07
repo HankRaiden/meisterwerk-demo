@@ -37,6 +37,8 @@ export async function pruefe(t) {
   await t.klick('[data-aktion="mehr"]');
   assert.equal(await t.sichtbar('.leiste'), true);
   await t.taste('Escape');
+  // Das Schließen endet mit dem nächsten Bild des Browsers, nicht im selben Augenblick.
+  await t.warteBis(`getComputedStyle(document.querySelector('.leiste')).visibility === 'hidden'`);
   assert.equal(await t.sichtbar('.leiste'), false);
 
   // Nichts kommt von fremden Adressen.

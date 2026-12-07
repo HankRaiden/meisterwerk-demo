@@ -532,8 +532,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 .feld-mit-einheit .input { padding-right: 38px; font-family: var(--font-heading); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 52px; }
 .feld-mit-einheit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-leise); pointer-events: none; }
 .feldhilfe { margin: 5px 0 0; font-size: 13px; color: var(--text-leise); }
-.feldfehler { margin: 5px 0 0; font-size: 14px; font-weight: 500; color: var(--warnung); }
-.feldfehler::before { content: "! "; font-weight: 700; }
+.feldfehler { margin-top: 5px; }
 .input[aria-invalid="true"] { border-color: var(--warnung); }
 
 .ergebnis { display: grid; gap: var(--space-6); }
@@ -801,3 +800,16 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
   html[data-tour-laeuft] .seite { padding-bottom: 320px; }
   html[data-tour-laeuft] .meldung { top: calc(var(--kopf-hoehe) + 12px); bottom: auto; }
 }
+
+/* ── Übergang beim ersten Öffnen ────────────────────────────────────── */
+.uebergang { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--color-bg); pointer-events: none; animation: ue-blende 1.05s ease-in both; }
+.uebergang > * { grid-area: 1 / 1; }
+.ue-feld { --x: 1; --y: 1; width: 72px; height: 72px; border: 1.5px solid var(--color-text); transform: translate(calc(var(--x) * 58px), calc(var(--y) * 58px)); animation: ue-feld 0.95s var(--kurve) both; }
+.ue-1 { --x: -1; --y: -1; } .ue-2 { --x: 1; --y: -1; } .ue-3 { --x: -1; --y: 1; } .ue-4 { --x: 1; --y: 1; }
+.ue-mitte { width: 40px; height: 40px; background: var(--akzent-flaeche); animation: ue-mitte 0.55s ease-in 0.2s both; }
+@keyframes ue-feld {
+  0%, 22% { transform: translate(calc(var(--x) * 58px), calc(var(--y) * 58px)); opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 46vw), calc(var(--y) * 44vh)) scale(1.8); opacity: 0; }
+}
+@keyframes ue-mitte { to { transform: scale(0.2); opacity: 0; } }
+@keyframes ue-blende { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }

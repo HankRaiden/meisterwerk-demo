@@ -1,0 +1,93 @@
+// Landingpage: Der Inhalt steht im HTML. Dieses Skript kümmert sich nur um
+// den Zugang zur Demo: E-Mail-Adresse prüfen, merken, senden, Demo öffnen.
+import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach } from './zugang.js';
+import { verbindung, geraetetyp } from './verbindung.js';
+
+const LEER = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
+const UNVOLLSTAENDIG = 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de';
+const KEIN_SPEICHER = 'Ihr Browser lässt das Speichern nicht zu. Die Demo braucht den Speicher Ihres Browsers.';
+const WARTEN_HOECHSTENS = 1200;   // So lange wartet der Klick höchstens auf die Datenbank.
+
+let ablage = null;
+try { ablage = window.localStorage; } catch { /* gesperrt */ }
+
+function zeigeFehler(formular, text) {
+  const feld = formular.querySelector('input[name="email"]');
+  const hinweis = formular.querySelector('[role="alert"]');
+  feld.setAttribute('aria-invalid', text ? 'true' : 'false');
+  hinweis.textContent = text;
+  hinweis.hidden = !text;
+}
+
+function pruefe(formular, beimSenden) {
+  const wert = formular.querySelector('input[name="email"]').value.trim();
+  const text = wert === '' ? (beimSenden ? LEER : '') : (gueltigeEmail(wert) ? '' : UNVOLLSTAENDIG);
+  zeigeFehler(formular, text);
+  return text === '' && wert !== '';
+}
+
+async function sende(formular) {
+  const feld = formular.querySelector('input[name="email"]');
+  if (!pruefe(formular, true)) { feld.focus(); return; }
+  // Automatische Einträge füllen auch das versteckte Feld. Dann passiert nichts.
+  if (formular.querySelector('input[name="website"]').value !== '') return;
+  const knopf = formular.querySelector('button[type="submit"]');
+  if (knopf.getAttribute('aria-busy') === 'true') return;
+
+  const email = feld.value.trim().toLowerCase();
+  if (!merkeZugang(ablage, email)) { zeigeFehler(formular, KEIN_SPEICHER); feld.focus(); return; }
+  const eintrag = {
+    email, geraet: geraetetyp(),
+    einwilligung: formular.querySelector('[data-einwilligung]').textContent.replace(/\s+/g, ' ').trim(),
+  };
+  merkeOffen(ablage, eintrag);
+
+  knopf.setAttribute('aria-busy', 'true');
+  knopf.style.setProperty('min-width', `${knopf.offsetWidth}px`);
+  knopf.querySelector('[data-knopftext]').textContent = 'Demo öffnet sich …';
+
+  // Die Demo öffnet sich auch, wenn die Datenbank nicht antwortet. Die Adresse
+  // bleibt dann liegen und wird beim nächsten Laden nachgereicht.
+  const antwort = await Promise.race([
+    verbindung.sendeZugang(eintrag),
+    new Promise(fertig => setTimeout(() => fertig({ ok: false, grund: 'netz' }), WARTEN_HOECHSTENS)),
+  ]);
+  if (antwort.ok || antwort.grund === 'abgelehnt') vergissOffen(ablage);
+  window.location.assign('/demo');
+}
+
+function richteFormularEin(formular) {
+  const feld = formular.querySelector('input[name="email"]');
+  formular.addEventListener('submit', ereignis => { ereignis.preventDefault(); sende(formular); });
+  feld.addEventListener('blur', () => pruefe(formular, false));
+  feld.addEventListener('input', () => { if (feld.getAttribute('aria-invalid') === 'true') pruefe(formular, false); });
+}
+
+// Wer schon Zugang hat, bekommt den direkten Weg statt des Formulars.
+function zeigeStand() {
+  const offen = hatZugang(ablage);
+  for (const formular of document.querySelectorAll('form[data-zugang]')) formular.hidden = offen;
+  for (const block of document.querySelectorAll('[data-zugang-offen]')) block.hidden = !offen;
+  const kopf = document.querySelector('[data-kopf-start]');
+  if (kopf) { kopf.textContent = offen ? 'Demo öffnen' : 'Demo starten'; kopf.setAttribute('href', offen ? '/demo' : '#demo-starten'); }
+  return offen;
+}
+
+// Der Sprung zum Formular setzt den Fokus ins Feld.
+function folgeAnker(vonAussen) {
+  const formular = /^#demo-starten(-unten)?$/.test(window.location.hash) ? document.querySelector(window.location.hash) : null;
+  if (!formular || formular.hidden) return;
+  const hinweis = formular.querySelector('[data-zugang-hinweis]');
+  if (hinweis && vonAussen) hinweis.hidden = false;
+  formular.querySelector('input[name="email"]').focus();
+}
+
+for (const formular of document.querySelectorAll('form[data-zugang]')) richteFormularEin(formular);
+zeigeStand();
+// Erst nach dem Laden: Der Browser springt selbst zum Anker und nähme den Fokus sonst wieder weg.
+const nachDemLaden = () => window.requestAnimationFrame(() => folgeAnker(true));
+if (document.readyState === 'complete') nachDemLaden(); else window.addEventListener('load', nachDemLaden, { once: true });
+window.addEventListener('hashchange', () => folgeAnker(false));
+window.addEventListener('pageshow', ereignis => { if (ereignis.persisted) zeigeStand(); });
+reicheNach(ablage, verbindung.sendeZugang);
+document.documentElement.dataset.bereit = 'ja';
