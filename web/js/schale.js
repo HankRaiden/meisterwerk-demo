@@ -9,6 +9,12 @@ import { zahl } from './format.js';
 const SICHT_NAMEN = [['inhaber', 'Inhaber'], ['team', 'Team'], ['kaeufer', 'Käufer']];
 
 // Gliederung der Software. name kann je Sicht verschieden sein.
+// Seitenleiste: ab so vielen Einträgen sind die Gruppen einklappbar.
+const KLAPPEN_AB = 12;
+const angeheftet = new Set(['formel']);   // vom Besucher aufgeklappt; die Formel ist es am Start
+let vonSelbstOffen = null;                // die Gruppe des offenen Bildschirms
+let letzteRoute = null;
+
 function gliederung(k) {
   const team = k.zustand.sicht === 'team';
   const schritte = k.stamm.schritte.map(schritt => ({
@@ -125,6 +131,14 @@ export function zeichneSchale(el, k) {
     leiste.querySelector('.leiste-zu').focus();
   };
 
+  // Auf- und Zuklappen einer Gruppe merken. Der Klick kommt, bevor der Browser umschaltet.
+  el.querySelector('[data-gliederung]').addEventListener('click', ereignis => {
+    const kopf = ereignis.target.closest('summary');
+    if (!kopf) return;
+    const gruppe = kopf.parentElement.dataset.gruppe;
+    if (kopf.parentElement.open) { angeheftet.delete(gruppe); if (vonSelbstOffen === gruppe) vonSelbstOffen = null; } else angeheftet.add(gruppe);
+  });
+
   el.addEventListener('click', ereignis => {
     const ziel = ereignis.target.closest('[data-aktion]');
     if (ziel) {
@@ -174,12 +188,24 @@ export function aktualisiereSchale(el, k) {
   }
 
   // Gliederung der Software.
+  // Bei vielen Einträgen (Inhaber) sind die Gruppen einklappbar: Offen ist, was der
+  // Besucher aufgeklappt hat, und die Gruppe des offenen Bildschirms.
   const nav = leere(el.querySelector('[data-gliederung]'));
+  const klappbar = gruppen.reduce((n, g) => n + g.eintraege.length, 0) > KLAPPEN_AB;
+  if (k.route !== letzteRoute) { letzteRoute = k.route; vonSelbstOffen = ort.gruppe ? ort.gruppe.id : null; }
   for (const gruppe of gruppen) {
-    if (gruppe.titel) fuege(nav, h('span', { class: 'leiste-titel' }, gruppe.titel));
-    fuege(nav, h('ul', { class: 'leiste-liste' }, gruppe.eintraege.map(e => h('li', null,
+    const liste = h('ul', { class: 'leiste-liste' }, gruppe.eintraege.map(e => h('li', null,
       h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null, data: { schritt: e.nr || null } },
-        e.nr ? h('span', { class: 'leiste-nr', 'aria-hidden': 'true' }, e.nr) : null, h('span', null, e.name))))));
+        e.nr ? h('span', { class: 'leiste-nr', 'aria-hidden': 'true' }, e.nr) : null, h('span', null, e.name)))));
+    if (klappbar && gruppe.titel) {
+      const klappe = h('details', { class: 'leiste-gruppe', data: { gruppe: gruppe.id } },
+        h('summary', null, h('span', null, gruppe.titel), h('span', { class: 'leiste-anzahl', 'aria-hidden': 'true' }, String(gruppe.eintraege.length))), liste);
+      klappe.open = angeheftet.has(gruppe.id) || vonSelbstOffen === gruppe.id;
+      fuege(nav, klappe);
+    } else {
+      if (gruppe.titel) fuege(nav, h('span', { class: 'leiste-titel' }, gruppe.titel));
+      fuege(nav, liste);
+    }
   }
   for (const a of el.querySelectorAll('.leiste-demo a[data-route]')) {
     if (a.dataset.route === k.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

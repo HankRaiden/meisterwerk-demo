@@ -55,6 +55,8 @@ export async function pruefe(t) {
   await t.tippe('[data-eingabe="faktor"]', '4');
   await t.warteBis(`document.querySelector('[data-wert="preis-unten"]').textContent.replace(/\\s/g, ' ') === '1.364.480 €'`);
   assert.equal(await t.js('document.activeElement.dataset.eingabe'), 'faktor');
+  // Die Annahmen stehen in einem zugeklappten Bereich: erst öffnen, dann tippen.
+  if (!(await t.js(`document.querySelector('details[data-id="annahmen"]').open`))) await t.klick('details[data-id="annahmen"] > summary');
   await t.tippe('[data-annahme="jeTreffer"]', '10');
   await t.warteBis(`document.querySelector('[data-wert="abschlag-prozent"]').textContent.replace(/\\s/g, ' ') === '39,4 %'`);
 

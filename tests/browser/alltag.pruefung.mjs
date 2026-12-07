@@ -21,7 +21,7 @@ async function cockpitBlock(t) {
 async function ausfallTest(t) {
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-gliederung] a[href="#/ausfall"]'), 'Ausfall-Test');
-  await t.klick('[data-gliederung] a[href="#/ausfall"]');
+  await t.ausMenue('ausfall');
   await t.warteBis(`location.hash === '#/ausfall' && !!document.querySelector('[data-notfallblatt]')`);
   assert.equal(await t.js('document.title'), 'Ausfall-Test · Meisterwerk');
   assert.match(await t.text('h1'), /6 von 10/);
@@ -104,7 +104,7 @@ async function aufgaben(t) {
 
 async function verlauf(t) {
   await t.oeffne('/demo#/cockpit');
-  await t.klick('[data-gliederung] a[href="#/verlauf"]');
+  await t.ausMenue('verlauf');
   await t.warteBis(`location.hash === '#/verlauf' && !!document.querySelector('[data-verlauf]')`);
   assert.equal(await t.js('document.title'), 'Verlauf · Meisterwerk');
   assert.equal(await t.js(`document.querySelectorAll('[data-verlauf-zeile]').length`), 3);
@@ -143,7 +143,7 @@ async function verlauf(t) {
 async function unterlagen(t) {
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-gliederung] a[href="#/unterlagen"]'), 'Unterlagen-Check');
-  await t.klick('[data-gliederung] a[href="#/unterlagen"]');
+  await t.ausMenue('unterlagen');
   await t.warteBis(`location.hash === '#/unterlagen' && !!document.querySelector('[data-unterlagen]')`);
   assert.equal(await t.js('document.title'), 'Unterlagen-Check · Meisterwerk');
   assert.match(await t.text('h1'), /9 von 20 Unterlagen/);
@@ -183,7 +183,7 @@ async function unterlagen(t) {
 async function bankblatt(t) {
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-gliederung] a[href="#/bankblatt"]'), 'Blatt für die Bank');
-  await t.klick('[data-gliederung] a[href="#/bankblatt"]');
+  await t.ausMenue('bankblatt');
   await t.warteBis(`location.hash === '#/bankblatt' && !!document.querySelector('[data-bankblatt]')`);
   assert.equal(await t.js('document.title'), 'Blatt für die Bank · Meisterwerk');
   const blatt = await t.text('[data-bankblatt]');
@@ -218,7 +218,7 @@ async function meineWoche(t) {
   // Vom Cockpit aus: Der Rahmen „Auch ohne Verkauf“ führt zur Woche.
   assert.equal(await t.gibtEs('[data-ohne-verkauf] a[href="#/woche"]'), true);
   assert.equal(await t.text('[data-gliederung] a[href="#/woche"]'), 'Meine Woche');
-  await t.klick('[data-gliederung] a[href="#/woche"]');
+  await t.ausMenue('woche');
   await t.warteBis(`location.hash === '#/woche' && !!document.querySelector('[data-stundenplan]')`);
   assert.equal(await t.js('document.title'), 'Meine Woche · Meisterwerk');
   assert.match(await t.text('h1'), /16,5 Stunden pro Woche zurück/);
@@ -276,7 +276,7 @@ async function sichern(t) {
   await t.leereSpeicher();
   await t.oeffne('/demo#/aktionsplan');
   await t.klick('label:has(input[data-massnahme="k1_ein_satz"])');
-  await t.klick('[data-gliederung] a[href="#/sichern"]');
+  await t.ausMenue('sichern');
   await t.warteBis(`location.hash === '#/sichern' && !!document.querySelector('[data-sicherung]')`);
   assert.equal(await t.js('document.title'), 'Sichern und laden · Meisterwerk');
   assert.match(await t.text('[data-sicherung-inhalt]'), /1 erledigte Maßnahme/);

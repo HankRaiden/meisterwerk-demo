@@ -26,13 +26,13 @@ export async function pruefe(t) {
 
   // Tastatur: Tab erreicht jeden Menüpunkt, der Fokus ist sichtbar, der Sprung zum Inhalt steht vorn.
   await t.oeffne('/demo#/cockpit');
-  const ziele = await t.js(`[...document.querySelectorAll('.leiste a[href], .leiste button')].filter(e => e.getClientRects().length > 0).length`);
+  const ziele = await t.js(`[...document.querySelectorAll('.leiste a[href], .leiste button, .leiste summary')].filter(e => e.getClientRects().length > 0 && e.checkVisibility()).length`);
   assert.ok(ziele >= 16, `Menüpunkte: ${ziele}`);
   const erreicht = new Set(); const ohneRing = [];
   for (let i = 0; i < ziele + 12; i++) {
     await t.taste('Tab');
     const stand = await t.js(`(() => { const e = document.activeElement; if (!e || e === document.body) return null; const s = getComputedStyle(e);
-      const nr = [...document.querySelectorAll('.leiste a[href], .leiste button')].indexOf(e);
+      const nr = [...document.querySelectorAll('.leiste a[href], .leiste button, .leiste summary')].filter(x => x.getClientRects().length > 0 && x.checkVisibility()).indexOf(e);
       return { nr, ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2, wer: e.tagName + ' ' + e.textContent.trim().slice(0, 24), erster: e.matches('.sprung, [href="#inhalt"], [data-sprung]') }; })()`);
     if (!stand) continue;
     if (i === 0) assert.equal(stand.erster, true, `Der erste Halt ist der Sprung zum Inhalt, nicht „${stand.wer}“`);

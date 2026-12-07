@@ -336,6 +336,7 @@ async function aushang(t) {
   // Eine neu verteilte Aufgabe steht danach am Brett.
   await t.klick('[data-aushang-hinweis] a[href="#/aktionsplan"]');
   await t.warteAuf('[data-aufgabe-wer="i1_stellvertretung"]');
+  assert.equal(await t.gibtEs('main a[href="#/aushang"]'), true, 'der Aktionsplan führt zum Aushang');
   await t.js(`(() => { const f = document.querySelector('[data-aufgabe-wer="i1_stellvertretung"]'); f.value = 'kl'; f.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await t.oeffne('/demo#/aushang');
   await t.warteAuf('[data-aushang-zeile="i1_stellvertretung"]');

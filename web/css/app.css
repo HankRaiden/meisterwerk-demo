@@ -1119,3 +1119,27 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
   .aushang-liste > li { grid-template-columns: 26px minmax(0, 1fr); row-gap: 6px; }
   .aushang-bis { grid-column: 2; padding-top: 0; }
 }
+
+/* Einklappbare Gruppen der Seitenleiste: alle Namen auf einen Blick, ein Tipp öffnet die Gruppe. */
+.leiste-app nav > .leiste-gruppe:first-of-type { margin-top: var(--space-3); }
+.leiste-gruppe { border-top: 1px solid var(--linie-fein); }
+.leiste-gruppe:last-of-type { border-bottom: 1px solid var(--linie-fein); }
+.leiste-gruppe > summary {
+  display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3);
+  list-style: none; cursor: pointer; user-select: none;
+  font-family: var(--font-heading); font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--color-text);
+  transition: background-color 0.14s ease-out;
+}
+.leiste-gruppe > summary::-webkit-details-marker { display: none; }
+.leiste-gruppe > summary > :first-child { flex: 1; }
+.leiste-anzahl { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--text-leise); }
+.leiste-gruppe > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 3px 2px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.16s ease-out;
+}
+.leiste-gruppe[open] > summary::after { margin-bottom: -3px; transform: rotate(-135deg); }
+.leiste-gruppe[open] > summary, .leiste-gruppe:has([aria-current="page"]) > summary { color: var(--color-text); }
+.leiste-gruppe > summary:focus-visible { outline: 2px solid var(--akzent-text); outline-offset: -2px; }
+@media (hover: hover) { .leiste-gruppe > summary:hover { background: var(--akzent-toenung); color: var(--color-text); } }
+.leiste-gruppe > .leiste-liste { padding-bottom: var(--space-2); }
+html[data-schrift="gross"] .leiste-gruppe > summary { font-size: 19px; }

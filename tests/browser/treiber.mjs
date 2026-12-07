@@ -99,7 +99,7 @@ export async function starte() {
   }
 
   // Das erste sichtbare Element zum Selektor, als Ausdruck für die Seite.
-  const sichtbares = selektor => `[...document.querySelectorAll(${JSON.stringify(selektor)})].find(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden')`;
+  const sichtbares = selektor => `[...document.querySelectorAll(${JSON.stringify(selektor)})].find(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility())`;
 
   return {
     basis, js, warteAuf, warteBis, warte, bewegung, geraetDunkel,
@@ -124,6 +124,14 @@ export async function starte() {
     async leereSpeicher() {
       await cdp('Storage.clearDataForOrigin', { origin: basis, storageTypes: 'local_storage,session_storage' });
     },
+    // Wählt einen Eintrag der Seitenleiste wie ein Besucher: erst die Gruppe aufklappen, dann der Eintrag.
+    async ausMenue(route) {
+      const eintrag = `[data-gliederung] a[href="#/${route}"]`;
+      await warteAuf(eintrag);
+      const zu = await js(`(() => { const d = document.querySelector(${JSON.stringify(eintrag)}).closest('details'); return !!d && !d.open; })()`);
+      if (zu) await this.klick(`[data-gliederung] details:has(a[href="#/${route}"]) > summary`);
+      await this.klick(eintrag);
+    },
     async klick(selektor) {
       await warteAuf(selektor);
       // Ein Mensch tippt erst, wenn er das Ziel sieht: kurz auf das Einblenden warten.
@@ -143,7 +151,8 @@ export async function starte() {
     },
     async verlasse(selektor) { await js(`document.querySelector(${JSON.stringify(selektor)}).blur()`); await warte(30); },
     async taste(key) {
-      for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Escape: 27, Enter: 13, Tab: 9 }[key] || 0 });
+      // Enter trägt wie auf einer echten Tastatur ein Zeichen: Erst damit löst der Browser Knöpfe und Klappen aus.
+      for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: { Escape: 27, Enter: 13, Tab: 9 }[key] || 0, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) });
       await warte(30);
     },
     async text(selektor) {

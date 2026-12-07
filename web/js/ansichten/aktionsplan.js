@@ -164,7 +164,8 @@ export const aktionsplan = {
       h('p', { class: 'fussnote' }, 'Wirkung und Aufwand der Maßnahmen sind Erfahrungswerte, keine Messungen. Erledigte Maßnahmen zählen als belegt, weil sie ihren Beleg im System hinterlassen.'),
       h('div', { class: 'knopfzeile' },
         h('a', { class: 'btn btn-primary', href: '#/preishebel' }, 'Was das in Euro heißt'),
-        h('a', { class: 'btn btn-secondary', href: '#/fahrplan' }, 'Fahrplan'))));
+        h('a', { class: 'btn btn-secondary', href: '#/fahrplan' }, 'Fahrplan'),
+        h('a', { class: 'btn btn-secondary', href: '#/aushang' }, 'Aushang fürs Team'))));
     fuelle(el, k);
   },
 
