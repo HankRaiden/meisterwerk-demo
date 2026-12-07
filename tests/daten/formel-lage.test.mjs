@@ -34,7 +34,7 @@ test('Die Grafik der Landingpage hat dieselbe Geometrie wie die der Demo', () =>
 
 test('Landingpage und Demo nennen bei jedem Schritt seine Wirkung', () => {
   for (const s of schritte) {
-    const zeile = new RegExp(`<li data-schritt="${s.nr}"[\\s\\S]*?</li>`).exec(html)[0];
+    const zeile = new RegExp(`<li id="schritt-${s.nr}" data-schritt="${s.nr}"[\\s\\S]*?</li>`).exec(html)[0];
     assert.match(zeile, new RegExp(`data-wirkung[^>]*>${s.wirkung}<`), `Landingpage, Schritt ${s.nr}`);
     assert.match(zeile, new RegExp(`data-wort[^>]*>${s.kurz}<`), `Landingpage, Wort von Schritt ${s.nr}`);
   }

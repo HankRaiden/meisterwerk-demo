@@ -4,6 +4,7 @@ import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reiche
 import { verbindung, geraetetyp } from './verbindung.js';
 import { kontaktformular } from './kontaktformular.js';
 import { leere, fuege } from './dom.js';
+import { belebeFormel } from './formelbild.js';
 
 const LEER = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
 const UNVOLLSTAENDIG = 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de';
@@ -97,4 +98,5 @@ reicheNach(ablage, verbindung.sendeZugang);
 // Das Kontaktformular ersetzt den Ausweg, der ohne Skript im HTML steht.
 const platz = document.querySelector('[data-kontaktformular]');
 if (platz) fuege(leere(platz), kontaktformular({ herkunft: 'landingpage' }));
+belebeFormel(document.querySelector('.lp-held-figur'));
 document.documentElement.dataset.bereit = 'ja';

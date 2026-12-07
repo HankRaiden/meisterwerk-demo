@@ -53,7 +53,8 @@ export const BESCHRIFTUNG = `(() => {
   for (const e of document.querySelectorAll('svg')) {
     if (e.closest('[aria-hidden="true"]')) continue;
     const name = e.getAttribute('aria-label') || (e.querySelector(':scope > title') || {}).textContent || (e.getAttribute('aria-labelledby') || '').split(/\\s+/).map(id => (document.getElementById(id) || {}).textContent || '').join('').trim();
-    if (!(e.getAttribute('role') === 'img' && String(name).trim())) liste.push('Grafik ohne Textalternative: ' + kurz(e.parentElement));
+    // Ein Bild, oder eine benannte Gruppe, wenn die Grafik Verweise enthält (sonst wären sie für Vorleseprogramme verborgen).
+    if (!(['img', 'group'].includes(e.getAttribute('role')) && String(name).trim())) liste.push('Grafik ohne Textalternative: ' + kurz(e.parentElement));
   }
   for (const e of document.querySelectorAll('button, a[href]')) {
     if (!(e.getAttribute('aria-label') || e.textContent).trim() && !e.querySelector('img[alt]:not([alt=""])')) liste.push('ohne Namen: ' + kurz(e));

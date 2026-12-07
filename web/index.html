@@ -84,39 +84,85 @@
           <noscript><p class="lp-zweitweg">Die Demo braucht JavaScript. Bitte schalten Sie es in Ihrem Browser ein.</p></noscript>
         </div>
         <div class="lp-held-figur">
-          <svg class="formel-figur" viewBox="0 0 440 440" role="img" aria-labelledby="figur-titel figur-text">
+          <svg class="formel-figur" viewBox="0 0 440 440" role="group" aria-labelledby="figur-titel figur-text">
         <title id="figur-titel">Die Meisterwerk-Formel</title>
         <desc id="figur-text">Vier Felder um eine Mitte. In der Mitte: Unabhängigkeit. Oben, was nach außen wirkt: links Positionierung, rechts Verträge. Unten, was nach innen wirkt: links Systeme, rechts Prozesse. Nach rechts steigt der Wert für einen Käufer.</desc>
+        <g class="ff-hilfslinien" aria-hidden="true">
+          <path d="M42 242H436"/>
+          <path d="M242 42V436"/>
+        </g>
         <g class="ff-achsen" aria-hidden="true">
           <path d="M48 28H424" pathLength="1"/>
           <path d="M31 436V62" pathLength="1"/>
           <path class="ff-spitze" d="M436 28l-13 -5.5v11z"/>
           <path class="ff-spitze" d="M31 50l-5.5 13h11z"/>
+          <path class="ff-teilung" d="M48 28v7M184 28v7M300 28v7M31 184h7M31 300h7M31 436h7"/>
+          <path class="ff-lauf" d="M48 28H424" pathLength="1"/>
           <text class="ff-achse" x="436" y="16" text-anchor="end">Wert</text>
           <text class="ff-achse" transform="translate(19 116) rotate(-90)" text-anchor="middle">Extern</text>
           <text class="ff-achse" transform="translate(19 368) rotate(-90)" text-anchor="middle">Intern</text>
         </g>
+        <g class="ff-lage" aria-hidden="true">
+          <path class="ff-lage-oben" d="M31 48V184"/>
+          <path class="ff-lage-unten" d="M31 300V436"/>
+          <path class="ff-lage-links" d="M48 28H184"/>
+          <path class="ff-lage-mitte" d="M186 28H298"/>
+          <path class="ff-lage-rechts" d="M300 28H424"/>
+        </g>
+        <a class="ff-teil ff-teil-5" href="#schritt-5" data-schritt="5" data-wirkung="Extern" data-satz="Jeder weiß, wofür Sie stehen." aria-label="Schritt 5, Extern: Positionierung. Jeder weiß, wofür Sie stehen.">
         <g class="ff-feld ff-1" data-feld="oben-links">
-          <path d="M48 48H138A46 46 0 0 1 184 94V184H94A46 46 0 0 1 48 138Z" pathLength="1"/>
-          <text class="ff-name" x="116" y="122" text-anchor="middle">Positionierung</text>
+          <path class="ff-form" d="M48 48H138A46 46 0 0 1 184 94V184H94A46 46 0 0 1 48 138Z"/>
+          <rect class="ff-nr-feld" x="60" y="60" width="22" height="22"/>
+          <text class="ff-nr" x="71" y="76.5" text-anchor="middle">5</text>
+          <text class="ff-name" x="116" y="128" text-anchor="middle">Positionierung</text>
         </g>
+        </a>
+        <a class="ff-teil ff-teil-3" href="#schritt-3" data-schritt="3" data-wirkung="Extern" data-satz="Das Geld kommt wieder." aria-label="Schritt 3, Extern: Verträge. Das Geld kommt wieder.">
         <g class="ff-feld ff-2" data-feld="oben-rechts">
-          <path d="M346 48H436V138A46 46 0 0 1 390 184H300V94A46 46 0 0 1 346 48Z" pathLength="1"/>
-          <text class="ff-name" x="368" y="122" text-anchor="middle">Verträge</text>
+          <path class="ff-form" d="M346 48H436V138A46 46 0 0 1 390 184H300V94A46 46 0 0 1 346 48Z"/>
+          <rect class="ff-nr-feld" x="402" y="60" width="22" height="22"/>
+          <text class="ff-nr" x="413" y="76.5" text-anchor="middle">3</text>
+          <text class="ff-name" x="368" y="128" text-anchor="middle">Verträge</text>
         </g>
+        </a>
+        <a class="ff-teil ff-teil-4" href="#schritt-4" data-schritt="4" data-wirkung="Intern" data-satz="Es steht im System." aria-label="Schritt 4, Intern: Systeme. Es steht im System.">
         <g class="ff-feld ff-3" data-feld="unten-links">
-          <path d="M94 300H184V390A46 46 0 0 1 138 436H48V346A46 46 0 0 1 94 300Z" pathLength="1"/>
-          <text class="ff-name" x="116" y="374" text-anchor="middle">Systeme</text>
+          <path class="ff-form" d="M94 300H184V390A46 46 0 0 1 138 436H48V346A46 46 0 0 1 94 300Z"/>
+          <rect class="ff-nr-feld" x="60" y="402" width="22" height="22"/>
+          <text class="ff-nr" x="71" y="418.5" text-anchor="middle">4</text>
+          <text class="ff-name" x="116" y="368" text-anchor="middle">Systeme</text>
         </g>
+        </a>
+        <a class="ff-teil ff-teil-2" href="#schritt-2" data-schritt="2" data-wirkung="Intern" data-satz="Es steht aufgeschrieben." aria-label="Schritt 2, Intern: Prozesse. Es steht aufgeschrieben.">
         <g class="ff-feld ff-4" data-feld="unten-rechts">
-          <path d="M300 300H390A46 46 0 0 1 436 346V436H346A46 46 0 0 1 300 390Z" pathLength="1"/>
-          <text class="ff-name" x="368" y="374" text-anchor="middle">Prozesse</text>
+          <path class="ff-form" d="M300 300H390A46 46 0 0 1 436 346V436H346A46 46 0 0 1 300 390Z"/>
+          <rect class="ff-nr-feld" x="402" y="402" width="22" height="22"/>
+          <text class="ff-nr" x="413" y="418.5" text-anchor="middle">2</text>
+          <text class="ff-name" x="368" y="368" text-anchor="middle">Prozesse</text>
         </g>
+        </a>
+        <a class="ff-teil ff-teil-1" href="#schritt-1" data-schritt="1" data-wirkung="Mitte" data-satz="Es läuft auch mal ohne Sie." aria-label="Schritt 1, Mitte: Unabhängigkeit. Es läuft auch mal ohne Sie.">
         <g class="ff-mitte">
-          <rect x="186" y="186" width="112" height="112"/>
-          <text class="ff-name" x="242" y="248" text-anchor="middle">Unabhängigkeit</text>
+          <rect class="ff-form" x="186" y="186" width="112" height="112"/>
+          <rect class="ff-nr-feld" x="196" y="196" width="22" height="22"/>
+          <text class="ff-nr" x="207" y="212.5" text-anchor="middle">1</text>
+          <text class="ff-name" x="242" y="256" text-anchor="middle">Unabhängigkeit</text>
         </g>
+        </a>
       </svg>
+          <div class="ff-zeile">
+            <p class="ff-schritt">
+              <span class="ff-kopfzeile"><span class="ff-punkte" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ff-ort" data-figur-ort>Die Formel</span></span>
+              <strong class="ff-satz" data-figur-satz>Fünf Schritte. Es beginnt in der Mitte.</strong>
+            </p>
+            <button class="ff-knopf" type="button" data-figur-knopf hidden aria-label="Die fünf Schritte noch einmal zeigen">
+              <svg class="ff-knopf-bild" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path class="ff-bild-pause" d="M8 5v14M16 5v14"/>
+                <path class="ff-bild-weiter" d="M8 5l11 7-11 7z"/>
+                <path class="ff-bild-nochmal" d="M19 12a7 7 0 1 1-2.6-5.4M19 4v4h-4"/>
+              </svg>
+            </button>
+          </div>
           <p class="ff-legende" data-figur-legende>Unten wirkt es nach innen, oben nach außen. Nach rechts steigt der Wert für einen Käufer.</p>
         </div>
       </div>
@@ -156,7 +202,7 @@
           <p class="lp-absatz">Jeder Schritt wird gemessen, und zwar doppelt: Was ist gesagt, und was ist belegt? Für einen Käufer zählt, was belegt ist.</p>
         </header>
         <ol class="lp-schritte">
-          <li data-schritt="1">
+          <li id="schritt-1" data-schritt="1">
             <span class="lp-nr ziffern" aria-hidden="true">1</span>
             <div>
               <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Mitte</span> · <span data-wort>Unabhängigkeit</span></p>
@@ -164,7 +210,7 @@
               <p>Ein Käufer will sehen, dass das Tagesgeschäft weiterläuft, wenn Sie nicht da sind.</p>
             </div>
           </li>
-          <li data-schritt="2">
+          <li id="schritt-2" data-schritt="2">
             <span class="lp-nr ziffern" aria-hidden="true">2</span>
             <div>
               <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Intern</span> · <span data-wort>Prozesse</span></p>
@@ -172,7 +218,7 @@
               <p>Ein Käufer will die wichtigsten Abläufe nachlesen können, statt sie in Köpfen zu suchen.</p>
             </div>
           </li>
-          <li data-schritt="3">
+          <li id="schritt-3" data-schritt="3">
             <span class="lp-nr ziffern" aria-hidden="true">3</span>
             <div>
               <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Extern</span> · <span data-wort>Verträge</span></p>
@@ -180,7 +226,7 @@
               <p>Ein Käufer will Umsatz sehen, der schon vertraglich feststeht, bevor das Jahr beginnt.</p>
             </div>
           </li>
-          <li data-schritt="4">
+          <li id="schritt-4" data-schritt="4">
             <span class="lp-nr ziffern" aria-hidden="true">4</span>
             <div>
               <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Intern</span> · <span data-wort>Systeme</span></p>
@@ -188,7 +234,7 @@
               <p>Ein Käufer will Aufträge, Kunden und Zahlen an einem Ort finden und prüfen können.</p>
             </div>
           </li>
-          <li data-schritt="5">
+          <li id="schritt-5" data-schritt="5">
             <span class="lp-nr ziffern" aria-hidden="true">5</span>
             <div>
               <p class="lp-wirkung"><span class="sr-only">Wirkung: </span><span data-wirkung>Extern</span> · <span data-wort>Positionierung</span></p>

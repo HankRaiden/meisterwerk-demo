@@ -229,3 +229,24 @@ test('Landingpage und Demo sprechen in der Wir-Form, nicht in der Ich-Form', () 
   // Ein Name schafft Vertrauen: Der Ansprechpartner bleibt genannt.
   assert.match(abschnitt('kontakt'), /Ihr Ansprechpartner ist Felipe Medeiros Holanda\./);
 });
+
+// Auftrag vom 7. Dezember 2026: Die Grafik im Kopf erklärt die fünf Schritte selbst, Feld für Feld.
+test('Jedes Feld der Formel-Grafik führt zu seinem Schritt und trägt dessen Satz und Wirkung', () => {
+  const figur = /<svg class="formel-figur"[\s\S]*?<\/svg>/.exec(html)[0];
+  const schritte = json('web/daten/schritte.json');
+  assert.match(figur, /^<svg class="formel-figur" viewBox="0 0 440 440" role="group" aria-labelledby="figur-titel figur-text">/);
+  for (const s of schritte) {
+    const teil = new RegExp(`<a class="ff-teil[^"]*" href="#schritt-${s.nr}" data-schritt="${s.nr}" data-wirkung="([^"]*)" data-satz="([^"]*)" aria-label="([^"]*)">\\s*<g class="ff-(feld[^"]*|mitte)"( data-feld="([^"]*)")?>`).exec(figur);
+    assert.ok(teil, `Schritt ${s.nr}`);
+    assert.deepEqual([teil[1], teil[2]], [s.wirkung, s.satz], `Schritt ${s.nr}`);
+    assert.equal(teil[3], `Schritt ${s.nr}, ${s.wirkung}: ${s.kurz}. ${s.satz}`);
+    if (s.feld !== 'mitte') assert.equal(teil[6], s.feld);
+    assert.match(html, new RegExp(`<li id="schritt-${s.nr}" data-schritt="${s.nr}">`), `Anker für Schritt ${s.nr}`);
+    assert.match(figur, new RegExp(`<text class="ff-nr"[^>]*>${s.nr}</text>`), `Nummer ${s.nr}`);
+  }
+  // Ohne Skript steht unter der Grafik ein ruhiger Satz; der Knopf erscheint erst mit Skript.
+  assert.match(html, /<span class="ff-ort" data-figur-ort>Die Formel<\/span>/);
+  assert.match(html, /<strong class="ff-satz" data-figur-satz>Fünf Schritte\. Es beginnt in der Mitte\.<\/strong>/);
+  assert.match(html, /<button class="ff-knopf" type="button" data-figur-knopf hidden aria-label="Die fünf Schritte noch einmal zeigen">/);
+  assert.doesNotMatch(figur, / style="/, 'keine Inline-Stile, die Sicherheitsrichtlinie verbietet sie');
+});

@@ -5,6 +5,7 @@
 .landing { --lp-max: 1160px; --lp-raum: clamp(56px, 9vw, 120px); }
 .lp-breite { width: min(100% - var(--rand) * 2, var(--lp-max)); margin-inline: auto; }
 .landing main > section { scroll-margin-top: 60px; }
+.lp-schritte > li { scroll-margin-top: 76px; }
 .landing h1, .landing h2, .landing h3 { margin: 0; }
 .landing p { margin: 0; }
 
@@ -21,7 +22,7 @@
 
 /* Held */
 .lp-held { padding-block: clamp(28px, 6vw, 88px) var(--lp-raum); border-bottom: 1px solid var(--linie); }
-.lp-held-raster { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.lp-held-raster { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 33vw, 440px); gap: clamp(32px, 5vw, 64px); align-items: center; }
 .lp-held-text { display: grid; gap: var(--space-6); justify-items: start; }
 .lp-held-text > .lp-zweitweg { margin-top: calc(var(--space-2) * -1); }
 .lp-held-text > * { min-width: 0; }
@@ -53,28 +54,83 @@
 .lp-zugang-offen { display: grid; gap: var(--space-2); justify-items: start; }
 .lp-zugang-offen .btn { min-height: 52px; min-width: 168px; padding-inline: var(--space-6); font-size: 17px; }
 
-/* Formel-Figur: Linien zeichnen sich, dann erscheinen Mitte und Namen. */
-.lp-held-figur { justify-self: end; width: min(100%, 440px); }
+/* Formel-Figur: eine Werkzeichnung, die sich aufbaut. Erst die Achsen, dann die Mitte,
+   dann docken die vier Felder in der Reihenfolge der Schritte an. Danach geht die Grafik
+   die fünf Schritte einmal durch (formelbild.js) und zeigt je Schritt seine Lage an den Achsen. */
+.lp-held-figur { justify-self: end; width: 100%; max-width: 440px; }
 .formel-figur { display: block; width: 100%; height: auto; overflow: visible; }
-.formel-figur rect, .formel-figur path { fill: none; stroke: var(--color-text); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-.ff-achsen path { stroke: var(--color-text); stroke-dasharray: 1; stroke-dashoffset: 1; animation: ff-zeichne 1.1s var(--kurve) 0.1s both; }
-.ff-achsen .ff-spitze { fill: var(--color-text); stroke: none; stroke-dasharray: none; animation: ff-erscheine 0.4s ease-out 1s both; }
-.ff-feld path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ff-zeichne 1s var(--kurve) both; }
-.ff-1 path { animation-delay: 0.25s; } .ff-2 path { animation-delay: 0.4s; } .ff-3 path { animation-delay: 0.55s; } .ff-4 path { animation-delay: 0.7s; }
+.formel-figur path, .formel-figur rect { fill: none; stroke: var(--color-text); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .formel-figur text { fill: var(--color-text); stroke: none; font-family: var(--font-heading); }
-.ff-name { font-size: 19px; font-weight: 600; letter-spacing: 0.01em; }
+
+.ff-hilfslinien path { stroke: var(--linie); stroke-width: 1; stroke-dasharray: 14 4 2 4; animation: ff-erscheine 0.8s ease-out 0.2s both; }
+.ff-achsen path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ff-zeichne 0.9s var(--kurve) 0.05s both; }
+.ff-achsen .ff-spitze { fill: var(--color-text); stroke: none; stroke-dasharray: none; animation: ff-erscheine 0.3s ease-out 0.85s both; }
+.ff-achsen .ff-teilung { stroke-dasharray: none; animation: ff-erscheine 0.3s ease-out 0.85s both; }
+.ff-achsen .ff-lauf { stroke: var(--akzent-flaeche); stroke-width: 4; stroke-dasharray: 0.2 1; stroke-dashoffset: 0.2; opacity: 0; animation: ff-lauf 0.9s var(--kurve) 2.05s both; }
+.ff-achsen text { animation: ff-erscheine 0.5s ease-out 0.7s both; }
 .ff-achse { font-size: 19px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-.ff-feld text, .ff-achsen text { animation: ff-erscheine 0.5s ease-out both; }
-.ff-1 text { animation-delay: 1.05s; } .ff-2 text { animation-delay: 1.15s; } .ff-3 text { animation-delay: 1.25s; } .ff-4 text { animation-delay: 1.35s; }
-.ff-achsen text { animation-delay: 0.9s; }
-.ff-mitte { transform-box: fill-box; transform-origin: center; animation: ff-mitte 0.5s var(--kurve) 1.5s both; }
-.ff-mitte rect { fill: var(--akzent-flaeche); stroke: none; }
-.ff-mitte text { fill: var(--auf-akzent); }
+
+/* Lage des gezeigten Schritts an den Achsen: Zeile (extern, intern) und Spalte (Wert). */
+.ff-lage path { stroke: var(--akzent-flaeche); stroke-width: 5; opacity: 0; transition: opacity 0.3s ease-out; }
+.lp-held-figur[data-zeile="oben"] .ff-lage-oben, .lp-held-figur[data-zeile="unten"] .ff-lage-unten,
+.lp-held-figur[data-spalte="links"] .ff-lage-links, .lp-held-figur[data-spalte="mitte"] .ff-lage-mitte, .lp-held-figur[data-spalte="rechts"] .ff-lage-rechts { opacity: 1; }
+
+/* Die fünf Teile. Nach rechts steigt der Wert: Die rechten Felder sind kräftiger getönt. */
+.ff-teil { cursor: pointer; text-decoration: none; outline-offset: 3px; animation: ff-andocken 0.7s var(--kurve) both; }
+.ff-teil-1 { transform-box: fill-box; transform-origin: center; animation-name: ff-mitte; animation-delay: 0.5s; }
+.ff-teil-2 { --von-x: 26px; --von-y: 26px; animation-delay: 0.95s; }
+.ff-teil-3 { --von-x: 26px; --von-y: -26px; animation-delay: 1.15s; }
+.ff-teil-4 { --von-x: -26px; --von-y: 26px; animation-delay: 1.35s; }
+.ff-teil-5 { --von-x: -26px; --von-y: -26px; animation-delay: 1.55s; }
+.ff-form { transition: fill 0.3s ease-out, stroke 0.3s ease-out; }
+.ff-teil .ff-form { fill: color-mix(in srgb, var(--akzent-flaeche) 9%, var(--color-bg)); }
+.ff-teil-2 .ff-form, .ff-teil-3 .ff-form { fill: color-mix(in srgb, var(--akzent-flaeche) 22%, var(--color-bg)); }
+.ff-teil text, .ff-nr-feld { transition: fill 0.3s ease-out, stroke 0.3s ease-out; }
+.ff-name { font-size: 19px; font-weight: 600; letter-spacing: 0.01em; }
 .ff-mitte .ff-name { font-size: 16.5px; letter-spacing: 0; }
+.ff-nr { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.formel-figur .ff-nr-feld { fill: var(--color-bg); stroke-width: 1; }
+
+/* Hervorgehoben: die Mitte in Ruhe, sonst das Feld, das gezeigt, berührt oder angesteuert wird. */
+.lp-held-figur:not([data-aktiv]) .ff-teil-1 .ff-form, .ff-teil[data-an] .ff-form, .ff-teil:focus-visible .ff-form { fill: var(--akzent-flaeche); stroke: var(--akzent-flaeche); }
+.lp-held-figur:not([data-aktiv]) .ff-teil-1 .ff-name, .ff-teil[data-an] .ff-name, .ff-teil:focus-visible .ff-name { fill: var(--auf-akzent); }
+.lp-held-figur:not([data-aktiv]) .ff-teil-1 .ff-nr-feld, .ff-teil[data-an] .ff-nr-feld, .ff-teil:focus-visible .ff-nr-feld { fill: var(--auf-akzent); stroke: var(--auf-akzent); }
+.lp-held-figur:not([data-aktiv]) .ff-teil-1 .ff-nr, .ff-teil[data-an] .ff-nr, .ff-teil:focus-visible .ff-nr { fill: var(--akzent-flaeche); }
+@media (hover: hover) {
+  .ff-teil:hover .ff-form { fill: var(--akzent-flaeche); stroke: var(--akzent-flaeche); }
+  .ff-teil:hover .ff-name { fill: var(--auf-akzent); }
+  .ff-teil:hover .ff-nr-feld { fill: var(--auf-akzent); stroke: var(--auf-akzent); }
+  .ff-teil:hover .ff-nr { fill: var(--akzent-flaeche); }
+}
+
+/* Liegt die Grafik beim Laden außerhalb des Fensters, wartet der Aufbau, bis sie in den Blick kommt. */
+.lp-held-figur[data-wartet] .formel-figur * { animation: none; }
+.lp-held-figur[data-wartet] .ff-teil, .lp-held-figur[data-wartet] .ff-achsen, .lp-held-figur[data-wartet] .ff-hilfslinien { opacity: 0; }
+
+/* Zeile unter der Grafik: fünf Punkte, Ort und Satz des Schritts, Knopf zum Anhalten und Wiederholen. */
+.ff-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--linie); }
+.ff-schritt { display: grid; gap: 4px; min-height: 52px; align-content: center; }
+.ff-kopfzeile { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.ff-punkte { display: inline-flex; flex: none; gap: 4px; }
+.ff-punkte i { width: 9px; height: 9px; border: 1px solid var(--akzent-flaeche); transition: background-color 0.3s ease-out; }
+.ff-punkte i[data-an] { background: var(--akzent-flaeche); }
+.ff-ort { overflow: hidden; font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; color: var(--akzent-text); }
+.ff-satz { font-family: var(--font-heading); font-weight: 600; font-size: 22px; line-height: 1.15; }
+.ff-satz[data-wechsel] { animation: ff-satz 0.35s var(--kurve) both; }
+.ff-knopf { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--linie); background: none; color: var(--akzent-text); cursor: pointer; transition: background-color 0.14s ease, border-color 0.14s ease; }
+.ff-knopf:hover { background: var(--akzent-toenung); border-color: var(--akzent-text); }
+.ff-knopf:active { transform: scale(0.96); }
+.ff-knopf-bild path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; display: none; }
+.ff-knopf[data-stand="laeuft"] .ff-bild-pause, .ff-knopf[data-stand="haelt"] .ff-bild-weiter, .ff-knopf:not([data-stand]) .ff-bild-nochmal { display: inline; }
+.ff-knopf .ff-bild-weiter { fill: currentColor; }
 .ff-legende { margin-top: var(--space-3) !important; font-size: 13px; line-height: 1.45; color: var(--text-leise); }
+
 @keyframes ff-zeichne { to { stroke-dashoffset: 0; } }
 @keyframes ff-erscheine { from { opacity: 0; } }
-@keyframes ff-mitte { from { opacity: 0; transform: scale(0.7); } }
+@keyframes ff-mitte { from { opacity: 0; transform: scale(0.6); } }
+@keyframes ff-andocken { from { opacity: 0; transform: translate(var(--von-x), var(--von-y)); } }
+@keyframes ff-lauf { 0% { opacity: 0; stroke-dashoffset: 0.2; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -1; } }
+@keyframes ff-satz { from { opacity: 0; transform: translateY(6px); } }
 
 /* Abschnitte */
 .lp-abschnitt { padding-block: var(--lp-raum); border-bottom: 1px solid var(--linie); }
@@ -166,7 +222,7 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
   .lp-nav { display: none; }
   .lp-held-raster, .lp-zweispalter { grid-template-columns: minmax(0, 1fr); }
   .lp-zweispalter > .lp-abschnitt-kopf { position: static; }
-  .lp-held-figur { justify-self: start; width: min(100%, 360px); }
+  .lp-held-figur { justify-self: start; max-width: 400px; }
   .lp-pakete { gap: var(--space-4); }
   .lp-paket { padding: var(--space-4); }
   .lp-paket-nutzen { font-size: 19px; }
@@ -175,8 +231,12 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
 }
 /* Tablet hoch: Die Figur steht neben dem Text, damit die rechte Hälfte nicht leer bleibt. */
 @media (min-width: 700px) and (max-width: 999.98px) {
-  .lp-held-raster { grid-template-columns: minmax(0, 1fr) clamp(240px, 36vw, 320px); gap: var(--space-8); }
-  .lp-held-figur { justify-self: end; width: 100%; }
+  .lp-held-raster { grid-template-columns: minmax(0, 1fr) clamp(280px, 40vw, 360px); gap: var(--space-6); }
+  .lp-held-figur { justify-self: end; max-width: none; }
+  .ff-satz { font-size: 19px; }
+  .ff-von { display: none; }
+  .ff-kopfzeile { gap: var(--space-2); }
+  .ff-ort { letter-spacing: 0.08em; }
 }
 @media (max-width: 759.98px) {
   .lp-pakete { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
