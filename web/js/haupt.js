@@ -11,12 +11,14 @@ import { cockpit } from './ansichten/cockpit.js';
 import { schritt } from './ansichten/schritt.js';
 import { exitScore } from './ansichten/exit-score.js';
 import { kaeuferbrille } from './ansichten/kaeuferbrille.js';
+import { aktionsplan } from './ansichten/aktionsplan.js';
+import { preishebel } from './ansichten/preishebel.js';
 
-const NOCH_OFFEN = ['heute', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe',
+const NOCH_OFFEN = ['heute', 'fahrplan', 'uebergabemappe',
   'meine-zahlen', 'ergebnis', 'pakete', 'kontakt', 'einordnung'];
 const platzhalter = { titel: () => 'Folgt', zeichne(el) { fuege(el, h('div', { class: 'seite' }, h('h1', null, 'Dieser Bildschirm folgt.'))); } };
 
-const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
+const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
