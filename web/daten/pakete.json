@@ -1,1 +1,39 @@
-{"kopf": "", "fundament": [], "pakete": [], "schluss": []}
+{
+  "kopf": "Ein Inhaber denkt in Wegen, nicht in Funktionen. Darum gibt es drei Pakete: eines für jede Strecke des Wegs.",
+  "fundament": [
+    "Die Software gehört zum Unternehmen und geht an den Käufer über.",
+    "Das Team sieht nichts vom Verkauf.",
+    "Es zählt, was belegt ist.",
+    "Ihre Daten gehören Ihnen."
+  ],
+  "pakete": [
+    {
+      "nr": 1,
+      "name": "Befund",
+      "untertitel": "Klarheit",
+      "fuer_wen": "Inhaber, die wissen wollen, wo sie stehen.",
+      "sie_bekommen": ["Exit-Score mit Belegen", "Käuferbrille", "Preishebel", "Aktionsplan", "Fahrplan"],
+      "nutzensatz": "Sie wissen, was ein Käufer sähe und was zuerst zu tun ist."
+    },
+    {
+      "nr": 2,
+      "name": "Aufbau",
+      "untertitel": "Vorbereitung",
+      "fuer_wen": "Inhaber, die in absehbarer Zeit verkaufen wollen.",
+      "sie_bekommen": ["Ihre zugeschnittene Software für einen, drei oder alle fünf Schritte", "Eingeführt in Ihrem Unternehmen, mit Ihrem Team"],
+      "nutzensatz": "Ihr Unternehmen läuft auch mal ohne Sie, und das ist belegt."
+    },
+    {
+      "nr": 3,
+      "name": "Übergabe",
+      "untertitel": "Verkaufsreife",
+      "fuer_wen": "Inhaber kurz vor oder im Verkaufsprozess.",
+      "sie_bekommen": ["Begleitung bis zum Verkauf", "Neu-Messung mit Belegen", "Übergabemappe", "Zugang für den Käufer"],
+      "nutzensatz": "Der Käufer übernimmt ein Unternehmen, mit dem er am ersten Tag arbeiten kann."
+    }
+  ],
+  "schluss": [
+    "Auch ohne Verkauf bleibt Ihnen ein besser geführtes Unternehmen.",
+    "Kein Paket garantiert einen Verkauf oder einen Preis."
+  ]
+}

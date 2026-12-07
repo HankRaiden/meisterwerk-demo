@@ -724,3 +724,36 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 34px; 
   .heute-liste .zeile { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: var(--space-3); }
   .heute-liste .rechts { justify-self: start; text-align: left; }
 }
+
+/* ── Pakete und Einordnung ──────────────────────────────────────────── */
+.fundament { display: grid; gap: var(--space-3); padding-block: var(--space-6); border-block: 1px solid var(--linie); }
+.fundament h2 { margin: 0; font-family: var(--font-body); }
+.fundament ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.fundament li { padding-left: var(--space-4); border-left: 2px solid var(--akzent-flaeche); font-family: var(--font-heading); font-weight: 600; font-size: 20px; line-height: 1.2; }
+.pakete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.pakete > li { display: grid; }
+.pakete .rahmen { align-content: start; grid-template-rows: auto auto auto 1fr auto; gap: var(--space-4); }
+.pakete .rahmen > * { margin-block: 0; }
+.paket-name { font-size: clamp(40px, 2rem + 1.6vw, 56px); line-height: 1; letter-spacing: -0.01em; }
+.paket-wen { color: var(--text-leise); }
+.pakete h3 { margin: 0 0 var(--space-2); font-family: var(--font-body); }
+.paket-liste { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linie-fein); }
+.paket-liste li { padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); }
+.paket-nutzen { padding-top: var(--space-4); border-top: 1px solid var(--color-text); font-family: var(--font-heading); font-weight: 600; font-size: 21px; line-height: 1.25; }
+.paket-schluss { display: grid; gap: var(--space-2); }
+.paket-schluss p { margin: 0; max-inline-size: 60ch; font-size: 18px; }
+.paket-schluss p:first-child { font-family: var(--font-heading); font-weight: 600; font-size: 26px; line-height: 1.2; }
+
+.einordnung { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--linie); }
+.einordnung > div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: var(--space-2) var(--space-8); padding: var(--space-6) 0; border-bottom: 1px solid var(--linie); }
+.einordnung dt { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.2; }
+.einordnung dd { margin: 0; max-inline-size: 64ch; font-size: 17px; line-height: 1.55; }
+.grundsatz { margin: 0; padding-left: var(--space-6); border-left: 2px solid var(--akzent-flaeche); }
+.grundsatz p { margin: 0; max-inline-size: 36ch; font-family: var(--font-heading); font-weight: 600; font-size: clamp(24px, 1.1rem + 1.2vw, 34px); line-height: 1.2; }
+.grundsatz footer { margin-top: var(--space-2); font-size: 14px; color: var(--text-leise); }
+
+@media (max-width: 1099.98px) { .pakete { grid-template-columns: minmax(0, 1fr); } .fundament ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899.98px) {
+  .fundament ul { grid-template-columns: minmax(0, 1fr); }
+  .einordnung > div { grid-template-columns: minmax(0, 1fr); padding: var(--space-4) 0; }
+}
