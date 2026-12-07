@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -93,4 +93,18 @@ export function kurzprofil(stamm, zustand, lage, wert) {
     { id: 'stand', ok: blatt.belegt >= 50, text: blatt.belegt >= 50 ? 'Mehr als die Hälfte der Punkte ist belegt.' : `Heute sind ${blatt.belegt} von 100 Punkten belegt. Ein Interessent fragt nach Belegen.` },
   ];
   return { monat: lage.heute, zeilen, pruefungen };
+}
+
+// Fragebogen fürs Team: Strichliste, wofür das Team den Chef fragen musste.
+export function teamfragenVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'teamfragen');
+  const ganz = x => (typeof x === 'number' && Number.isFinite(x) ? Math.min(99, Math.max(0, Math.floor(x))) : 0);
+  return Object.fromEntries(stamm.werk.teamfragen.gruende.map(g => [g.id, ganz(w[g.id])]));
+}
+
+export function teamfragenstand(daten, wert) {
+  const gesamt = daten.gruende.reduce((s, g) => s + wert[g.id], 0);
+  const zeilen = daten.gruende.map((g, i) => ({ ...g, anzahl: wert[g.id], anteil: gesamt ? Math.round(100 * wert[g.id] / gesamt) : 0, i }))
+    .sort((a, b) => b.anzahl - a.anzahl || a.i - b.i).map(({ i, ...rest }) => rest);
+  return { gesamt, zeilen, spitze: gesamt ? zeilen[0] : null };
 }

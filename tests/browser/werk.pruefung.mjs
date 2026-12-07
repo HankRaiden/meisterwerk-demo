@@ -1,6 +1,15 @@
 // Runde 2: Werkzeuge für Inhaber und Betrieb.
 import assert from 'node:assert/strict';
 
+// Im Druck erscheint nur das Blatt, nicht die Eingabe daneben.
+async function imDruck(t, blatt, versteckt) {
+  await t.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+  try {
+    assert.ok(await t.js(`document.querySelector('${blatt}').getClientRects().length > 0`), `${blatt} wird gedruckt`);
+    for (const sel of versteckt) assert.equal(await t.js(`[...document.querySelectorAll('${sel}')].every(e => e.getClientRects().length === 0)`), true, `${sel} bleibt am Bildschirm`);
+  } finally { await t.cdp('Emulation.setEmulatedMedia', { media: '' }); }
+}
+
 const schmal = async (t, route) => {
   await t.oeffne(`/demo#/${route}`, 390);
   assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, `${route}: kein seitliches Scrollen`);
@@ -101,11 +110,45 @@ async function kurzprofil(t) {
   await t.oeffne('/demo#/kurzprofil');
   assert.equal(await t.js(`document.querySelector('[data-eingabe="profil-region"]').value`), 'Raum Stuttgart');
   assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  await imDruck(t, '[data-kurzprofil]', ['[data-profil-felder]', '[data-profil-pruefungen]', '.seitenkopf', '.knopfzeile']);
   await schmal(t, 'kurzprofil');
+}
+
+async function teamfragen(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/teamfragen');
+  await t.warteAuf('[data-teamfragen]');
+  assert.equal(await t.js('document.title'), 'Fragebogen fürs Team · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/teamfragen"]'), 'Fragebogen fürs Team');
+  assert.match(await t.text('main h1'), /Am häufigsten geht es um Preise und Angebote/);
+  // Das Blatt zum Austeilen: vier Fragen, kein Wort vom Verkauf.
+  assert.equal(await t.js(`document.querySelectorAll('[data-fragebogen] [data-blattfrage]').length`), 4);
+  assert.doesNotMatch(await t.text('[data-fragebogen]'), /verkauf|käufer|exit|preis|übergabe/i);
+  await imDruck(t, '[data-fragebogen]', ['[data-strichliste]', '[data-auswertung]', '.seitenkopf']);
+  // Strichliste: plus und minus mit großen Tasten, die Auswertung folgt sofort.
+  assert.equal(await t.text('[data-grund="material"] [data-anzahl]'), '5');
+  for (let i = 0; i < 3; i++) {
+    await t.js(`document.querySelector('[data-grund="material"] [data-aktion="strich-mehr"]').focus()`);
+    await t.klick('[data-grund="material"] [data-aktion="strich-mehr"]');
+  }
+  await t.warteBis(`document.querySelector('[data-grund="material"] [data-anzahl]').textContent === '8'`);
+  assert.match(await t.text('main h1'), /Material und Bestellungen/);
+  assert.equal(await t.js(`document.activeElement.dataset.aktion`), 'strich-mehr', 'der Fokus bleibt auf der Taste');
+  assert.equal(await t.js(`!!document.querySelector('main').closest('[inert]') || document.querySelector('.leiste').hasAttribute('data-offen')`), false, 'die Taste öffnet nicht das Menü');
+  assert.match(await t.js(`document.querySelector('[data-grund="material"] [data-aktion="strich-mehr"]').getAttribute('aria-label')`), /Material und Bestellungen: eine Nennung mehr/);
+  assert.equal(await t.js(`document.querySelector('[data-auswertung] [data-zeile]').dataset.zeile`), 'material');
+  assert.match(await t.text('[data-auswertung] [data-tipp]'), /bestellen darf/);
+  await t.klick('[data-grund="material"] [data-aktion="strich-weniger"]');
+  await t.warteBis(`document.querySelector('[data-grund="material"] [data-anzahl]').textContent === '7'`);
+  await t.oeffne('/demo#/teamfragen');
+  assert.equal(await t.text('[data-grund="material"] [data-anzahl]'), '7');
+  await schmal(t, 'teamfragen');
+  assert.ok(await t.js(`Math.min(...[...document.querySelectorAll('[data-strichliste] button')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))) >= 44`), 'Tasten mindestens 44 Pixel');
 }
 
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
   await kurzprofil(t);
+  await teamfragen(t);
 }

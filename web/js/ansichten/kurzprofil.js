@@ -46,7 +46,7 @@ function zeichne(el, k) {
       h('h1', null, 'Eine Seite, die neugierig macht und nichts verrät.'),
       h('p', { class: 'einleitung' }, 'Bevor ein Interessent Ihren Namen erfährt, liest er ein Kurzprofil: Branche, Größe, Stand. Ihr Berater gibt es weiter. Erst wer Vertraulichkeit zusagt, erfährt mehr.')),
 
-    h('div', { class: 'profil' },
+    h('div', { class: 'profil blatt-huelle' },
       h('div', { class: 'profil-eingabe' },
         h('div', { class: 'feldstapel', data: { 'profil-felder': true } }, FELDER.map(feld)),
         h('h2', { class: 'profil-titel' }, 'Bereit zum Weitergeben?'),

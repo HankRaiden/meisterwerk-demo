@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -132,4 +132,37 @@ test('Kurzprofil: warnt, wenn der Name oder eine Rechtsform im Text steht; mit e
   assert.equal(wert.region.length, 80); assert.equal(wert.satz, '');
   p = kurzprofil(stamm, e, leiteAb(stamm, e, HEUTE), wert);
   assert.equal(p.pruefungen[0].ok, false, 'Rechtsform verrät meist den Namen');
+});
+
+test('Fragebogen fürs Team: vier Fragen ohne ein Wort vom Verkauf, sechs Gründe mit je einem Tipp', () => {
+  const d = stamm.werk.teamfragen;
+  assert.equal(d.fragen.length, 4);
+  for (const f of d.fragen) {
+    assert.ok(f.length <= 90 && f.endsWith('?'), f);
+    assert.doesNotMatch(f, /verkauf|käufer|exit|preis|übergabe/i);
+  }
+  assert.equal(d.gruende.length, 6);
+  assert.equal(new Set(d.gruende.map(g => g.id)).size, 6);
+  for (const g of d.gruende) {
+    assert.ok(g.name.length <= 44, g.name);
+    assert.ok(g.tipp.length >= 30 && g.tipp.length <= 110 && g.tipp.endsWith('.'), g.tipp);
+    assert.ok(g.ort.length <= 30 && typeof g.route === 'string');
+  }
+});
+
+test('Fragebogen fürs Team: die Strichliste nennt den häufigsten Grund zuerst', () => {
+  const z = startzustand(stamm);
+  let stand = teamfragenstand(stamm.werk.teamfragen, teamfragenVon(z, stamm, 'beispiel'));
+  assert.equal(stand.gesamt, 23);
+  assert.deepEqual(stand.zeilen.map(x => [x.id, x.anzahl]), [['preise', 7], ['material', 5], ['kunden', 4], ['reklamation', 3], ['personal', 2], ['technik', 2]]);
+  assert.equal(stand.spitze.id, 'preise');
+  assert.equal(stand.zeilen[0].anteil, 30);
+  stand = teamfragenstand(stamm.werk.teamfragen, teamfragenVon(eigen(startzustand(stamm)), stamm, 'eigen'));
+  assert.deepEqual([stand.gesamt, stand.spitze], [0, null]);
+  assert.deepEqual(stand.zeilen.map(x => x.anteil), [0, 0, 0, 0, 0, 0]);
+  // Nur ganze Zahlen von 0 bis 99; Fremdes fällt weg. Bei Gleichstand bleibt die Reihenfolge der Liste.
+  z.werk.teamfragen.beispiel = { preise: 3.7, material: -2, kunden: 250, reklamation: '5', technik: 3, fremd: 9 };
+  assert.deepEqual(teamfragenVon(z, stamm, 'beispiel'), { preise: 3, material: 0, kunden: 99, reklamation: 0, personal: 0, technik: 3 });
+  stand = teamfragenstand(stamm.werk.teamfragen, { preise: 3, material: 0, kunden: 0, reklamation: 0, personal: 0, technik: 3 });
+  assert.deepEqual(stand.zeilen.slice(0, 2).map(x => x.id), ['preise', 'technik']);
 });

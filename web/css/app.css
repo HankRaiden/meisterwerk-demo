@@ -1022,4 +1022,23 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .pruefliste > [data-ok="ja"] { color: var(--text-leise); }
 .blatt-tabelle > [data-leer] .blatt-wert { color: var(--text-leise); }
 @media (max-width: 1099.98px) { .profil { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); } }
-@media print { .profil { display: block; } .profil-eingabe { display: none; } }
+
+/* Fragebogen fürs Team: Blatt, Strichliste mit großen Tasten, Auswertung mit Balken. */
+.blatt-frage { display: grid; gap: var(--space-4); padding-bottom: var(--space-2); }
+.blatt-frage > p { margin: 0; font-weight: 500; }
+.blatt-frage .blatt-linie { display: block; min-height: 22px; }
+.strichliste, .strich-auswertung { display: grid; margin: 0; padding: 0; list-style: none; }
+.strichliste > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); }
+.strich-name { font-size: 17px; line-height: 1.3; }
+.zaehler { display: inline-grid; grid-template-columns: 48px 56px 48px; align-items: center; }
+.zaehler output { text-align: center; font-family: var(--font-heading); font-weight: 600; font-size: 26px; }
+.zaehl-taste { width: 48px; height: 48px; min-height: 48px; padding: 0; font-size: 24px; line-height: 1; }
+.strich-auswertung { gap: var(--space-2); max-width: 760px; }
+.strich-auswertung > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) 84px; align-items: center; gap: var(--space-4); }
+.strich-auswertung .ziffern { text-align: right; font-size: 14px; }
+.strich-balken { display: block; height: 10px; background: var(--linie-fein); }
+.strich-balken > span { display: block; width: var(--anteil, 0%); height: 100%; background: var(--akzent-flaeche); }
+@media (max-width: 760px) {
+  .strich-auswertung > li { grid-template-columns: minmax(0, 1fr) 84px; gap: var(--space-1) var(--space-3); }
+  .strich-auswertung .strich-name { grid-column: 1 / -1; }
+}

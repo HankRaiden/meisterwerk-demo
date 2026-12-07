@@ -148,5 +148,71 @@
       "satz": "",
       "kontakt": ""
     }
+  },
+  "teamfragen": {
+    "fragen": [
+      "Wofür mussten Sie in dieser Woche den Chef fragen?",
+      "Was davon hätten Sie auch selbst entscheiden können?",
+      "Was musste liegen bleiben, weil der Chef nicht erreichbar war?",
+      "Welcher Ablauf sollte aufgeschrieben sein, ist es aber nicht?"
+    ],
+    "gruende": [
+      {
+        "id": "preise",
+        "name": "Preise und Angebote",
+        "um": "Preise und Angebote",
+        "tipp": "Legen Sie fest, wer bis zu welchem Betrag ein Angebot abgeben darf.",
+        "route": "rahmen",
+        "ort": "Zum Entscheidungsrahmen"
+      },
+      {
+        "id": "material",
+        "name": "Material und Bestellungen",
+        "um": "Material und Bestellungen",
+        "tipp": "Legen Sie fest, wer bis zu welchem Betrag bestellen darf.",
+        "route": "rahmen",
+        "ort": "Zum Entscheidungsrahmen"
+      },
+      {
+        "id": "kunden",
+        "name": "Kunden, die den Chef sprechen wollen",
+        "um": "Kunden, die den Chef sprechen wollen",
+        "tipp": "Stellen Sie Ihren wichtigsten Kunden eine zweite Person vor.",
+        "route": "schritt/1",
+        "ort": "Zu Schritt 1"
+      },
+      {
+        "id": "reklamation",
+        "name": "Reklamationen",
+        "um": "Reklamationen",
+        "tipp": "Schreiben Sie auf, wie eine Reklamation abläuft und wer sie abschließt.",
+        "route": "schritt/2",
+        "ort": "Zu Schritt 2"
+      },
+      {
+        "id": "personal",
+        "name": "Urlaub und Dienstplan",
+        "um": "Urlaub und Dienstplan",
+        "tipp": "Geben Sie Urlaub und Dienstplan an eine Person im Team ab.",
+        "route": "rahmen",
+        "ort": "Zum Entscheidungsrahmen"
+      },
+      {
+        "id": "technik",
+        "name": "Fachliche Fragen",
+        "um": "fachliche Fragen",
+        "tipp": "Schreiben Sie die häufigsten Abläufe als Checkliste auf.",
+        "route": "schritt/2",
+        "ort": "Zu Schritt 2"
+      }
+    ],
+    "beispiel": {
+      "preise": 7,
+      "material": 5,
+      "kunden": 4,
+      "reklamation": 3,
+      "personal": 2,
+      "technik": 2
+    }
   }
 }

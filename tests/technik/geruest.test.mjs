@@ -50,3 +50,17 @@ test('Ansichten hängen Kinder nur über fuege() oder h() an, nie über append()
     assert.equal(/\.append\(/.test(lies(datei)), false, datei);
   }
 });
+
+test('Kein Bildschirm verwendet den Namen einer Aktion der Schale (sonst öffnet ein Knopf im Inhalt zum Beispiel das Menü)', () => {
+  const schale = lies('web/js/schale.js');
+  const reserviert = [...schale.matchAll(/aktion === '([a-z-]+)'/g)].map(m => m[1]);
+  assert.ok(reserviert.includes('mehr') && reserviert.includes('schrift'));
+  for (const datei of dateien('web/js/ansichten', ['.js'])) {
+    const namen = [...lies(datei).matchAll(/aktion: (?:[^,}]*\? )?'([a-z-]+)'(?: : '([a-z-]+)')?/g)].flatMap(m => [m[1], m[2]].filter(Boolean));
+    for (const name of namen) {
+      // Diese beiden Knöpfe im Inhalt meinen wirklich die Aktion der Schale.
+      if (['demo-zuruecksetzen', 'meine-zahlen-loeschen', 'tour-starten', 'beispiel-zeigen', 'eigene-zeigen'].includes(name)) continue;
+      assert.equal(reserviert.includes(name), false, `${datei}: data-aktion="${name}" gehört der Schale`);
+    }
+  }
+});
