@@ -25,8 +25,9 @@ import { teamStart } from './ansichten/team-start.js';
 import { pakete } from './ansichten/pakete.js';
 import { einordnung } from './ansichten/einordnung.js';
 import { kontakt } from './ansichten/kontakt.js';
+import { ausfallTest } from './ansichten/ausfall.js';
 
-const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
+const ANSICHTEN = { ausfall: ausfallTest, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 

@@ -849,3 +849,31 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
   .pakete { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .pakete .rahmen { padding: var(--space-4); }
 }
+
+/* Im Alltag: Auswahl, Zeilen mit zwei Angaben und Blätter zum Ausdrucken. */
+.auswahl { display: grid; gap: var(--space-2); max-width: 420px; }
+.auswahl > label { font-size: 14px; color: var(--text-leise); }
+.zeile.paar { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto; align-items: center; gap: var(--space-2) var(--space-4); }
+.paar-aktion { justify-self: end; }
+.blatt { display: grid; gap: var(--space-4); max-width: 760px; padding: var(--space-6); border: 1px solid var(--color-text); background: var(--color-surface); }
+.blatt > * { margin-block: 0; }
+.blatt-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-bottom: var(--space-3); border-bottom: 2px solid var(--color-text); }
+.blatt-kopf h2 { margin: 0; font-size: 28px; }
+.blatt-kopf p { margin: 0; font-size: 14px; color: var(--text-leise); }
+.blatt-satz { font-family: var(--font-heading); font-size: 20px; font-weight: 600; line-height: 1.25; }
+.blatt-tabelle, .blatt-linien { margin: 0; padding: 0; list-style: none; }
+.blatt-tabelle > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); line-height: 1.35; }
+.blatt-tabelle > .blatt-spalten { padding-top: 0; border-bottom-color: var(--linie); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.blatt-tabelle [data-offen] .blatt-wert { color: var(--warnung); font-weight: 500; }
+.blatt-linien { display: grid; gap: var(--space-3); }
+.blatt-linien > li { display: flex; align-items: flex-end; gap: var(--space-3); min-height: 30px; font-size: 15px; }
+.blatt-linie { flex: 1; min-width: 80px; border-bottom: 1px solid var(--color-text); }
+@media (max-width: 599.98px) {
+  .zeile.paar { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-3) 0; }
+  .zeile.paar .bereich-name { grid-column: 1 / -1; }
+  .zeile.paar .paar-aktion:empty { display: none; }
+  .zeile.paar .paar-aktion .btn { min-height: 44px; }
+  .blatt { padding: var(--space-4); }
+  .blatt-tabelle > li { gap: var(--space-3); }
+  .blatt-linien > li { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+}

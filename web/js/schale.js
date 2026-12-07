@@ -22,9 +22,13 @@ function gliederung(k) {
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }] },
+    // Am Handy stehen diese Bildschirme als Reiter neben dem Cockpit.
+    { id: 'alltag', reiter: 'start', titel: 'Im Alltag', eintraege: [{ route: 'ausfall', name: 'Ausfall-Test' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
     .filter(gruppe => gruppe.eintraege.length);
 }
+
+const reiter = gruppe => (gruppe ? gruppe.reiter || gruppe.id : null);
 
 const DEMO_NAMEN = { pakete: 'Pakete', kontakt: 'Kontakt', einordnung: 'Einordnung', 'meine-zahlen': 'Mit meinen Zahlen rechnen', ergebnis: 'Ihr Ergebnis' };
 
@@ -179,7 +183,8 @@ export function aktualisiereSchale(el, k) {
 
   // Unterleiste am Handy: Geschwister des offenen Bildschirms.
   const unter = leere(el.querySelector('[data-unterleiste]'));
-  const geschwister = ort.gruppe && ort.gruppe.id !== 'start' && ort.gruppe.eintraege.length > 1 ? ort.gruppe.eintraege : [];
+  const zusammen = ort.gruppe ? gruppen.filter(g => reiter(g) === reiter(ort.gruppe)).flatMap(g => g.eintraege) : [];
+  const geschwister = zusammen.length > 1 ? zusammen : [];
   unter.hidden = !geschwister.length;
   for (const e of geschwister) {
     fuege(unter, h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null },
@@ -191,7 +196,7 @@ export function aktualisiereSchale(el, k) {
   // Untere Leiste am Handy.
   const fuss = leere(el.querySelector('[data-fussleiste]'));
   for (const ziel of fussziele(k)) {
-    const aktiv = ziel.nur ? ziel.nur === k.route : (ort.gruppe && ort.gruppe.id === ziel.gruppe);
+    const aktiv = ziel.nur ? ziel.nur === k.route : (reiter(ort.gruppe) === ziel.gruppe);
     fuege(fuss, h('a', { href: `#/${ziel.route}`, 'aria-current': aktiv ? 'true' : null }, symbol(ziel.symbol), h('span', null, ziel.name)));
   }
   fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
