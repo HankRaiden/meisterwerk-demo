@@ -42,6 +42,7 @@ export function startzustand(stamm) {
     schema: 'auto',
     beispiel: frischesBeispiel(stamm),
     eigen: null,
+    entwurf: null,
     erledigt: { beispiel: [], eigen: [] },
     annahmen: frischeAnnahmen(),
     wasWaereWenn: null,
@@ -104,6 +105,7 @@ export function erzeugeSpeicher(stamm, ablage) {
     },
     loescheEigeneZahlen() {
       zustand.eigen = null;
+      zustand.entwurf = null;
       zustand.erledigt.eigen = [];
       zustand.modus = 'beispiel';
       sichern();

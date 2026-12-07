@@ -660,3 +660,58 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 34px; 
   .mappe-eintrag > .kennzeichen { grid-column: 2; justify-self: start; }
   .mappe-zeile { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── Mit meinen Zahlen rechnen ──────────────────────────────────────── */
+.seite-schmal { max-width: 760px; }
+.leiste-eigen { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); margin: var(--space-2) 0 0; font-size: 13px; }
+.leiste-eigen a, .textknopf { display: inline-flex; align-items: center; min-height: 32px; color: var(--akzent-text); text-decoration: underline; text-decoration-color: var(--linie); text-underline-offset: 3px; }
+.textknopf { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.textknopf:focus-visible { outline: 2px solid var(--akzent-text); outline-offset: 2px; }
+@media (hover: hover) { .leiste-eigen a:hover, .textknopf:hover { text-decoration-color: currentColor; } }
+@media (pointer: coarse) { .leiste-eigen a, .textknopf { min-height: 44px; } }
+
+.blaetter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.blaetter li { display: flex; align-items: baseline; gap: var(--space-2); padding-top: var(--space-2); border-top: 3px solid var(--linie); font-size: 14px; color: var(--text-leise); }
+.blaetter li span { font-family: var(--font-heading); font-weight: 600; font-size: 16px; }
+.blaetter li[data-erledigt] { border-top-color: color-mix(in srgb, var(--akzent-flaeche) 55%, var(--color-bg)); }
+.blaetter li[aria-current="step"] { border-top-color: var(--akzent-flaeche); color: var(--color-text); font-weight: 500; }
+.streifen-vorschau { grid-template-columns: auto 1fr; align-items: end; }
+.streifen-vorschau .leise { font-size: 14px; }
+.blatt { display: grid; gap: var(--space-6); }
+.blatt > * { margin-block: 0; }
+.blatt > h2 { font-size: 28px; }
+.blatt > h2:focus-visible { outline: 2px solid var(--akzent-text); outline-offset: 4px; }
+.fragen, .brillenfragen { display: grid; gap: var(--space-8); }
+.frage { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 0 var(--space-6); }
+.frage > label { grid-column: 1 / -1; margin-bottom: var(--space-2); font-size: 18px; font-weight: 500; line-height: 1.35; }
+.frage > .feld-mit-einheit { grid-column: 2; grid-row: 2; }
+.frage > input[type="range"] { grid-column: 1; grid-row: 2; }
+.frage > .feldhilfe, .frage > .feldfehler { grid-column: 1 / -1; }
+.feld-mit-einheit .input { padding-right: 58px; }
+.brillenfrage { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--space-3); }
+.brillenfrage legend { padding: 0; font-size: 18px; font-weight: 500; line-height: 1.35; }
+.blattfehler { font-size: 16px; }
+.blatt .knopfzeile { flex-direction: row-reverse; justify-content: flex-end; }
+
+/* ── Ihr Ergebnis ───────────────────────────────────────────────────── */
+.unterblock-fest { border-top-style: solid; }
+.unterblock-fest h2 { margin: 0; font-size: 26px; }
+.ergebnis-schritte .zeile { display: grid; grid-template-columns: 28px minmax(0, 5fr) minmax(0, 3fr) 90px 100px; align-items: center; gap: var(--space-4); }
+.ergebnis-schritte a { font-weight: 500; color: var(--color-text); text-decoration-color: var(--linie); }
+.hebel { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: hebel; }
+.hebel li { display: grid; gap: 2px; padding-left: 44px; position: relative; counter-increment: hebel; }
+.hebel li::before { content: counter(hebel); position: absolute; left: 0; top: -4px; font-family: var(--font-heading); font-weight: 600; font-size: 34px; line-height: 1; color: var(--akzent-text); }
+.hebel strong { font-family: var(--font-heading); font-weight: 600; font-size: 21px; line-height: 1.2; }
+.ergebnis-treffer { display: grid; gap: 2px; padding-block: var(--space-3); }
+.ergebnis-treffer > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ergebnis-treffer .leise { font-size: 15px; }
+
+@media (max-width: 899.98px) {
+  .blaetter li { flex-direction: column; gap: 0; font-size: 13px; }
+  .frage { grid-template-columns: minmax(0, 1fr) 124px; gap: 0 var(--space-4); }
+  .frage > label, .brillenfrage legend { font-size: 17px; }
+  .blatt .knopfzeile { flex-direction: row; }
+  .ergebnis-schritte .zeile { grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding-block: var(--space-3); }
+  .ergebnis-schritte .zeile > .balken { grid-column: 2 / -1; grid-row: 2; }
+  .ergebnis-schritte .zeile > :nth-child(5) { display: none; }
+}

@@ -14,7 +14,7 @@ const ABSCHNITTE = {
 const fest = text => monat(text).replace(' ', '\u00a0');
 const monate = n => (n === 1 ? '1 Monat' : `${zahl(n)} Monate`);
 
-function satz(plan) {
+export function fahrplanSatz(plan) {
   const beginn = `Spätester Beginn: ${fest(plan.beginnSpaetestens)}.`;
   const p = plan.pufferMonate;
   if (p > 0) return `${beginn} Sie haben ${monate(p).replace(' ', '\u00a0')} Puffer.`;
@@ -41,7 +41,7 @@ function zeichneStrahl(el, k) {
   };
 
   fuege(el,
-    h('p', { class: 'fahrplan-satz', data: { 'fahrplan-satz': true } }, satz(plan)),
+    h('p', { class: 'fahrplan-satz', data: { 'fahrplan-satz': true } }, fahrplanSatz(plan)),
     h('ol', { class: 'strahl', 'aria-label': 'Zeitstrahl bis zum Verkauf' },
       puffer > 0 ? teil('strahl-puffer', puffer, { puffer: true },
         h('span', { class: 'strahl-name' }, 'Puffer'), h('span', { class: 'strahl-dauer ziffern' }, monate(puffer)),

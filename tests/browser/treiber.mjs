@@ -71,6 +71,8 @@ export async function starte() {
   const bewegung = an => { medien.bewegung = an; return setzeMedien(); };
   const geraetDunkel = an => { medien.dunkel = an; return setzeMedien(); };
   await setzeMedien();
+  // Wie ein Fenster im Vordergrund: Fokus- und Blur-Ereignisse feuern wie beim Menschen.
+  await cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
   let zugangSkript = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: ZUGANG })).result.identifier;
 
   async function js(ausdruck) {

@@ -15,12 +15,13 @@ import { aktionsplan } from './ansichten/aktionsplan.js';
 import { preishebel } from './ansichten/preishebel.js';
 import { fahrplan } from './ansichten/fahrplan.js';
 import { uebergabemappe } from './ansichten/uebergabemappe.js';
+import { eigeneZahlen } from './ansichten/eigene-zahlen.js';
+import { ergebnis } from './ansichten/ergebnis.js';
 
-const NOCH_OFFEN = ['heute',
-  'meine-zahlen', 'ergebnis', 'pakete', 'kontakt', 'einordnung'];
+const NOCH_OFFEN = ['heute', 'pakete', 'kontakt', 'einordnung'];
 const platzhalter = { titel: () => 'Folgt', zeichne(el) { fuege(el, h('div', { class: 'seite' }, h('h1', null, 'Dieser Bildschirm folgt.'))); } };
 
-const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
+const ANSICHTEN = { cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 

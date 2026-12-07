@@ -115,3 +115,11 @@ test('Die erstellte Mappe gehört zum Beispiel und verschwindet beim Zurücksetz
   speicher.setzeBeispielZurueck();
   assert.equal(speicher.lies().mappeErstellt, false);
 });
+
+test('Löschen entfernt auch den Entwurf der eigenen Zahlen', () => {
+  const speicher = erzeugeSpeicher(stamm, { getItem: () => null, setItem: () => {} });
+  assert.equal(speicher.lies().entwurf, null);
+  speicher.aendere(z => { z.entwurf = { blatt: 2, messwerte: { prozess_dokumentation: 50 } }; });
+  speicher.loescheEigeneZahlen();
+  assert.equal(speicher.lies().entwurf, null);
+});

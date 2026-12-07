@@ -124,6 +124,7 @@ export function zeichneSchale(el, k) {
       if (aktion === 'tour-starten' && k.befehle.tourStarten) { schliesse(); k.befehle.tourStarten(); }
       if (aktion === 'beispiel-zeigen') k.speicher.aendere(z => { z.modus = 'beispiel'; });
       if (aktion === 'eigene-zeigen') k.speicher.aendere(z => { if (z.eigen) z.modus = 'eigen'; });
+      if (aktion === 'meine-zahlen-loeschen') { k.speicher.loescheEigeneZahlen(); k.melde('Ihre Zahlen sind von diesem Gerät gelöscht.'); }
     }
     if (ereignis.target.closest('.leiste a')) schliesse();
   });
@@ -148,7 +149,10 @@ export function aktualisiereSchale(el, k) {
     h('span', null, eigen ? 'mit Ihren Zahlen gerechnet' : `${zahl(u.mitarbeitende)} Mitarbeitende · Beispiel`));
   if (erlaubt(z.sicht, 'meine-zahlen')) {
     fuege(firma, z.eigen
-      ? knopf(eigen ? 'Beispiel zeigen' : 'Meine Zahlen zeigen', { data: { aktion: eigen ? 'beispiel-zeigen' : 'eigene-zeigen' }, class: 'btn-klein' })
+      ? [knopf(eigen ? 'Beispiel zeigen' : 'Meine Zahlen zeigen', { data: { aktion: eigen ? 'beispiel-zeigen' : 'eigene-zeigen' }, class: 'btn-klein' }),
+        h('p', { class: 'leiste-eigen' },
+          h('a', { href: '#/ergebnis' }, 'Ihr Ergebnis'), h('a', { href: '#/meine-zahlen' }, 'Zahlen ändern'),
+          h('button', { type: 'button', class: 'textknopf', data: { aktion: 'meine-zahlen-loeschen' } }, 'Meine Zahlen löschen'))]
       : h('a', { class: 'btn btn-secondary btn-klein', href: '#/meine-zahlen' }, 'Mit meinen Zahlen rechnen'));
   }
 
