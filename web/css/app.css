@@ -928,3 +928,17 @@ select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; 
 .blatt-titel { margin-top: var(--space-2); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
 .blatt-titel + .blatt-tabelle { margin-top: calc(-1 * var(--space-2)); border-top: 1px solid var(--linie); }
 .blatt-wert { font-variant-numeric: tabular-nums; }
+
+/* Meine Woche: je Maßnahme die Stunden, die sie zurückgibt. */
+.stunden-feld { max-width: 420px; }
+.stunden-zeile { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(130px, auto) minmax(118px, auto); align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
+.stunden-titel { font-weight: 500; line-height: 1.35; }
+.stunden-wert { text-align: right; white-space: nowrap; }
+.stunden-zeile .btn { justify-self: end; }
+.stunden-zeile[data-erledigt] .stunden-titel, .stunden-zeile[data-erledigt] .stunden-wert { color: var(--text-leise); }
+@media (max-width: 760px) {
+  .stunden-zeile { grid-template-columns: minmax(0, 1fr) auto; }
+  .stunden-titel { grid-column: 1 / -1; }
+  .stunden-wert { grid-column: 1; grid-row: 3; text-align: left; }
+  .stunden-zeile .btn { grid-column: 2; grid-row: 2 / span 2; align-self: center; }
+}

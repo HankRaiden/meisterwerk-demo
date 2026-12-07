@@ -18,7 +18,7 @@ function gliederung(k) {
   return [
     { id: 'start', titel: null, eintraege: [{ route: 'cockpit', name: 'Cockpit' }, { route: 'heute', name: 'Heute dran' }] },
     // Am Handy stehen diese Bildschirme als Reiter neben dem Cockpit.
-    { id: 'alltag', reiter: 'start', titel: 'Im Alltag', eintraege: [{ route: 'ausfall', name: 'Ausfall-Test' }, { route: 'verlauf', name: 'Verlauf' }] },
+    { id: 'alltag', reiter: 'start', titel: 'Im Alltag', eintraege: [{ route: 'ausfall', name: 'Ausfall-Test' }, { route: 'verlauf', name: 'Verlauf' }, { route: 'woche', name: 'Meine Woche' }] },
     { id: 'formel', titel: team ? 'Im Alltag' : 'Die Formel in fünf Schritten', eintraege: schritte },
     { id: 'reife', titel: 'Verkaufsreife', eintraege: [
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },

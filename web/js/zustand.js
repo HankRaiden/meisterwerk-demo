@@ -3,7 +3,7 @@
 // gesperrt oder beschädigt, läuft die Demo mit dem Beispiel weiter.
 import { STANDARD as PREISHEBEL } from './kern/preishebel.js';
 import { STANDARD as FAHRPLAN } from './kern/fahrplan.js';
-import { istStand } from './kern/alltag.js';
+import { istStand, gueltigeStunden } from './kern/alltag.js';
 
 export const SCHLUESSEL = 'mw:zustand:v1';
 const VERSION = 1;
@@ -44,7 +44,7 @@ export function beispielMarke(stamm) {
 const frischesBeispiel = stamm => ({ ...kopie(stamm.beispiel), wunschtermin: null });
 const frischeAnnahmen = () => ({ preishebel: { ...PREISHEBEL }, fahrplan: { ...FAHRPLAN } });
 // Alltag des Inhabers: verteilte Aufgaben je Modus. null heißt: Stand des Beispiels.
-const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null }, verlauf: [], unterlagen: { beispiel: null, eigen: [] } });
+const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null }, verlauf: [], unterlagen: { beispiel: null, eigen: [] }, woche: { eigen: null } });
 
 export function startzustand(stamm) {
   return {
@@ -94,7 +94,8 @@ function ergaenzeAlltag(z) {
   const liste = x => (Array.isArray(x) ? x.filter(id => typeof id === 'string') : null);
   z.alltag = { ...a, aufgaben: { beispiel: karte(aufgaben.beispiel), eigen: karte(aufgaben.eigen) },
     verlauf: (Array.isArray(a.verlauf) ? a.verlauf : []).filter(istStand),
-    unterlagen: { beispiel: liste(unterlagen.beispiel), eigen: liste(unterlagen.eigen) || [] } };
+    unterlagen: { beispiel: liste(unterlagen.beispiel), eigen: liste(unterlagen.eigen) || [] },
+    woche: { eigen: istObjekt(a.woche) && gueltigeStunden(a.woche.eigen) ? a.woche.eigen : null } };
 }
 
 export function erzeugeSpeicher(stamm, ablage) {
@@ -157,6 +158,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.alltag.aufgaben.eigen = null;
       zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'eigen');
       zustand.alltag.unterlagen.eigen = [];
+      zustand.alltag.woche.eigen = null;
       zustand.modus = 'beispiel';
       fassung++;
       sichern();

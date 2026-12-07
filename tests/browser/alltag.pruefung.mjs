@@ -137,7 +137,7 @@ async function verlauf(t) {
 
   await t.oeffne('/demo#/verlauf', 390);
   assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
-  assert.deepEqual(await t.js(`[...document.querySelectorAll('.unterleiste a')].map(a => a.getAttribute('href'))`), ['#/cockpit', '#/ausfall', '#/verlauf']);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('.unterleiste a')].map(a => a.getAttribute('href'))`), ['#/cockpit', '#/ausfall', '#/verlauf', '#/woche']);
 }
 
 async function unterlagen(t) {
@@ -212,6 +212,63 @@ async function bankblatt(t) {
   await t.warteBis(`location.hash === '#/cockpit'`);
 }
 
+async function meineWoche(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/cockpit');
+  // Vom Cockpit aus: Der Rahmen „Auch ohne Verkauf“ führt zur Woche.
+  assert.equal(await t.gibtEs('[data-ohne-verkauf] a[href="#/woche"]'), true);
+  assert.equal(await t.text('[data-gliederung] a[href="#/woche"]'), 'Meine Woche');
+  await t.klick('[data-gliederung] a[href="#/woche"]');
+  await t.warteBis(`location.hash === '#/woche' && !!document.querySelector('[data-stundenplan]')`);
+  assert.equal(await t.js('document.title'), 'Meine Woche · Meisterwerk');
+  assert.match(await t.text('h1'), /16,5 Stunden pro Woche zurück/);
+  assert.match(await t.text('[data-wert="woche-heute"]'), /^52$/);
+  assert.match(await t.text('[data-wert="woche-plan"]'), /^35,5$/);
+  assert.match(await t.text('[data-wert="woche-jahr"]'), /^760$/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-stunden-zeile]').length`), 13);
+  assert.match(await t.text('[data-stunden-zeile="i1_stellvertretung"]'), /2 Std\. pro Woche/);
+  assert.match(await t.text('[data-stunden-zeile="p1_top5_checklisten"]'), /Projektleitung, bis Januar 2027/);
+  assert.equal(await t.gibtEs('[data-eingabe="woche-stunden"]'), false);
+  assert.match(await t.text('main'), /Annahmen, keine Messung/);
+
+  // Eine erledigte Maßnahme zählt sofort als zurückgewonnen.
+  await t.js(`document.querySelector('[data-stunden-zeile="i1_stellvertretung"] [data-aktion="stunden-erledigt"]').focus()`);
+  await t.klick('[data-stunden-zeile="i1_stellvertretung"] [data-aktion="stunden-erledigt"]');
+  await t.warteBis(`document.querySelector('[data-wert="woche-heute"]').textContent === '50'`);
+  assert.match(await t.text('[data-stunden-zeile="i1_stellvertretung"]'), /zurückgewonnen/);
+  assert.match(await t.text('[data-zusatz="woche-heute"]'), /52/);
+  assert.equal(await t.js(`document.activeElement?.closest('[data-stunden-zeile]')?.dataset.stundenZeile`), 'i1_stellvertretung');
+
+  // Am Handy: Reiter neben dem Cockpit, nichts läuft über.
+  await t.oeffne('/demo#/woche', 390);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.match(await t.text('.unterleiste [aria-current="page"]'), /Meine Woche/);
+  assert.match(await t.text('.fussleiste [aria-current="true"]'), /Cockpit/);
+  // Die Einheiten bleiben in ihrer Kachel und stehen in einer Zeile neben der Zahl.
+  assert.ok(await t.js(`[...document.querySelectorAll('.kennzahl')].every(k => { const r = k.getBoundingClientRect(); const e = k.querySelector('.kennzahl-einheit').getBoundingClientRect(); return e.right <= r.right && e.height < 30; })`), 'Einheit ragt aus der Kachel');
+
+  // Mit eigenen Zahlen: Die eigenen Stunden trägt der Inhaber selbst ein.
+  await t.js(`(() => { const z = JSON.parse(localStorage.getItem('mw:zustand:v1')); z.modus = 'eigen';
+    z.eigen = { messwerte: { prozess_dokumentation: 50 }, kaeuferbrille: {}, wunschtermin: null, jahresergebnis: null, faktor: null };
+    localStorage.setItem('mw:zustand:v1', JSON.stringify(z)); })()`);
+  await t.oeffne('/demo#/woche');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="woche-stunden"]').labels.length`), 1);
+  assert.equal(await t.text('[data-wert="woche-heute"]'), '–');
+  assert.doesNotMatch(await t.text('main'), /\b(null|undefined|NaN)\b/);
+  await t.tippe('[data-eingabe="woche-stunden"]', '60');
+  await t.verlasse('[data-eingabe="woche-stunden"]');
+  await t.warteBis(`document.querySelector('[data-wert="woche-heute"]').textContent === '60'`);
+  assert.match(await t.text('[data-wert="woche-plan"]'), /^\d+(,5)?$/);
+  // Unsinn wird gemeldet, nicht gerechnet.
+  await t.js(`(() => { const f = document.querySelector('[data-eingabe="woche-stunden"]'); f.value = ''; })()`);
+  await t.tippe('[data-eingabe="woche-stunden"]', '400');
+  await t.verlasse('[data-eingabe="woche-stunden"]');
+  await t.warteBis(`!document.querySelector('[data-woche-fehler]').hidden`);
+  assert.match(await t.text('[data-woche-fehler]'), /zwischen 1 und 100/);
+  assert.equal(await t.text('[data-wert="woche-heute"]'), '60');
+  await t.leereSpeicher();
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
@@ -219,4 +276,5 @@ export async function pruefe(t) {
   await verlauf(t);
   await unterlagen(t);
   await bankblatt(t);
+  await meineWoche(t);
 }

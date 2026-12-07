@@ -126,3 +126,26 @@ export function bankblatt(stamm, zustand, lage) {
     verlauf: verlauf.length > 1 ? verlaufsstand(verlauf) : null,
   };
 }
+
+// Meine Woche: Stunden, die das Tagesgeschäft den Inhaber bindet, und was der
+// Plan davon zurückgibt. Die Stunden je Maßnahme sind Annahmen des Katalogs.
+export const ARBEITSWOCHEN = 46;
+export const gueltigeStunden = n => typeof n === 'number' && Number.isFinite(n) && n >= 1 && n <= 100;
+
+export function wochenstand(stamm, zustand, lage) {
+  const eigen = lage.modus === 'eigen';
+  const roh = eigen ? (zustand.alltag && zustand.alltag.woche ? zustand.alltag.woche.eigen : null) : zustand.beispiel.unternehmen.inhaber_stunden;
+  const basis = gueltigeStunden(roh) ? roh : null;
+  const personen = zustand.beispiel.vertretung.personen;
+  const aufgaben = aufgabenVon(zustand, lage.modus, lage.heute);
+  const zeilen = PLANTEILE.flatMap(teil => lage.plan[teil]).filter(r => (r.massnahme.entlastung_std || 0) > 0).map(r => {
+    const a = aufgaben[r.massnahme.id] || {};
+    const person = personen.find(p => p.id === a.wer);
+    return { id: r.massnahme.id, titel: r.massnahme.titel, stunden: r.massnahme.entlastung_std, erledigt: lage.erledigt.includes(r.massnahme.id),
+      wer: person ? (person.inhaber ? 'Inhaber' : person.rolle) : '', bis: monatszahl(a.bis) === null ? '' : a.bis };
+  }).sort((a, b) => b.stunden - a.stunden);
+  const zurueck = zeilen.reduce((s, x) => s + x.stunden, 0);
+  const erreicht = zeilen.filter(x => x.erledigt).reduce((s, x) => s + x.stunden, 0);
+  return { basis, jetzt: basis === null ? null : Math.max(0, basis - erreicht), nachPlan: basis === null ? null : Math.max(0, basis - zurueck),
+    zurueck, erreicht, proJahr: Math.round(zurueck * ARBEITSWOCHEN / 10) * 10, zeilen };
+}

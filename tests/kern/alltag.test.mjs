@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand, bankblatt } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand, bankblatt, wochenstand } from '../../web/js/kern/alltag.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -209,4 +209,52 @@ test('Blatt für die Bank: Erledigtes rückt aus den nächsten Maßnahmen, eigen
   assert.equal(eigen.name, 'Ihr Unternehmen');
   assert.deepEqual(eigen.unterlagen, { vorhanden: 0, gesamt: 20 });
   assert.equal(eigen.verlauf, null);
+});
+
+test('Meine Woche: Der Plan gibt im Beispiel 16,5 Stunden pro Woche zurück', () => {
+  const z = startzustand(stamm);
+  const w = wochenstand(stamm, z, leiteAb(stamm, z, HEUTE));
+  assert.deepEqual([w.basis, w.jetzt, w.nachPlan, w.zurueck, w.erreicht, w.proJahr], [52, 52, 35.5, 16.5, 0, 760]);
+  assert.equal(w.zeilen.length, 13);
+  assert.equal(w.zeilen.reduce((s, x) => s + x.stunden, 0), 16.5);
+  assert.ok(w.zeilen.every((x, i) => i === 0 || x.stunden <= w.zeilen[i - 1].stunden), 'größte Entlastung zuerst');
+  assert.deepEqual([w.zeilen[0].id, w.zeilen[0].stunden, w.zeilen[0].erledigt, w.zeilen[0].wer], ['i1_stellvertretung', 2, false, '']);
+  const checklisten = w.zeilen.find(x => x.id === 'p1_top5_checklisten');
+  assert.deepEqual([checklisten.wer, checklisten.bis], ['Projektleitung', '2027-01']);
+});
+
+test('Meine Woche: Erledigtes zählt als zurückgewonnen und stimmt mit dem Cockpit überein', () => {
+  const z = startzustand(stamm);
+  z.erledigt.beispiel = ['i1_stellvertretung', 't1_entscheidungsrahmen'];
+  const lage = leiteAb(stamm, z, HEUTE);
+  const w = wochenstand(stamm, z, lage);
+  assert.deepEqual([w.jetzt, w.erreicht, w.nachPlan], [48, 4, 35.5]);
+  assert.equal(w.jetzt, lage.stunden.jetzt);
+  assert.equal(w.zeilen.filter(x => x.erledigt).length, 2);
+});
+
+test('Meine Woche mit eigenen Zahlen: ohne eigene Stunden nur die Entlastung, mit Stunden die ganze Rechnung', () => {
+  const z = startzustand(stamm);
+  const lage = { ...leiteAb(stamm, z, HEUTE), modus: 'eigen' };
+  const leer = wochenstand(stamm, z, lage);
+  assert.deepEqual([leer.basis, leer.jetzt, leer.nachPlan, leer.zurueck], [null, null, null, 16.5]);
+  z.alltag.woche.eigen = 60;
+  assert.deepEqual([wochenstand(stamm, z, lage).basis, wochenstand(stamm, z, lage).nachPlan], [60, 43.5]);
+  z.alltag.woche.eigen = 8;
+  assert.equal(wochenstand(stamm, z, lage).nachPlan, 0);
+});
+
+test('Meine Woche im Speicher: Unsinn wird verworfen, Löschen der eigenen Zahlen leert die Stunden', () => {
+  for (const [roh, erwartet] of [[60, 60], [300, null], [0, null], ['viel', null], [37.5, 37.5]]) {
+    const alt = startzustand(stamm);
+    alt.alltag.woche = { eigen: roh };
+    assert.equal(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().alltag.woche.eigen, erwartet, String(roh));
+  }
+  const alt = startzustand(stamm);
+  delete alt.alltag.woche;
+  assert.deepEqual(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().alltag.woche, { eigen: null });
+  const speicher = erzeugeSpeicher(stamm, lager());
+  speicher.aendere(z => { z.alltag.woche.eigen = 55; });
+  speicher.loescheEigeneZahlen();
+  assert.equal(speicher.lies().alltag.woche.eigen, null);
 });

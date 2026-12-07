@@ -158,7 +158,8 @@ export const cockpit = {
               h('span', { class: 'stunden-zahl ziffern', data: { wert: 'stunden' } }),
               h('span', null, 'Stunden pro Woche bindet das Tagesgeschäft den Inhaber.')),
             h('p', { class: 'leise', data: { 'stunden-zusatz': true } }),
-            h('p', { class: 'fussnote' }, 'Annahme des Beispiels, keine Messung.'))))));
+            h('p', { class: 'fussnote' }, 'Annahme des Beispiels, keine Messung.'),
+            h('div', { class: 'knopfzeile' }, verweis('Meine Woche ansehen', 'woche')))))));
     fuelle(el, k);
   },
 
