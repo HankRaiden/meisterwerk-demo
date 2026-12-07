@@ -331,3 +331,75 @@ main:focus { outline: none; }
   .handgriff { padding: var(--space-4); }
   .werkzeug-zahlen strong { font-size: 38px; }
 }
+
+/* ── Diagramme ──────────────────────────────────────────────────────── */
+.diagramm-balken { position: relative; display: grid; gap: var(--space-2); padding-top: var(--space-6); }
+.diagramm-zeile { display: grid; grid-template-columns: minmax(84px, 3fr) minmax(0, 8fr) minmax(52px, auto); align-items: center; gap: var(--space-3); font-size: 14px; }
+.diagramm-name { line-height: 1.25; }
+.diagramm-spur { display: block; height: 14px; background: color-mix(in srgb, var(--color-text) 7%, transparent); overflow: hidden; }
+.diagramm-fuellung { display: block; height: 100%; background: color-mix(in srgb, var(--akzent-flaeche) 42%, transparent); clip-path: inset(0 calc((1 - var(--anteil, 0)) * 100%) 0 0); transition: clip-path 0.5s var(--kurve), background-color 0.2s ease-out; }
+.diagramm-betont { background: var(--akzent-flaeche); }
+.diagramm-wert { text-align: right; color: var(--text-leise); }
+/* Die Linie liegt über der Spur: Spalte zwei des Rasters, bei --stelle. */
+.diagramm-linie { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: minmax(84px, 3fr) minmax(0, 8fr) minmax(52px, auto); gap: var(--space-3); pointer-events: none; }
+.diagramm-linie span { grid-column: 2; position: relative; justify-self: start; width: 0; margin-left: calc(var(--stelle) * 100%); border-left: 1.5px dashed var(--warnung); font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--warnung); text-indent: 6px; line-height: 1.4; }
+
+.verlauf { display: block; width: 100%; height: 40px; overflow: visible; }
+.verlauf polyline { fill: none; stroke: var(--akzent-flaeche); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.verlauf circle { fill: var(--akzent-flaeche); }
+
+/* ── Verträge, Kennzahlen, Marktstellung ────────────────────────────── */
+.rechts { text-align: right; }
+.vertrag-spalten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr); align-items: center; gap: var(--space-4); }
+.vorschlaege { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.vorschlag { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3) var(--space-6); padding: var(--space-4); border: 1px dashed color-mix(in srgb, var(--color-text) 38%, transparent); }
+.vorschlag p { margin: 2px 0 0; font-size: 14px; }
+.vorschlag-wert { display: grid; justify-items: end; line-height: 1.2; }
+.vorschlag-wert span:first-child { font-family: var(--font-heading); font-weight: 600; font-size: 22px; }
+.vorschlag-wert span:last-child { font-size: 13px; }
+
+.monatszahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--linie); }
+.monatszahl { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4) var(--space-4) var(--space-4) 0; }
+.monatszahl + .monatszahl { padding-left: var(--space-4); border-left: 1px solid var(--linie); }
+.monatszahl-wert { font-family: var(--font-heading); font-weight: 600; font-size: 28px; line-height: 1; }
+.monatszahl-fuss { font-size: 13px; }
+.system-spalten { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 4fr); align-items: center; gap: var(--space-4); }
+
+.satzblock { display: grid; gap: var(--space-3); }
+.satzblock > * { margin-block: 0; }
+.satz-anzeige { max-inline-size: 26em; font-family: var(--font-heading); font-weight: 600; font-size: clamp(24px, 1rem + 1.4vw, 32px); line-height: 1.2; text-wrap: balance; }
+.satzblock .field { max-inline-size: 68ch; }
+.satzblock textarea { min-height: 76px; line-height: 1.45; }
+
+.leistungen { border-block: 1px solid var(--linie); }
+.leistungen .zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: 0; }
+.leistungen .zeile > .wahl-text { padding-block: var(--space-4); }
+.wahl { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; cursor: pointer; }
+.wahl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wahl-kasten { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid color-mix(in srgb, var(--color-text) 55%, transparent); transition: background-color 0.14s ease-out, border-color 0.14s ease-out; }
+.wahl-kasten::after { content: ""; width: 11px; height: 6px; margin-top: -3px; border-left: 2px solid var(--auf-akzent); border-bottom: 2px solid var(--auf-akzent); transform: rotate(-45deg) scale(0); transition: transform 0.16s var(--kurve); }
+.wahl input:checked + .wahl-kasten { background: var(--akzent-flaeche); border-color: var(--akzent-flaeche); }
+.wahl input:checked + .wahl-kasten::after { transform: rotate(-45deg) scale(1); }
+.wahl input:focus-visible + .wahl-kasten { outline: 2px solid var(--akzent-text); outline-offset: 2px; }
+@media (hover: hover) { .wahl:hover .wahl-kasten { border-color: var(--akzent-text); } }
+.wahl-text { font-weight: 500; line-height: 1.3; }
+
+@media (max-width: 899.98px) {
+  .diagramm-zeile, .diagramm-linie { grid-template-columns: minmax(72px, 3fr) minmax(0, 6fr) minmax(48px, auto); gap: var(--space-2); }
+  .vertrag-spalten.tabelle-kopf { display: none; }
+  .zeile.vertrag-spalten { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding: var(--space-3) 0; }
+  .zeile.vertrag-spalten > :nth-child(2) { grid-row: 2; font-size: 14px; }
+  .zeile.vertrag-spalten > :nth-child(3) { grid-row: 1; grid-column: 2; font-weight: 500; }
+  .zeile.vertrag-spalten > :nth-child(4) { grid-row: 2; grid-column: 2; text-align: right; font-size: 14px; color: var(--text-leise); }
+  .zeile.vertrag-spalten > :nth-child(5) { grid-column: 1 / -1; margin-top: var(--space-1); }
+  .vorschlag { grid-template-columns: minmax(0, 1fr) auto; }
+  .vorschlag .btn { grid-column: 1 / -1; }
+  .monatszahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monatszahl:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .monatszahl:nth-child(n + 3) { border-top: 1px solid var(--linie); }
+  .monatszahl-wert { font-size: 24px; }
+  .zeile.system-spalten { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; }
+  .zeile.system-spalten .bereich-aktion { grid-column: 1 / -1; justify-self: stretch; }
+  .zeile.system-spalten .bereich-aktion:empty { display: none; }
+  .zeile.system-spalten .bereich-aktion .btn { width: 100%; }
+}

@@ -7,8 +7,11 @@ import { erlaubt } from '../sichten.js';
 import { offeneMassnahmen, aufwandText, wertText } from './gemeinsam.js';
 import { werkzeug as vertretung } from './werkzeuge/vertretung.js';
 import { werkzeug as ablaeufe } from './werkzeuge/ablaeufe.js';
+import { werkzeug as vertraege } from './werkzeuge/vertraege.js';
+import { werkzeug as kennzahlen } from './werkzeuge/kennzahlen.js';
+import { werkzeug as marktstellung } from './werkzeuge/marktstellung.js';
 
-const WERKZEUGE = { vertretung, ablaeufe };
+const WERKZEUGE = { vertretung, ablaeufe, vertraege, kennzahlen, marktstellung };
 
 const finde = k => k.stamm.schritte.find(s => String(s.nr) === String(k.parameter));
 

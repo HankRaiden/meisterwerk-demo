@@ -7,5 +7,6 @@
   "faktor": 5,
   "inhaber_stunden": 52,
   "wunschtermin_monate": 30,
+  "stichtag": "2026-12-01",
   "status": {"digitale_reife": "eigenangabe", "kerngebiet": "eigenangabe"}
 }
