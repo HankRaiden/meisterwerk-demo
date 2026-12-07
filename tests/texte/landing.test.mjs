@@ -122,3 +122,29 @@ test('Die Rechtsseiten führen zurück zur Startseite', () => {
 test('Keine Legende ohne Balken, auf die sie sich bezieht', () => {
   assert.equal(/lp-legende/.test(html), false);
 });
+
+// Aus der Copywriting-Prüfung (docs/pruefung): Nutzen statt Funktionsnamen, ein Wortlaut an zwei Orten.
+test('„Ein Befund“ sagt den Nutzen, nicht die Namen der Funktionen', () => {
+  const befund = /<h3[^>]*>Ein Befund<\/h3>\s*<p>([\s\S]*?)<\/p>/.exec(html)[1];
+  assert.equal(/Exit-Score|Preishebel|Aktionsplan|Fahrplan/.test(befund), false, befund);
+  for (const teil of ['mit den Augen eines Käufers', 'wo Sie stehen', 'beim Preis', 'was zuerst zu tun ist']) assert.ok(befund.includes(teil), teil);
+});
+
+test('Die Einordnung sagt dasselbe auf der Landingpage und in der Demo, in einfachen Worten', () => {
+  const demo = lies('web/js/ansichten/einordnung.js');
+  for (const quelle of [html, demo]) {
+    assert.ok(quelle.includes('Käufer achten aber auf genau diese fünf Punkte. Wer sie belegen kann, steht besser da als ein vergleichbares Unternehmen, das es nicht kann.'));
+    assert.equal(/mit höherer Wahrscheinlichkeit attraktiver/.test(quelle), false);
+  }
+});
+
+test('Der Abschnitt zur Demo sagt, was den Besucher erwartet', () => {
+  assert.equal(json('web/daten/tour.json').length, 13);
+  assert.match(abschnitt('selbst-sehen'), /in 13 kurzen Schritten durch ein Beispielunternehmen/);
+  assert.match(abschnitt('kontakt'), /Im ersten Gespräch klären wir, wo Sie stehen und welcher Schritt zuerst kommt\./);
+});
+
+test('Beide Formulare zur Demo beschriften das Feld gleich', () => {
+  const schilder = [...html.matchAll(/<label for="email-(?:oben|unten)">([^<]*)<\/label>/g)].map(m => m[1]);
+  assert.deepEqual(schilder, ['E-Mail-Adresse', 'E-Mail-Adresse']);
+});

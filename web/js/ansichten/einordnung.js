@@ -2,7 +2,7 @@
 import { h, fuege } from '../dom.js';
 
 const PUNKTE = [
-  ['Keine Garantie', 'Meisterwerk gibt keine Garantie. Auch wer alle fünf Schritte umsetzt, findet nicht sicher einen Käufer. Das Unternehmen ist aber mit höherer Wahrscheinlichkeit attraktiver als ein vergleichbares, das es nicht getan hat.'],
+  ['Keine Garantie', 'Meisterwerk gibt keine Garantie. Auch wer alle fünf Schritte umsetzt, findet nicht sicher einen Käufer. Käufer achten aber auf genau diese fünf Punkte. Wer sie belegen kann, steht besser da als ein vergleichbares Unternehmen, das es nicht kann.'],
   ['Noch kein Verkauf', 'Stand: ein Konzept mit lauffähigem Werkzeug und dieser Demo. Es gibt noch kein Unternehmen, das mit dieser Methode vorbereitet und dann verkauft wurde.'],
   ['Annahmen liegen offen', 'Gewichte, Zielwerte, die Wirkung der Maßnahmen, die Abschläge im Preishebel und die Dauern im Fahrplan sind Festlegungen und Erfahrungswerte, keine Messungen. Wo Sie rechnen, können Sie die Annahmen ändern.'],
   ['Keine Bewertung, keine Beratung', 'Der Exit-Score misst Struktur, nicht Wert. Er ist keine Unternehmensbewertung. Nichts in dieser Demo ist Rechts- oder Steuerberatung.'],
