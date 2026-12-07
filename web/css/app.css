@@ -403,3 +403,92 @@ main:focus { outline: none; }
   .zeile.system-spalten .bereich-aktion:empty { display: none; }
   .zeile.system-spalten .bereich-aktion .btn { width: 100%; }
 }
+
+/* ── Exit-Score ─────────────────────────────────────────────────────── */
+.zweizahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--raum-10); padding-block: var(--space-6); border-block: 1px solid var(--linie); }
+.zweizahl { display: grid; gap: 2px; align-content: start; }
+.zweizahl-wert { display: flex; align-items: baseline; gap: var(--space-2); }
+.zweizahl .kennzahl-zahl { font-size: clamp(64px, 3rem + 4vw, 104px); letter-spacing: -0.02em; }
+.zweizahl + .zweizahl { padding-left: var(--raum-10); border-left: 1px solid var(--linie); }
+
+.skala { grid-column: 1 / -1; position: relative; padding-block: 26px 4px; }
+.skala-spur { display: flex; gap: 2px; }
+.skala-stufe { flex: var(--breite) 1 0; min-width: 0; display: grid; gap: 6px; }
+.skala-stufe::before { content: ""; height: 6px; background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.skala-stufe span { font-size: 12px; line-height: 1.25; color: var(--text-leise); }
+.skala-marke { position: absolute; top: 0; left: calc(var(--stelle, 0) * 100%); width: 0; height: 38px; border-left: 2px solid var(--color-text); transition: left 0.5s var(--kurve); }
+.skala-marke span { position: absolute; top: -2px; left: 5px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.skala-belegt { border-left-color: var(--akzent-text); }
+.skala-belegt span { left: auto; right: 7px; color: var(--akzent-text); }
+
+.messliste { margin: 0; padding: 0; list-style: none; }
+.messzeile { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 5fr); align-items: center; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; }
+.messzeile + .messzeile { border-top: 1px solid var(--linie-fein); }
+.mess-name { display: grid; gap: 1px; }
+.mess-name a { font-weight: 500; color: var(--color-text); text-decoration-color: var(--linie); }
+.mess-name a:hover { text-decoration-color: currentColor; }
+.mess-name span, .mess-beleg span:last-child, .mess-balken span:last-child { font-size: 13px; }
+.mess-wert { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.1; }
+.mess-balken { display: grid; gap: 4px; }
+.mess-beleg { display: grid; gap: 4px; justify-items: start; }
+
+.probe { display: grid; gap: var(--space-6); padding: var(--space-6); border: 1px dashed color-mix(in srgb, var(--color-text) 38%, transparent); }
+.probe > * { margin-block: 0; }
+.probe > .btn { justify-self: start; }
+.probe-kopf { position: sticky; top: var(--kopf-hoehe); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0; padding: var(--space-4) var(--space-6); background: var(--color-bg); border-bottom: 1px solid var(--linie-fein); }
+.probe-kopf h2 { margin: 0; font-size: 26px; }
+.probe-kopf p { margin: 2px 0 0; max-inline-size: 48ch; font-size: 14px; }
+.probe-zahl { flex: none; display: grid; justify-items: end; text-align: right; }
+.probe-zahl .kennzahl-zahl { font-size: 56px; color: var(--akzent-text); }
+.probe-zahl span:last-child { font-size: 13px; }
+.probe-regler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--raum-10); }
+.probezeile { display: grid; gap: 0; }
+.probezeile label { font-weight: 500; }
+.probezeile output { font-size: 13px; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: color-mix(in srgb, var(--color-text) 22%, transparent); }
+input[type="range"]::-moz-range-track { height: 4px; background: color-mix(in srgb, var(--color-text) 22%, transparent); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -9px; border: 2px solid var(--color-bg); background: var(--akzent-flaeche); box-shadow: 0 0 0 1px var(--akzent-flaeche); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--color-bg); border-radius: 0; background: var(--akzent-flaeche); box-shadow: 0 0 0 1px var(--akzent-flaeche); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--akzent-text); outline-offset: 3px; }
+input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--akzent-text); outline-offset: 3px; }
+
+/* ── Käuferbrille ───────────────────────────────────────────────────── */
+.kennzahlen-drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.punkte { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.punkt { display: grid; gap: var(--space-3); padding: var(--space-6); border: 1px solid var(--linie); border-left: 2px solid var(--linie); }
+.punkt > * { margin-block: 0; max-inline-size: 76ch; }
+.punkt[data-lage="trifft-zu"] { border-left-color: var(--warnung); }
+.punkt[data-lage="trifft-nicht-zu"] { border-left-color: var(--akzent-text); }
+.punkt-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); max-inline-size: none; }
+.punkt-kopf h2 { margin: 0; font-size: 24px; letter-spacing: 0; }
+.punkt-frage { font-size: 17px; line-height: 1.45; }
+.punkt-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 440px); }
+.punkt-wahl .seg-opt { justify-content: center; min-height: 44px; padding-inline: 4px; font-size: 14px; text-align: center; }
+.punkt-warum, .punkt-schritte { font-size: 15px; color: var(--text-leise); }
+.punkt .vorzeile { margin-right: var(--space-1); }
+
+@media (max-width: 899.98px) {
+  .zweizahlen { gap: var(--space-4); }
+  .zweizahl + .zweizahl { padding-left: var(--space-4); }
+  .zweizahl .kennzahl-zahl { font-size: 60px; }
+  .skala-stufe span { font-size: 11px; hyphens: auto; }
+  .messzeile { grid-template-columns: minmax(0, 1fr) auto; }
+  .mess-wert { text-align: right; }
+  .mess-balken, .mess-beleg { grid-column: 1 / -1; }
+  .mess-beleg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .probe { padding: var(--space-4); }
+  .probe-kopf { top: calc(var(--kopf-hoehe) + 61px); margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0; padding: var(--space-3) var(--space-4); }
+  .probe-kopf p { display: none; }
+  .probe-kopf h2 { font-size: 22px; }
+  .probe-zahl .kennzahl-zahl { font-size: 44px; }
+  .probe-regler { grid-template-columns: minmax(0, 1fr); }
+  .kennzahlen-drei .kennzahl:nth-child(odd) { padding-left: var(--space-4); border-left: 1px solid var(--linie); }
+  .kennzahlen-drei .kennzahl:first-child { padding-left: 0; border-left: 0; }
+  .kennzahlen-drei .kennzahl:nth-child(n + 3) { border-top: 0; }
+  .kennzahlen-drei .kennzahl-name { letter-spacing: 0.06em; }
+  .punkt { padding: var(--space-4); }
+  .punkt-wahl { width: 100%; }
+}

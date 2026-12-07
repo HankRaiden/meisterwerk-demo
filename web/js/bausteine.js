@@ -52,7 +52,7 @@ const KENNZEICHEN = {
 
 export function kennzeichen(art, text) {
   const [standard, klasse] = KENNZEICHEN[art] || [art, 'kennzeichen-offen'];
-  return h('span', { class: `kennzeichen ${klasse}`, data: { kennzeichen: art } }, text || standard);
+  return h('span', { class: `kennzeichen ${klasse}`, data: { kennzeichen: art === 'eigenangabe' ? 'nur-gesagt' : art } }, text || standard);
 }
 
 const anteil = x => String(Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0)));
