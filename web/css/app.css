@@ -1086,3 +1086,17 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .rahmen-paar .input { width: 100%; min-height: 52px; }
 .rahmen-hinweis { margin: 0; min-height: 18px; }
 @media (max-width: 430px) { .rahmen-paar { grid-template-columns: minmax(0, 1fr); } }
+
+/* Auswahl als Liste: eine Antwort je Zeile, große Tippfläche. */
+.wunsch-felder { display: grid; gap: var(--space-6); }
+.wahl-gruppe { min-width: 0; margin: 0; padding: 0; border: 0; }
+.wahl-gruppe legend { padding: 0; margin-bottom: var(--space-3); font-family: var(--font-heading); font-weight: 600; font-size: 20px; line-height: 1.25; }
+.wahlliste { display: grid; gap: var(--space-2); }
+.wahlzeile { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 8px var(--space-3); border: 1px solid var(--linie); cursor: pointer; font-size: 16px; line-height: 1.3; transition: border-color 0.14s ease-out, background-color 0.14s ease-out; }
+.wahlzeile input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.wahlpunkt { flex: none; width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--color-text) 55%, transparent); border-radius: 50%; }
+.wahlzeile:has(input:checked) { border-color: var(--akzent-flaeche); background: color-mix(in srgb, var(--akzent-flaeche) 9%, transparent); font-weight: 600; }
+.wahlzeile:has(input:checked) .wahlpunkt { border: 5px solid var(--akzent-flaeche); }
+.wahlzeile:has(input:focus-visible) { outline: 2px solid var(--akzent-text); outline-offset: 2px; }
+@media (hover: hover) { .wahlzeile:hover { border-color: var(--color-text); } }
+.folgen { display: grid; gap: var(--space-3); margin: 0; padding-left: 1.3em; font-size: 16px; line-height: 1.5; }

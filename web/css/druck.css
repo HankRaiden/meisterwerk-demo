@@ -26,3 +26,5 @@ a { color: inherit; text-decoration: none; }
 .blattseite > .blatt-huelle { display: block !important; }
 .blatt-huelle > :not(.blatt) { display: none !important; }
 .blatt-frage { break-inside: avoid; }
+/* Verweise in die Demo helfen auf Papier nicht. */
+.blatt .folgen a { display: none !important; }

@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -164,4 +164,18 @@ export function rahmenstand(daten, wert) {
     return { ...e, wer, betrag, geregelt, fehlt };
   });
   return { gesamt: zeilen.length, geregelt: zeilen.filter(z => z.geregelt).length, zeilen };
+}
+
+// Wunschkäufer: drei Fragen an den Inhaber und was aus den Antworten folgt.
+export function wunschVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'wunschkaeufer');
+  const wert = Object.fromEntries(stamm.werk.wunschkaeufer.fragen.map(f => [f.id, f.antworten.some(a => a.id === w[f.id]) ? w[f.id] : null]));
+  return { ...wert, nicht: text(w.nicht, 200) };
+}
+
+export function wunschstand(daten, wert) {
+  const fragen = daten.fragen.map(f => ({ id: f.id, frage: f.frage, kurz: f.kurz, antwort: f.antworten.find(a => a.id === wert[f.id]) || null }));
+  const offen = fragen.filter(f => f.antwort === null).length;
+  const folgen = fragen.filter(f => f.antwort).map(f => ({ frage: f.id, text: f.antwort.folge, route: f.antwort.route, ort: f.antwort.ort }));
+  return { gesamt: fragen.length, beantwortet: fragen.length - offen, vollstaendig: offen === 0, fragen, folgen, nicht: wert.nicht || '' };
 }

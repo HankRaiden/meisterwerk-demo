@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand, wunschVon, wunschstand } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
@@ -205,7 +205,7 @@ test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den W
 });
 
 test('Die Werkzeuge der zweiten Runde sieht nur der Inhaber', () => {
-  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen']) {
+  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer']) {
     assert.equal(erlaubt('inhaber', route), true, route);
     assert.equal(erlaubt('team', route), false, route);
     assert.equal(erlaubt('kaeufer', route), false, route);
@@ -283,4 +283,38 @@ test('Entscheidungsrahmen: mit Betrag gilt eine Regel erst, wenn Person und Betr
   assert.equal(stand.geregelt, 2);
   z.werk.rahmen.beispiel = { r_angebot: { wer: 'a', betrag: 10000000 } };
   assert.equal(rahmenVon(z, stamm, 'beispiel').r_angebot.betrag, null);
+});
+
+test('Wunschkäufer: drei Fragen, jede Antwort mit einer Folge und einem Weg; keine Zahlenregeln, keine Zusagen', () => {
+  const d = stamm.werk.wunschkaeufer;
+  assert.equal(d.fragen.length, 3);
+  for (const f of d.fragen) {
+    assert.ok(f.frage.endsWith('?') && f.kurz.length <= 24, f.frage);
+    assert.ok(f.antworten.length >= 3 && f.antworten.length <= 4);
+    assert.equal(new Set(f.antworten.map(a => a.id)).size, f.antworten.length);
+    for (const a of f.antworten) {
+      assert.ok(a.name.length <= 40, a.name);
+      assert.ok(a.folge.endsWith('.') && a.folge.length <= 150, a.folge);
+      assert.doesNotMatch(a.folge, /\d|€|garant|sicher|immer/i, a.folge);
+      assert.equal(erlaubt('inhaber', a.route), true, a.route);
+      assert.ok(a.ort.length <= 30);
+    }
+  }
+});
+
+test('Wunschkäufer: im Beispiel vollständig, mit eigenen Zahlen leer; Unbekanntes fällt weg', () => {
+  const d = stamm.werk.wunschkaeufer;
+  const z = startzustand(stamm);
+  assert.deepEqual(wunschVon(z, stamm, 'beispiel'), { w_wer: 'firma', w_wichtig: 'team', w_bleiben: 'halb', nicht: '' });
+  let stand = wunschstand(d, wunschVon(z, stamm, 'beispiel'));
+  assert.deepEqual([stand.gesamt, stand.beantwortet, stand.vollstaendig], [3, 3, true]);
+  assert.deepEqual(stand.fragen.map(f => f.antwort.id), ['firma', 'team', 'halb']);
+  assert.deepEqual(stand.folgen.map(f => f.frage), ['w_wer', 'w_wichtig', 'w_bleiben']);
+  assert.ok(stand.folgen.every(f => f.text && f.route && f.ort));
+  stand = wunschstand(d, wunschVon(eigen(startzustand(stamm)), stamm, 'eigen'));
+  assert.deepEqual([stand.beantwortet, stand.vollstaendig, stand.folgen, stand.fragen.map(f => f.antwort)], [0, false, [], [null, null, null]]);
+  z.werk.wunschkaeufer.beispiel = { w_wer: 'mars', w_wichtig: 'name', w_bleiben: 7, nicht: '  ' + 'n'.repeat(300), fremd: 1 };
+  const wert = wunschVon(z, stamm, 'beispiel');
+  assert.deepEqual([wert.w_wer, wert.w_wichtig, wert.w_bleiben, wert.nicht.length, 'fremd' in wert], [null, 'name', null, 200, false]);
+  assert.equal(wunschstand(d, wert).beantwortet, 1);
 });

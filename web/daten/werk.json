@@ -308,5 +308,120 @@
         "wer": "Serviceleitung"
       }
     }
+  },
+  "wunschkaeufer": {
+    "fragen": [
+      {
+        "id": "w_wer",
+        "frage": "Wer soll Ihr Unternehmen übernehmen?",
+        "kurz": "Übernehmen soll",
+        "antworten": [
+          {
+            "id": "familie",
+            "name": "Jemand aus der Familie",
+            "folge": "Sprechen Sie früh über Rollen und Geld in der Familie. Ihr Steuerberater gehört mit an den Tisch.",
+            "route": "fahrplan",
+            "ort": "Zum Fahrplan"
+          },
+          {
+            "id": "team",
+            "name": "Jemand aus dem Team",
+            "folge": "Wer aus dem Team übernimmt, muss vorher führen dürfen. Geben Sie Entscheidungen ab, Schritt für Schritt.",
+            "route": "rahmen",
+            "ort": "Zum Entscheidungsrahmen"
+          },
+          {
+            "id": "firma",
+            "name": "Ein anderes Unternehmen",
+            "folge": "Ein Unternehmen als Käufer prüft genau. Dann zählen Belege und Unterlagen, die bereitliegen.",
+            "route": "unterlagen",
+            "ort": "Zum Unterlagen-Check"
+          },
+          {
+            "id": "offen",
+            "name": "Das ist noch offen",
+            "folge": "Offen ist in Ordnung. Ein Betrieb, der ohne Sie läuft, passt zu jedem Käufer.",
+            "route": "ausfall",
+            "ort": "Zum Ausfall-Test"
+          }
+        ]
+      },
+      {
+        "id": "w_wichtig",
+        "frage": "Was ist Ihnen dabei am wichtigsten?",
+        "kurz": "Am wichtigsten",
+        "antworten": [
+          {
+            "id": "team",
+            "name": "Dass das Team bleibt",
+            "folge": "Schreiben Sie auf, was Ihr Team ausmacht. Der Brief an den Nachfolger ist der Ort dafür.",
+            "route": "brief",
+            "ort": "Zum Brief"
+          },
+          {
+            "id": "name",
+            "name": "Dass der Name bleibt",
+            "folge": "Ein Name bleibt, wenn jeder weiß, wofür er steht. Daran arbeitet der fünfte Schritt.",
+            "route": "schritt/5",
+            "ort": "Zu Schritt 5"
+          },
+          {
+            "id": "preis",
+            "name": "Ein guter Preis",
+            "folge": "Der Preis folgt den Hebeln. Sehen Sie nach, welcher Hebel bei Ihnen am meisten bewegt.",
+            "route": "preishebel",
+            "ort": "Zum Preishebel"
+          },
+          {
+            "id": "tempo",
+            "name": "Ein zügiger, sauberer Abschluss",
+            "folge": "Zügig geht es, wenn die Unterlagen bereitliegen und keine Frage offen bleibt.",
+            "route": "unterlagen",
+            "ort": "Zum Unterlagen-Check"
+          }
+        ]
+      },
+      {
+        "id": "w_bleiben",
+        "frage": "Wie lange bleiben Sie nach der Übergabe im Betrieb?",
+        "kurz": "Ich bleibe",
+        "antworten": [
+          {
+            "id": "gleich",
+            "name": "Ich gehe mit der Übergabe",
+            "folge": "Dann muss der Betrieb am Tag der Übergabe ohne Sie laufen. Der Ausfall-Test zeigt, wie weit Sie sind.",
+            "route": "ausfall",
+            "ort": "Zum Ausfall-Test"
+          },
+          {
+            "id": "halb",
+            "name": "Bis zu einem Jahr",
+            "folge": "Legen Sie fest, was Sie in dieser Zeit übergeben und in welcher Reihenfolge.",
+            "route": "fahrplan",
+            "ort": "Zum Fahrplan"
+          },
+          {
+            "id": "lang",
+            "name": "Länger als ein Jahr",
+            "folge": "Dann brauchen Sie eine klare Rolle. Sonst bleiben Sie für alle der Chef.",
+            "route": "rahmen",
+            "ort": "Zum Entscheidungsrahmen"
+          },
+          {
+            "id": "offen",
+            "name": "Das ist noch offen",
+            "folge": "Überlegen Sie zuerst, was nach der Übergabe kommt. Das macht diese Antwort leichter.",
+            "route": "danach",
+            "ort": "Zum Leben danach"
+          }
+        ]
+      }
+    ],
+    "beispiel": {
+      "w_wer": "firma",
+      "w_wichtig": "team",
+      "w_bleiben": "halb",
+      "nicht": ""
+    }
   }
 }

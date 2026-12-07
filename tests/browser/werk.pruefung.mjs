@@ -252,6 +252,35 @@ async function rahmen(t) {
   await schmal(t, 'rahmen');
 }
 
+async function wunschkaeufer(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/wunschkaeufer');
+  await t.warteAuf('[data-steckbrief]');
+  assert.equal(await t.js('document.title'), 'Wunschkäufer · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/wunschkaeufer"]'), 'Wunschkäufer');
+  assert.match(await t.text('main h1'), /Ihr Steckbrief ist vollständig/);
+  assert.match(await t.text('main'), /sieht nur der Inhaber/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-wunsch-felder] fieldset[data-wunsch-frage]').length`), 3);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-wunsch-felder] input, [data-wunsch-felder] textarea')].every(f => f.labels.length === 1)`), true);
+  assert.match(await t.text('[data-steckbrief]'), /Ein anderes Unternehmen/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-steckbrief] [data-folge]').length`), 3);
+  // Eine andere Antwort ändert Steckbrief und Folge; die Auswahl bleibt bedienbar.
+  await t.js(`document.querySelector('[data-wunsch-frage="w_wer"] input[value="team"]').focus()`);
+  await t.klick('[data-wunsch-frage="w_wer"] input[value="team"]');
+  await t.warteBis(`/Jemand aus dem Team/.test(document.querySelector('[data-steckbrief]').textContent)`);
+  assert.equal(await t.js(`document.activeElement.value`), 'team', 'der Fokus bleibt in der Auswahl');
+  assert.equal(await t.gibtEs('[data-folge="w_wer"] a[href="#/rahmen"]'), true);
+  await t.tippe('[data-eingabe="wunsch-nicht"]', 'Kein Wettbewerber aus der Region');
+  await t.warteBis(`/Kein Wettbewerber aus der Region/.test(document.querySelector('[data-steckbrief]').textContent)`);
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  await imDruck(t, '[data-steckbrief]', ['[data-wunsch-felder]', '.seitenkopf', '.knopfzeile', '.merksatz', '[data-steckbrief] a']);
+  await t.oeffne('/demo#/wunschkaeufer');
+  assert.equal(await t.js(`document.querySelector('[data-wunsch-frage="w_wer"] input:checked').value`), 'team');
+  await schmal(t, 'wunschkaeufer');
+  // Mit eigenen Zahlen beginnt die Seite leer und sagt, was zu tun ist.
+  await t.leereSpeicher();
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
@@ -260,4 +289,5 @@ export async function pruefe(t) {
   await freiheit(t);
   await brief(t);
   await rahmen(t);
+  await wunschkaeufer(t);
 }
