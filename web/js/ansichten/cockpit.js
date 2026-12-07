@@ -1,5 +1,6 @@
 // Cockpit des Inhabers: ein Satz zur Lage, der nächste Handgriff, vier Zahlen,
 // die fünf Schritte und was diese Woche ansteht.
+import { ausfall, aufgabenVon, aufgabenstand, verlaufVon } from '../kern/alltag.js';
 import { h, leere, setzeWert, fuege } from '../dom.js';
 import { zahl, monat, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzahl, zaehle, verweis, rahmen, symbol } from '../bausteine.js';
@@ -50,6 +51,19 @@ function fuelle(el, k) {
       verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'), eigene,
       h('p', { class: 'handgriff-zeile' }, 'Alle Maßnahmen des Plans sind erledigt. Jetzt zählt, den Stand zu halten und zu belegen.'));
   }
+
+  // Im Alltag: je Werkzeug eine Zahl und der Weg dorthin.
+  const b = k.zustand.beispiel;
+  const inhaber = b.vertretung.personen.find(p => p.inhaber) || b.vertretung.personen[0];
+  const still = ausfall(b.vertretung, inhaber.id);
+  const aufgaben = aufgabenstand(lage.plan, aufgabenVon(k.zustand, lage.modus, lage.heute), lage.erledigt, lage.heute);
+  const festgehalten = verlaufVon(k.zustand, lage.modus, lage.heute).some(x => x.monat === lage.heute && !x.beispiel);
+  const zeile = (route, name, text) => h('li', null, h('a', { href: `#/${route}` },
+    h('span', { class: 'alltag-name' }, name), h('span', { class: 'alltag-text' }, text), h('span', { class: 'schritt-pfeil', 'aria-hidden': 'true' }, symbol('pfeil', 18))));
+  fuege(leere(el.querySelector('[data-alltag]')),
+    zeile('ausfall', 'Ausfall-Test', `${zahl(still.still.length)} von ${zahl(still.gesamt)} Aufgabenbereichen stehen still, wenn Sie ausfallen${lage.modus === 'eigen' ? ' (Beispiel)' : ''}.`),
+    zeile('aktionsplan', 'Aufgaben', `${zahl(aufgaben.verteilt)} von ${zahl(aufgaben.gesamt)} Maßnahmen verteilt${aufgaben.ueberfaellig ? `, ${zahl(aufgaben.ueberfaellig)} überfällig` : ''}.`),
+    zeile('verlauf', 'Verlauf', festgehalten ? `Der Stand für ${monat(lage.heute)} ist festgehalten.` : `Der Stand für ${monat(lage.heute)} ist noch nicht festgehalten.`));
 
   // Vier Zahlen.
   zaehle(el.querySelector('[data-wert="score"]'), ergebnis.score);
@@ -133,6 +147,9 @@ export const cockpit = {
             h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'woche-titel' }, 'Diese Woche')),
             h('ol', { class: 'woche', data: { woche: true } }),
             h('p', { class: 'leise', data: { 'woche-leer': true }, hidden: true }, 'Es steht nichts mehr an.')),
+          rahmen({ 'aria-labelledby': 'alltag-titel' },
+            h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'alltag-titel' }, 'Im Alltag')),
+            h('ul', { class: 'alltag-liste', data: { alltag: true } })),
           rahmen({ 'aria-labelledby': 'ohne-titel', data: { 'ohne-verkauf': true } },
             h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'ohne-titel' }, 'Auch ohne Verkauf')),
             h('p', { class: 'stunden' },

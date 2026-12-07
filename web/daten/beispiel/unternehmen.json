@@ -12,5 +12,10 @@
     "digitale_reife": "eigenangabe",
     "kerngebiet": "eigenangabe"
   },
-  "mappe_vorher_tage": 15
+  "mappe_vorher_tage": 15,
+  "verlauf_vorher": [
+    { "vor_monaten": 3, "gesagt": 33, "belegt": 19, "offen": 2 },
+    { "vor_monaten": 2, "gesagt": 35, "belegt": 22, "offen": 1 },
+    { "vor_monaten": 1, "gesagt": 37, "belegt": 25, "offen": 1 }
+  ]
 }

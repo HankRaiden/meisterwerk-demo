@@ -56,8 +56,16 @@ export async function pruefe(t) {
 
   // Kein Wort einer Beschriftung bricht mittendrin, auf keinem Gerät.
   for (const b of [390, 820, 1024, 1280]) {
-    await t.oeffne('/demo#/cockpit', b);
-    assert.deepEqual(await t.js(ZERRISSEN('.kennzahl-name')), [], `${b}: Beschriftung der Kennzahlen`);
+    for (const route of ['cockpit', 'ausfall', 'verlauf']) {
+      await t.oeffne(`/demo#/${route}`, b);
+      assert.deepEqual(await t.js(ZERRISSEN('.kennzahl-name')), [], `${b}, ${route}: Beschriftung der Kennzahlen`);
+    }
+  }
+  for (const b of [320, 360]) {
+    for (const route of ['ausfall', 'verlauf']) {
+      await t.oeffne(`/demo#/${route}`, b);
+      assert.deepEqual(await t.js(ZERRISSEN('.kennzahl-name')), [], `${b}, ${route}: Beschriftung der Kennzahlen`);
+    }
   }
 
   for (const b of [768, 820]) {

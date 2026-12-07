@@ -893,3 +893,29 @@ select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; 
   select.input.input-klein { min-width: 0; width: 100%; }
 }
 @media (max-width: 899.98px) { .eintrag > .aufgabe { padding-left: 0; } }
+
+/* Verlauf: ein Stand je Monat. */
+.verlauf-zeile { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr) minmax(56px, 1fr) minmax(96px, auto); align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; }
+.verlauf-monat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: 500; }
+.verlauf-zahlen { display: grid; gap: 2px; line-height: 1.35; }
+.verlauf-zahlen .leise { font-size: 14px; }
+.verlauf-delta { font-family: var(--font-heading); font-size: 22px; font-weight: 600; text-align: right; }
+.verlauf-delta .leise { font-family: var(--font-body); font-size: 14px; font-weight: 400; }
+.verlauf-aktion { justify-self: end; }
+@media (max-width: 759.98px) {
+  .verlauf-zeile { grid-template-columns: minmax(0, 1fr) auto; }
+  .verlauf-zeile .balken, .verlauf-zahlen { grid-column: 1 / -1; }
+  .verlauf-monat { grid-row: 1; grid-column: 1; }
+  .verlauf-delta { grid-row: 1; grid-column: 2; }
+  .verlauf-aktion { grid-column: 1 / -1; justify-self: start; }
+  .verlauf-aktion:empty { display: none; }
+}
+
+/* Cockpit: die Werkzeuge des Alltags, je mit einer Zahl. */
+.alltag-liste { margin: 0; padding: 0; list-style: none; }
+.alltag-liste > li + li { border-top: 1px solid var(--linie-fein); }
+.alltag-liste a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--space-3); min-height: 56px; padding: var(--space-2) 0; color: var(--color-text); text-decoration: none; }
+.alltag-name { grid-column: 1; font-family: var(--font-heading); font-size: 19px; font-weight: 600; line-height: 1.2; }
+.alltag-text { grid-column: 1; font-size: 14px; line-height: 1.4; color: var(--text-leise); }
+.alltag-liste .schritt-pfeil { grid-column: 2; grid-row: 1 / span 2; }
+@media (hover: hover) { .alltag-liste a:hover .alltag-name { color: var(--akzent-text); } .alltag-liste a:hover .schritt-pfeil { color: var(--akzent-text); transform: translateX(2px); } }

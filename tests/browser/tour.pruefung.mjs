@@ -92,6 +92,8 @@ export async function pruefe(t) {
     if (i > 1) await t.klick('[data-aktion="tour-weiter"]');
     await pruefeSchritt(i);
     await t.warteBis(`document.activeElement?.dataset.aktion === '${i < 13 ? 'tour-weiter' : 'tour-beenden'}'`);
+    // Erst messen, wenn die Karte eingefahren ist: Während der Bewegung liegt sie bis zu zehn Pixel tiefer.
+    await t.warteBis(`document.querySelector('${KARTE}').getAnimations().every(a => a.playState === 'finished')`);
     const lage = await t.js(`(() => {
       const karte = document.querySelector('${KARTE}').getBoundingClientRect();
       const ziel = document.querySelector('main [data-tour="${tour[i - 1].ziel}"]').getBoundingClientRect();

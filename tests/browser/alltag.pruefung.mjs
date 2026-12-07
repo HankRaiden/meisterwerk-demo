@@ -3,9 +3,22 @@ import assert from 'node:assert/strict';
 
 const waehle = (selektor, wert) => `(() => { const s = document.querySelector(${JSON.stringify(selektor)}); s.value = ${JSON.stringify(wert)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`;
 
-async function ausfallTest(t) {
+// Das Cockpit führt zu den Werkzeugen des Alltags und nennt je eine Zahl.
+async function cockpitBlock(t) {
   await t.oeffne('/demo#/cockpit');
   await t.klick('[data-aktion="tour-beenden"]');
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('[data-alltag] a')].map(a => a.getAttribute('href'))`), ['#/ausfall', '#/aktionsplan', '#/verlauf']);
+  assert.match(await t.text('[data-alltag] a[href="#/ausfall"]'), /6 von 10/);
+  assert.match(await t.text('[data-alltag] a[href="#/aktionsplan"]'), /4 von 19 Maßnahmen verteilt, 1 überfällig/);
+  assert.match(await t.text('[data-alltag] a[href="#/verlauf"]'), /noch nicht festgehalten/);
+  for (const breite of [390, 1280]) {
+    await t.oeffne('/demo#/cockpit', breite);
+    assert.ok(await t.js(`[...document.querySelectorAll('[data-alltag] a')].every(a => a.getBoundingClientRect().height >= 44)`), `Tippflächen bei ${breite}`);
+  }
+}
+
+async function ausfallTest(t) {
+  await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-gliederung] a[href="#/ausfall"]'), 'Ausfall-Test');
   await t.klick('[data-gliederung] a[href="#/ausfall"]');
   await t.warteBis(`location.hash === '#/ausfall' && !!document.querySelector('[data-notfallblatt]')`);
@@ -88,7 +101,47 @@ async function aufgaben(t) {
   assert.match(await t.text('[data-aufgabenstand]'), /1 erledigt/);
 }
 
+async function verlauf(t) {
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-gliederung] a[href="#/verlauf"]');
+  await t.warteBis(`location.hash === '#/verlauf' && !!document.querySelector('[data-verlauf]')`);
+  assert.equal(await t.js('document.title'), 'Verlauf · Meisterwerk');
+  assert.equal(await t.js(`document.querySelectorAll('[data-verlauf-zeile]').length`), 3);
+  assert.equal(await t.js(`document.querySelectorAll('[data-verlauf-zeile] [data-kennzeichen="beispiel"]').length`), 3);
+  const belegt = Number(await t.text('[data-wert="verlauf-belegt"]'));
+  const gesagt = Number(await t.text('[data-wert="verlauf-gesagt"]'));
+  assert.ok(belegt > 0 && gesagt >= belegt);
+
+  // Festhalten: eine Zeile mehr, mit dem Stand von heute und der Veränderung zum Vormonat.
+  assert.match(await t.text('[data-aktion="stand-festhalten"]'), /festhalten/);
+  await t.klick('[data-aktion="stand-festhalten"]');
+  await t.warteBis(`document.querySelectorAll('[data-verlauf-zeile]').length === 4`);
+  const zeile = await t.text('[data-verlauf-zeile]:last-child');
+  assert.match(zeile, new RegExp(`${belegt} belegt`));
+  assert.match(zeile, new RegExp(`${gesagt} gesagt`));
+  assert.match(zeile, /\+\d/);
+  assert.match(await t.text('h1'), /Seit September 2026: \+\d+ belegte Punkte/);
+  assert.match(await t.text('[data-wert="verlauf-anzahl"]'), /4/);
+
+  // Derselbe Monat wird erneuert, nicht verdoppelt. Der Stand bleibt nach dem Neuladen.
+  assert.match(await t.text('[data-aktion="stand-festhalten"]'), /erneuern/);
+  await t.klick('[data-aktion="stand-festhalten"]');
+  await t.oeffne('/demo#/verlauf');
+  assert.equal(await t.js(`document.querySelectorAll('[data-verlauf-zeile]').length`), 4);
+
+  // Ein eigener Stand lässt sich entfernen, die Stände des Beispiels nicht.
+  assert.equal(await t.js(`document.querySelectorAll('[data-aktion="stand-entfernen"]').length`), 1);
+  await t.klick('[data-aktion="stand-entfernen"]');
+  await t.warteBis(`document.querySelectorAll('[data-verlauf-zeile]').length === 3`);
+
+  await t.oeffne('/demo#/verlauf', 390);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('.unterleiste a')].map(a => a.getAttribute('href'))`), ['#/cockpit', '#/ausfall', '#/verlauf']);
+}
+
 export async function pruefe(t) {
+  await cockpitBlock(t);
   await ausfallTest(t);
   await aufgaben(t);
+  await verlauf(t);
 }

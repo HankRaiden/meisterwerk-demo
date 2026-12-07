@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall, startAufgaben, aufgabenVon, aufgabenstand } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand } from '../../web/js/kern/alltag.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -95,4 +95,46 @@ test('Alltag im Speicher: Zurücksetzen der Demo stellt die Aufgaben des Beispie
   assert.deepEqual(speicher.lies().alltag.aufgaben.eigen, { k1_ein_satz: { wer: 'pl', bis: '' } });
   speicher.loescheEigeneZahlen();
   assert.equal(speicher.lies().alltag.aufgaben.eigen, null);
+});
+
+test('Verlauf: Das Beispiel bringt drei frühere Stände mit, gerechnet ab heute', () => {
+  const z = startzustand(stamm);
+  const v0 = verlaufVon(z, 'beispiel', HEUTE);
+  assert.deepEqual(v0.map(e => e.monat), ['2026-09', '2026-10', '2026-11']);
+  assert.ok(v0.every(e => e.beispiel === true));
+  assert.ok(v0.every((e, i) => i === 0 || e.belegt > v0[i - 1].belegt), 'der belegte Stand steigt');
+  assert.deepEqual(verlaufVon(z, 'eigen', HEUTE), []);
+});
+
+test('Verlauf: Festhalten fügt den Monat an; derselbe Monat wird ersetzt, nicht verdoppelt', () => {
+  const z = startzustand(stamm);
+  z.alltag.verlauf = haltFest(z.alltag.verlauf, { monat: HEUTE, modus: 'beispiel', gesagt: 38, belegt: 27, offen: 1 });
+  z.alltag.verlauf = haltFest(z.alltag.verlauf, { monat: HEUTE, modus: 'beispiel', gesagt: 40, belegt: 29, offen: 0 });
+  z.alltag.verlauf = haltFest(z.alltag.verlauf, { monat: '2026-10', modus: 'eigen', gesagt: 50, belegt: 10, offen: 2 });
+  const b = verlaufVon(z, 'beispiel', HEUTE);
+  assert.deepEqual(b.map(e => e.monat), ['2026-09', '2026-10', '2026-11', '2026-12']);
+  assert.deepEqual([b[3].gesagt, b[3].belegt, b[3].offen, b[3].beispiel], [40, 29, 0, false]);
+  assert.deepEqual(verlaufVon(z, 'eigen', HEUTE).map(e => e.monat), ['2026-10']);
+  const stand = verlaufsstand(b);
+  assert.equal(stand.seit, '2026-09');
+  assert.equal(stand.veraenderung, 29 - b[0].belegt);
+  assert.equal(verlaufsstand([]).veraenderung, null);
+  // Unbrauchbare Einträge werden nicht aufgenommen.
+  assert.equal(haltFest([], { monat: 'x', modus: 'beispiel', gesagt: 1, belegt: 1, offen: 0 }).length, 0);
+  assert.equal(haltFest([], { monat: HEUTE, modus: 'beispiel', gesagt: NaN, belegt: 1, offen: 0 }).length, 0);
+});
+
+test('Verlauf im Speicher: alter Stand bekommt ihn leer, Verformtes fällt heraus, Zurücksetzen löscht nur das Beispiel', () => {
+  const alt = startzustand(stamm);
+  delete alt.alltag.verlauf;
+  assert.deepEqual(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().alltag.verlauf, []);
+  const kaputt = startzustand(stamm);
+  kaputt.alltag.verlauf = [{ monat: '2026-11', modus: 'beispiel', gesagt: 30, belegt: 20, offen: 1 }, { monat: 'nie' }, 7];
+  const speicher = erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(kaputt) }));
+  assert.equal(speicher.lies().alltag.verlauf.length, 1);
+  speicher.aendere(z => { z.alltag.verlauf = haltFest(z.alltag.verlauf, { monat: HEUTE, modus: 'eigen', gesagt: 50, belegt: 10, offen: 2 }); });
+  speicher.setzeBeispielZurueck();
+  assert.deepEqual(speicher.lies().alltag.verlauf.map(e => e.modus), ['eigen']);
+  speicher.loescheEigeneZahlen();
+  assert.deepEqual(speicher.lies().alltag.verlauf, []);
 });

@@ -51,3 +51,33 @@ export function aufgabenstand(plan, aufgaben, erledigt, heute) {
     zeilen,
   };
 }
+
+// Verlauf: festgehaltene Stände, je Monat und Modus höchstens einer.
+export function istStand(e) {
+  return e !== null && typeof e === 'object' && monatszahl(e.monat) !== null && (e.modus === 'beispiel' || e.modus === 'eigen')
+    && [e.gesagt, e.belegt, e.offen].every(Number.isFinite);
+}
+
+export function haltFest(verlauf, eintrag) {
+  if (!istStand(eintrag)) return verlauf;
+  const rest = verlauf.filter(e => !(e.monat === eintrag.monat && e.modus === eintrag.modus));
+  const { monat, modus, gesagt, belegt, offen } = eintrag;
+  return [...rest, { monat, modus, gesagt, belegt, offen }].sort((a, b) => a.monat.localeCompare(b.monat));
+}
+
+// Die Stände eines Modus, älteste zuerst. Das Beispiel bringt frühere Stände mit.
+export function verlaufVon(zustand, modus, heute) {
+  const eigene = ((zustand.alltag && zustand.alltag.verlauf) || []).filter(e => e.modus === modus).map(e => ({ ...e, beispiel: false }));
+  const jetzt = monatszahl(heute);
+  const vorher = modus === 'beispiel' && jetzt !== null
+    ? (zustand.beispiel.unternehmen.verlauf_vorher || [])
+      .map(e => ({ monat: monatstext(jetzt - e.vor_monaten), modus, gesagt: e.gesagt, belegt: e.belegt, offen: e.offen, beispiel: true }))
+      .filter(e => !eigene.some(x => x.monat === e.monat))
+    : [];
+  return [...vorher, ...eigene].sort((a, b) => a.monat.localeCompare(b.monat));
+}
+
+export function verlaufsstand(eintraege) {
+  if (!eintraege.length) return { seit: null, veraenderung: null };
+  return { seit: eintraege[0].monat, veraenderung: eintraege[eintraege.length - 1].belegt - eintraege[0].belegt };
+}

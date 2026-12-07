@@ -17,13 +17,13 @@ function gliederung(k) {
   }));
   return [
     { id: 'start', titel: null, eintraege: [{ route: 'cockpit', name: 'Cockpit' }, { route: 'heute', name: 'Heute dran' }] },
+    // Am Handy stehen diese Bildschirme als Reiter neben dem Cockpit.
+    { id: 'alltag', reiter: 'start', titel: 'Im Alltag', eintraege: [{ route: 'ausfall', name: 'Ausfall-Test' }, { route: 'verlauf', name: 'Verlauf' }] },
     { id: 'formel', titel: team ? 'Im Alltag' : 'Die Formel in fünf Schritten', eintraege: schritte },
     { id: 'reife', titel: 'Verkaufsreife', eintraege: [
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }] },
-    // Am Handy stehen diese Bildschirme als Reiter neben dem Cockpit.
-    { id: 'alltag', reiter: 'start', titel: 'Im Alltag', eintraege: [{ route: 'ausfall', name: 'Ausfall-Test' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
     .filter(gruppe => gruppe.eintraege.length);
 }

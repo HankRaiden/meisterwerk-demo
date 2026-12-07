@@ -3,6 +3,7 @@
 // gesperrt oder beschädigt, läuft die Demo mit dem Beispiel weiter.
 import { STANDARD as PREISHEBEL } from './kern/preishebel.js';
 import { STANDARD as FAHRPLAN } from './kern/fahrplan.js';
+import { istStand } from './kern/alltag.js';
 
 export const SCHLUESSEL = 'mw:zustand:v1';
 const VERSION = 1;
@@ -43,7 +44,7 @@ export function beispielMarke(stamm) {
 const frischesBeispiel = stamm => ({ ...kopie(stamm.beispiel), wunschtermin: null });
 const frischeAnnahmen = () => ({ preishebel: { ...PREISHEBEL }, fahrplan: { ...FAHRPLAN } });
 // Alltag des Inhabers: verteilte Aufgaben je Modus. null heißt: Stand des Beispiels.
-const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null } });
+const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null }, verlauf: [] });
 
 export function startzustand(stamm) {
   return {
@@ -89,7 +90,8 @@ function ergaenzeAlltag(z) {
   const a = istObjekt(z.alltag) ? z.alltag : {};
   const aufgaben = istObjekt(a.aufgaben) ? a.aufgaben : {};
   const karte = x => (istObjekt(x) ? x : null);
-  z.alltag = { ...a, aufgaben: { beispiel: karte(aufgaben.beispiel), eigen: karte(aufgaben.eigen) } };
+  z.alltag = { ...a, aufgaben: { beispiel: karte(aufgaben.beispiel), eigen: karte(aufgaben.eigen) },
+    verlauf: (Array.isArray(a.verlauf) ? a.verlauf : []).filter(istStand) };
 }
 
 export function erzeugeSpeicher(stamm, ablage) {
@@ -106,6 +108,7 @@ export function erzeugeSpeicher(stamm, ablage) {
         zustand.erledigt.beispiel = [];
         zustand.mappeErstellt = false;
         zustand.alltag.aufgaben.beispiel = null;
+        zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
       }
     }
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
@@ -137,6 +140,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.wasWaereWenn = null;
       zustand.mappeErstellt = false;
       zustand.alltag.aufgaben.beispiel = null;
+      zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
       zustand.sicht = 'inhaber';
       fassung++;
       sichern();
@@ -146,6 +150,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.entwurf = null;
       zustand.erledigt.eigen = [];
       zustand.alltag.aufgaben.eigen = null;
+      zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'eigen');
       zustand.modus = 'beispiel';
       fassung++;
       sichern();
