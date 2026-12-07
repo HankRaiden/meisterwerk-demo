@@ -1,10 +1,12 @@
 // Aktionsplan: Ausschlussgründe zuerst, dann klären, dann Maßnahmen nach Rang
 // auf 30, 90 und 180 Tage. Abhaken ist der eine Moment der Demo: Score, Euro
 // und Stunden bewegen sich im mitlaufenden Streifen.
-import { h, fuege } from '../dom.js';
-import { zahl, euro, punktzahl } from '../format.js';
+import { h, fuege, leere } from '../dom.js';
+import { zahl, euro, punktzahl, monat } from '../format.js';
 import { kennzeichen, zaehle } from '../bausteine.js';
 import { schrittZuMessgroesse, aufwandText } from './gemeinsam.js';
+import { aufgabenVon, aufgabenstand } from '../kern/alltag.js';
+import { monatszahl, monatstext } from '../kern/fahrplan.js';
 
 const ABSCHNITTE = [
   ['tage_30', 'In 30 Tagen'], ['tage_90', 'In 90 Tagen'], ['tage_180', 'In 180 Tagen'], ['spaeter', 'Später'],
@@ -35,7 +37,52 @@ function fuelle(el, k) {
   }
   const anzahl = el.querySelectorAll('input[data-massnahme]').length;
   const fertig = [...el.querySelectorAll('input[data-massnahme]')].filter(f => f.checked).length;
+  // Verteilte Aufgaben: wer, bis wann, und was überfällig ist.
+  const stand = aufgabenstand(lage.plan, aufgabenVon(k.zustand, lage.modus, lage.heute), lage.erledigt, lage.heute);
+  for (const zeile of stand.zeilen) {
+    const wer = el.querySelector(`[data-aufgabe-wer="${zeile.id}"]`);
+    const bis = el.querySelector(`[data-aufgabe-bis="${zeile.id}"]`);
+    if (!wer || !bis) continue;
+    if (wer.value !== zeile.wer) wer.value = zeile.wer;
+    if (zeile.bis && ![...bis.options].some(o => o.value === zeile.bis)) bis.insertBefore(h('option', { value: zeile.bis }, monat(zeile.bis)), bis.options[1] || null);
+    if (bis.value !== zeile.bis) bis.value = zeile.bis;
+    const feld = el.querySelector(`[data-eintrag="${zeile.id}"] [data-aufgabe-stand]`);
+    const text = zeile.ueberfaellig ? 'überfällig' : '';
+    if (feld.textContent !== text) { leere(feld); if (text) fuege(feld, kennzeichen('treffer', text)); }
+  }
+  el.querySelector('[data-aufgabenstand]').textContent = [
+    `${zahl(stand.verteilt)} von ${zahl(stand.gesamt)} Maßnahmen verteilt`,
+    stand.erledigt ? `${zahl(stand.erledigt)} erledigt` : '',
+    stand.ueberfaellig ? `${zahl(stand.ueberfaellig)} überfällig` : ''].filter(Boolean).join(' · ');
+
   el.querySelector('[data-fortschritt]').textContent = anzahl ? `${zahl(fertig)} von ${zahl(anzahl)} Maßnahmen erledigt` : '';
+}
+
+// Wer übernimmt die Maßnahme, und bis wann? Die Rollen sind die des Beispielunternehmens.
+function aufgabe(m, k) {
+  const setze = (feld, wert) => k.speicher.aendere(z => {
+    const alle = { ...aufgabenVon(z, k.lage.modus, k.lage.heute) };
+    const neu = { wer: '', bis: '', ...(alle[m.id] || {}), [feld]: wert };
+    if (!neu.wer && !neu.bis) delete alle[m.id]; else alle[m.id] = neu;
+    z.alltag.aufgaben[k.lage.modus] = alle;
+  });
+  const personen = k.zustand.beispiel.vertretung.personen;
+  const jetzt = monatszahl(k.lage.heute);
+  const monate = jetzt === null ? [] : Array.from({ length: 18 }, (_, i) => monatstext(jetzt + i));
+  return h('div', { class: 'aufgabe', data: { aufgabe: m.id } },
+    h('label', { class: 'aufgabe-feld' }, h('span', null, 'Wer?'),
+      h('select', { class: 'input input-klein', data: { 'aufgabe-wer': m.id }, onchange: ereignis => {
+        const person = personen.find(p => p.id === ereignis.target.value);
+        setze('wer', person ? person.id : '');
+        k.melde(person ? `${person.rolle} übernimmt „${m.titel}“.` : `„${m.titel}“ ist wieder offen.`);
+      } },
+      h('option', { value: '' }, 'noch niemand'),
+      personen.map(p => h('option', { value: p.id }, p.inhaber ? 'Ich selbst' : p.rolle)))),
+    h('label', { class: 'aufgabe-feld' }, h('span', null, 'Bis wann?'),
+      h('select', { class: 'input input-klein', data: { 'aufgabe-bis': m.id }, onchange: ereignis => setze('bis', ereignis.target.value) },
+        h('option', { value: '' }, 'ohne Termin'),
+        monate.map(wert => h('option', { value: wert }, monat(wert))))),
+    h('span', { class: 'aufgabe-stand', data: { 'aufgabe-stand': true } }));
 }
 
 function massnahme(r, k) {
@@ -63,6 +110,7 @@ function massnahme(r, k) {
     h('p', { class: 'eintrag-meta' },
       h('a', { href: `#/schritt/${schritt.nr}` }, `Schritt ${schritt.nr}`), ` · ${aufwandText(m.aufwand_tage)} · +${punktzahl(r.punktgewinn)} Punkte`),
     h('p', { class: 'eintrag-text' }, m.beschreibung),
+    aufgabe(m, k),
     m.ki_hebel ? h('p', { class: 'eintrag-text leise' }, h('span', { class: 'vorzeile' }, 'Wo KI hilft'), ` ${m.ki_hebel}`) : null);
 }
 
@@ -85,6 +133,10 @@ export const aktionsplan = {
         h('div', null, h('span', { class: 'streifen-name' }, 'belegt'), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'score-belegt' } })),
         h('div', { class: 'streifen-breit' }, h('span', { class: 'streifen-name', data: { 'abschlag-zusatz': true } }), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'abschlag-euro' } })),
         h('div', { data: { 'stunden-feld': true } }, h('span', { class: 'streifen-name' }, 'Ihre Std. je Woche'), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'stunden' } }))),
+
+      h('p', { class: 'aufgabenstand' },
+        h('strong', { data: { aufgabenstand: true }, 'aria-live': 'polite' }),
+        h('span', { class: 'leise' }, lage.modus === 'eigen' ? ' Wählen Sie je Maßnahme, wer sie übernimmt und bis wann. Die Rollen stammen aus dem Beispielunternehmen.' : ' Wählen Sie je Maßnahme, wer sie übernimmt und bis wann. Das Team sieht seine Aufgaben unter „Heute dran“.')),
 
       plan.sofort.length ? h('section', { class: 'abschnitt abschnitt-warnung', data: { abschnitt: 'sofort' } },
         h('div', { class: 'abschnitt-kopf' }, h('h2', null, 'Sofort'), h('p', { class: 'leise' }, 'Ausschlussgründe gehen vor. An ihnen kann ein Verkauf ganz scheitern.')),

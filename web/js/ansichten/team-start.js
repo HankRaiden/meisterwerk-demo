@@ -2,7 +2,8 @@
 // und sagt nichts darüber, wofür das Unternehmen vorbereitet wird.
 import { h, fuege, neuZeichnen } from '../dom.js';
 import { monat, datum } from '../format.js';
-import { kennzeichen } from '../bausteine.js';
+import { kennzeichen, knopf } from '../bausteine.js';
+import { aufgabenVon } from '../kern/alltag.js';
 
 const ZAHLWORT = ['nichts', 'ein Punkt', 'zwei Punkte', 'drei Punkte', 'vier Punkte', 'fünf Punkte', 'sechs Punkte'];
 
@@ -19,13 +20,35 @@ function zeichne(el, k) {
   const meine = bereiche.filter(bereich => bereich.koennen.includes(ich.id));
   const allein = meine.filter(bereich => bereich.koennen.length === 1);
   const abwesenheit = urlaubstests.find(t => t.status === 'geplant');
-  const anzahl = faellig.filter(a => a.zustaendig === ich.kuerzel).length + allein.length + (abwesenheit ? 1 : 0);
+  // Aufgaben, die der Inhaber dieser Rolle gegeben hat. Erledigte fallen heraus.
+  const verteilt = aufgabenVon(k.zustand, 'beispiel', k.lage.heute);
+  const aufgaben = Object.entries(verteilt)
+    .filter(([id, a]) => a.wer === ich.id && !k.zustand.erledigt.beispiel.includes(id))
+    .map(([id, a]) => ({ id, bis: a.bis, titel: (k.stamm.massnahmen.find(m => m.id === id) || {}).titel }))
+    .filter(a => a.titel)
+    .sort((x, y) => (x.bis || '9999').localeCompare(y.bis || '9999'));
+  const anzahl = faellig.filter(a => a.zustaendig === ich.kuerzel).length + allein.length + (abwesenheit ? 1 : 0) + aufgaben.length;
 
   fuege(el, h('div', { class: 'seite' },
     h('header', { class: 'seitenkopf', data: { tour: 'team' } },
       h('p', { class: 'vorzeile' }, 'Heute dran'),
       h('h1', null, anzahl === 0 ? 'Heute ist nichts offen.' : `Heute ${anzahl === 1 ? 'ist' : 'sind'} ${ZAHLWORT[anzahl] || `${anzahl} Punkte`} dran.`),
-      h('p', { class: 'einleitung', data: { 'heute-rolle': true } }, `Sie sehen, was die ${ich.rolle} sieht: die eigenen Abläufe, die eigenen Vertretungen und wer gerade fehlt.`)),
+      h('p', { class: 'einleitung', data: { 'heute-rolle': true } }, `Sie sehen, was die ${ich.rolle} sieht: die eigenen Aufgaben, Abläufe und Vertretungen, und wer gerade fehlt.`)),
+
+    aufgaben.length ? h('section', { class: 'unterblock unterblock-fest', data: { 'heute-aufgaben': true }, 'aria-labelledby': 'heute-aufgaben' },
+      h('h2', { id: 'heute-aufgaben' }, 'Ihre Aufgaben'),
+      h('ul', { class: 'zeilenliste heute-liste' }, aufgaben.map(a => h('li', { class: 'zeile', data: { 'heute-aufgabe': a.id } },
+        h('span', { class: 'bereich-name' }, a.titel),
+        h('span', { class: 'leise' }, a.bis ? `bis ${monat(a.bis)}` : 'ohne Termin',
+          a.bis && a.bis < k.lage.heute ? [' ', kennzeichen('treffer', 'überfällig')] : null),
+        h('span', { class: 'rechts' }, knopf('Erledigt', {
+          class: 'btn-klein', data: { aktion: 'aufgabe-erledigt', fokus: `aufgabe-${a.id}` }, 'aria-label': `„${a.titel}“ als erledigt melden`,
+          onclick: () => {
+            k.speicher.aendere(z => { if (!z.erledigt.beispiel.includes(a.id)) z.erledigt.beispiel.push(a.id); });
+            k.melde(`Erledigt gemeldet: „${a.titel}“.`);
+          },
+        }))))),
+      h('p', { class: 'leise' }, 'Diese Aufgaben hat Ihnen die Geschäftsführung gegeben. Melden Sie sie erledigt, sobald sie fertig sind.')) : null,
 
     h('section', { class: 'unterblock unterblock-fest', 'aria-labelledby': 'heute-ablaeufe' },
       h('h2', { id: 'heute-ablaeufe' }, 'Abläufe zur Prüfung'),

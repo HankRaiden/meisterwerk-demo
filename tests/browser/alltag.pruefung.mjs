@@ -50,6 +50,45 @@ async function ausfallTest(t) {
   await t.warteBis(`location.hash === '#/cockpit'`);
 }
 
+async function aufgaben(t) {
+  await t.oeffne('/demo#/aktionsplan');
+  assert.match(await t.text('[data-aufgabenstand]'), /4 von 19 Maßnahmen verteilt/);
+  assert.match(await t.text('[data-aufgabenstand]'), /1 überfällig/);
+  assert.equal(await t.js(`document.querySelector('[data-aufgabe-wer="d4_kennzahlen"]').value`), 'bu');
+  assert.match(await t.text('[data-eintrag="d4_kennzahlen"] [data-aufgabe-stand]'), /überfällig/);
+
+  // Verteilen: wer und bis wann. Der Stand zählt mit und bleibt gespeichert.
+  await t.js(waehle('[data-aufgabe-wer="i1_stellvertretung"]', 'kl'));
+  await t.warteBis(`/5 von 19/.test(document.querySelector('[data-aufgabenstand]').textContent)`);
+  const monat = await t.js(`document.querySelector('[data-aufgabe-bis="i1_stellvertretung"]').options[2].value`);
+  await t.js(waehle('[data-aufgabe-bis="i1_stellvertretung"]', monat));
+  await t.oeffne('/demo#/aktionsplan');
+  assert.equal(await t.js(`document.querySelector('[data-aufgabe-wer="i1_stellvertretung"]').value`), 'kl');
+  assert.equal(await t.js(`document.querySelector('[data-aufgabe-bis="i1_stellvertretung"]').value`), monat);
+  for (const feld of ['wer', 'bis']) {
+    assert.ok(await t.js(`[...document.querySelectorAll('[data-aufgabe-${feld}]')].every(s => s.labels.length === 1 || s.getAttribute('aria-label'))`), `Beschriftung ${feld}`);
+  }
+
+  // Das Team sieht seine Aufgaben, ohne Punkte und ohne ein Wort vom Verkauf, und meldet sie erledigt.
+  await t.klick('[data-sicht="team"]');
+  await t.warteBis(`location.hash === '#/heute'`);
+  assert.equal(await t.js(`document.querySelectorAll('[data-heute-aufgabe]').length`), 2);
+  assert.match(await t.text('[data-heute-aufgabe="d4_kennzahlen"]'), /Kennzahlen-Übersicht/);
+  assert.match(await t.text('[data-heute-aufgabe="d4_kennzahlen"]'), /überfällig/);
+  assert.doesNotMatch(await t.text('[data-heute-aufgaben]'), /Punkt|verkauf|käufer|exit|preis/i);
+  await t.klick('[data-heute-aufgabe="d4_kennzahlen"] [data-aktion="aufgabe-erledigt"]');
+  await t.warteBis(`document.querySelectorAll('[data-heute-aufgabe]').length === 1`);
+
+  // Beim Inhaber ist die Maßnahme abgehakt, und nichts ist mehr überfällig.
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+  await t.oeffne('/demo#/aktionsplan');
+  assert.equal(await t.js(`document.querySelector('input[data-massnahme="d4_kennzahlen"]').checked`), true);
+  assert.doesNotMatch(await t.text('[data-aufgabenstand]'), /überfällig/);
+  assert.match(await t.text('[data-aufgabenstand]'), /1 erledigt/);
+}
+
 export async function pruefe(t) {
   await ausfallTest(t);
+  await aufgaben(t);
 }

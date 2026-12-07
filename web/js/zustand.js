@@ -42,6 +42,8 @@ export function beispielMarke(stamm) {
 
 const frischesBeispiel = stamm => ({ ...kopie(stamm.beispiel), wunschtermin: null });
 const frischeAnnahmen = () => ({ preishebel: { ...PREISHEBEL }, fahrplan: { ...FAHRPLAN } });
+// Alltag des Inhabers: verteilte Aufgaben je Modus. null heißt: Stand des Beispiels.
+const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null } });
 
 export function startzustand(stamm) {
   return {
@@ -58,6 +60,7 @@ export function startzustand(stamm) {
     wasWaereWenn: null,
     mappeErstellt: false,
     tour: { gesehen: false, schritt: null },
+    alltag: frischerAlltag(),
   };
 }
 
@@ -81,6 +84,14 @@ function gueltig(z) {
   return listen.every(Array.isArray);
 }
 
+// Ältere Stände kennen den Alltag noch nicht. Fehlendes und Verformtes wird leer ergänzt.
+function ergaenzeAlltag(z) {
+  const a = istObjekt(z.alltag) ? z.alltag : {};
+  const aufgaben = istObjekt(a.aufgaben) ? a.aufgaben : {};
+  const karte = x => (istObjekt(x) ? x : null);
+  z.alltag = { ...a, aufgaben: { beispiel: karte(aufgaben.beispiel), eigen: karte(aufgaben.eigen) } };
+}
+
 export function erzeugeSpeicher(stamm, ablage) {
   let zustand = null;
   try {
@@ -88,11 +99,13 @@ export function erzeugeSpeicher(stamm, ablage) {
     const gelesen = roh ? JSON.parse(roh) : null;
     if (gueltig(gelesen)) {
       zustand = gelesen;
+      ergaenzeAlltag(zustand);
       if (zustand.beispielMarke !== beispielMarke(stamm)) {
         zustand.beispiel = frischesBeispiel(stamm);
         zustand.beispielMarke = beispielMarke(stamm);
         zustand.erledigt.beispiel = [];
         zustand.mappeErstellt = false;
+        zustand.alltag.aufgaben.beispiel = null;
       }
     }
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
@@ -123,6 +136,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.annahmen = frischeAnnahmen();
       zustand.wasWaereWenn = null;
       zustand.mappeErstellt = false;
+      zustand.alltag.aufgaben.beispiel = null;
       zustand.sicht = 'inhaber';
       fassung++;
       sichern();
@@ -131,6 +145,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.eigen = null;
       zustand.entwurf = null;
       zustand.erledigt.eigen = [];
+      zustand.alltag.aufgaben.eigen = null;
       zustand.modus = 'beispiel';
       fassung++;
       sichern();

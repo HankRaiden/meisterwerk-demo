@@ -877,3 +877,19 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
   .blatt-tabelle > li { gap: var(--space-3); }
   .blatt-linien > li { flex-direction: column; align-items: stretch; gap: var(--space-4); }
 }
+
+/* Aufgaben verteilen: wer und bis wann, je Maßnahme. */
+.aufgabenstand { margin: 0; max-inline-size: 78ch; line-height: 1.5; }
+.aufgabe { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-4); margin: 0; }
+.eintrag > .aufgabe { padding-left: calc(22px + var(--space-3)); margin-top: var(--space-2); }
+.aufgabenstand > strong { display: block; font-family: var(--font-heading); font-size: 20px; }
+.aufgabe-feld { display: grid; gap: 2px; min-width: 0; font-size: 13px; color: var(--text-leise); }
+select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; padding-block: 6px; font-size: 16px; font-weight: 500; }
+.aufgabe-stand { align-self: center; }
+.aufgabe-stand:empty { display: none; }
+[data-erledigt] .aufgabe { opacity: 0.55; }
+@media (max-width: 599.98px) {
+  .aufgabe-feld { flex: 1 1 140px; }
+  select.input.input-klein { min-width: 0; width: 100%; }
+}
+@media (max-width: 899.98px) { .eintrag > .aufgabe { padding-left: 0; } }

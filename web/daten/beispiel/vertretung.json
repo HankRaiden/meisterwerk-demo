@@ -139,5 +139,11 @@
       ]
     }
   ],
+  "aufgaben_start": [
+    { "massnahme": "p1_top5_checklisten", "wer": "pl", "in_monaten": 1 },
+    { "massnahme": "i3_probewoche", "wer": "kl", "in_monaten": 2 },
+    { "massnahme": "d4_kennzahlen", "wer": "bu", "in_monaten": -1 },
+    { "massnahme": "d5_belege_digital", "wer": "bu", "in_monaten": 1 }
+  ],
   "team_sicht": "bu"
 }

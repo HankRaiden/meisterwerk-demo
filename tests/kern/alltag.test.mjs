@@ -2,7 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand } from '../../web/js/kern/alltag.js';
+import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
+import { leiteAb } from '../../web/js/kern/ableitung.js';
+
+const HEUTE = '2026-12';
+const lager = (start = {}) => { const m = new Map(Object.entries(start)); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, w) => { m.set(k, String(w)); }, removeItem: k => { m.delete(k); } }; };
 
 const stamm = ladeStammFuerTests();
 const v = stamm.beispiel.vertretung;
@@ -29,4 +34,65 @@ test('Ausfall-Test: Eine unbekannte Person ergibt kein Ergebnis, und die Daten b
   assert.equal(ausfall(v, undefined), null);
   ausfall(v, 'gf');
   assert.equal(JSON.stringify(v), vorher);
+});
+
+test('Aufgaben: Das Beispiel beginnt mit verteilten Maßnahmen aus dem Plan, eine davon überfällig', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const imPlan = ['tage_30', 'tage_90', 'tage_180', 'spaeter'].flatMap(a => lage.plan[a].map(r => r.massnahme.id));
+  const start = startAufgaben(stamm.beispiel, HEUTE);
+  const ids = Object.keys(start);
+  assert.ok(ids.length >= 4);
+  for (const id of ids) {
+    assert.ok(imPlan.includes(id), id);
+    const person = v.personen.find(p => p.id === start[id].wer);
+    assert.ok(person && !person.inhaber, id);
+    assert.match(start[id].bis, /^\d{4}-(0[1-9]|1[0-2])$/);
+  }
+  assert.equal(ids.filter(id => start[id].bis < HEUTE).length, 1);
+  assert.ok(ids.filter(id => start[id].wer === v.team_sicht).length >= 2, 'das Team sieht eigene Aufgaben');
+  assert.deepEqual(aufgabenVon(z, 'beispiel', HEUTE), start);
+  assert.deepEqual(aufgabenVon(z, 'eigen', HEUTE), {});
+});
+
+test('Aufgaben: Der Stand zählt verteilt, erledigt und überfällig', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const start = startAufgaben(stamm.beispiel, HEUTE);
+  const stand = aufgabenstand(lage.plan, start, [], HEUTE);
+  assert.equal(stand.gesamt, 19);
+  assert.equal(stand.verteilt, Object.keys(start).length);
+  assert.equal(stand.ueberfaellig, 1);
+  assert.equal(stand.erledigt, 0);
+  const faellig = stand.zeilen.find(x => x.ueberfaellig);
+  assert.equal(faellig.wer, 'bu');
+  const danach = aufgabenstand(lage.plan, start, [faellig.id], HEUTE);
+  assert.equal(danach.ueberfaellig, 0);
+  assert.equal(danach.erledigt, 1);
+  // Ohne Namen zählt eine Maßnahme nicht als verteilt; Unbekanntes wird übergangen.
+  const lose = aufgabenstand(lage.plan, { i1_stellvertretung: { wer: '', bis: '2027-03' }, gibt_es_nicht: { wer: 'kl', bis: '2020-01' } }, [], HEUTE);
+  assert.equal(lose.verteilt, 0);
+  assert.equal(lose.ueberfaellig, 0);
+});
+
+test('Alltag im Speicher: Ein alter Stand ohne diese Felder bleibt gültig und bekommt sie leer', () => {
+  const alt = startzustand(stamm);
+  delete alt.alltag;
+  alt.erledigt.beispiel = ['i1_stellvertretung'];
+  const speicher = erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) }));
+  assert.deepEqual(speicher.lies().erledigt.beispiel, ['i1_stellvertretung']);
+  assert.deepEqual(speicher.lies().alltag.aufgaben, { beispiel: null, eigen: null });
+  const kaputt = startzustand(stamm);
+  kaputt.alltag = { aufgaben: 'x' };
+  assert.deepEqual(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(kaputt) })).lies().alltag.aufgaben, { beispiel: null, eigen: null });
+});
+
+test('Alltag im Speicher: Zurücksetzen der Demo stellt die Aufgaben des Beispiels wieder her', () => {
+  const speicher = erzeugeSpeicher(stamm, lager());
+  speicher.aendere(z => { z.alltag.aufgaben.beispiel = { i1_stellvertretung: { wer: 'kl', bis: '2027-02' } }; z.alltag.aufgaben.eigen = { k1_ein_satz: { wer: 'pl', bis: '' } }; });
+  speicher.setzeBeispielZurueck();
+  assert.equal(speicher.lies().alltag.aufgaben.beispiel, null);
+  assert.deepEqual(speicher.lies().alltag.aufgaben.eigen, { k1_ein_satz: { wer: 'pl', bis: '' } });
+  speicher.loescheEigeneZahlen();
+  assert.equal(speicher.lies().alltag.aufgaben.eigen, null);
 });
