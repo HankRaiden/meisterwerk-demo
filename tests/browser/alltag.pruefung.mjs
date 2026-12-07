@@ -7,7 +7,8 @@ const waehle = (selektor, wert) => `(() => { const s = document.querySelector(${
 async function cockpitBlock(t) {
   await t.oeffne('/demo#/cockpit');
   await t.klick('[data-aktion="tour-beenden"]');
-  assert.deepEqual(await t.js(`[...document.querySelectorAll('[data-alltag] a')].map(a => a.getAttribute('href'))`), ['#/ausfall', '#/aktionsplan', '#/verlauf']);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('[data-alltag] a')].map(a => a.getAttribute('href'))`), ['#/ausfall', '#/aktionsplan', '#/verlauf', '#/unterlagen']);
+  assert.match(await t.text('[data-alltag] a[href="#/unterlagen"]'), /9 von 20 Unterlagen/);
   assert.match(await t.text('[data-alltag] a[href="#/ausfall"]'), /6 von 10/);
   assert.match(await t.text('[data-alltag] a[href="#/aktionsplan"]'), /4 von 19 Maßnahmen verteilt, 1 überfällig/);
   assert.match(await t.text('[data-alltag] a[href="#/verlauf"]'), /noch nicht festgehalten/);
@@ -139,9 +140,50 @@ async function verlauf(t) {
   assert.deepEqual(await t.js(`[...document.querySelectorAll('.unterleiste a')].map(a => a.getAttribute('href'))`), ['#/cockpit', '#/ausfall', '#/verlauf']);
 }
 
+async function unterlagen(t) {
+  await t.oeffne('/demo#/cockpit');
+  assert.equal(await t.text('[data-gliederung] a[href="#/unterlagen"]'), 'Unterlagen-Check');
+  await t.klick('[data-gliederung] a[href="#/unterlagen"]');
+  await t.warteBis(`location.hash === '#/unterlagen' && !!document.querySelector('[data-unterlagen]')`);
+  assert.equal(await t.js('document.title'), 'Unterlagen-Check · Meisterwerk');
+  assert.match(await t.text('h1'), /9 von 20 Unterlagen/);
+  assert.equal(await t.js(`document.querySelectorAll('input[data-unterlage]').length`), 20);
+  assert.ok(await t.js(`[...document.querySelectorAll('input[data-unterlage]')].every(f => f.labels.length === 1)`));
+  assert.equal(await t.js(`document.querySelectorAll('input[data-unterlage]:checked').length`), 9);
+  assert.match(await t.text('[data-unterlagen-gruppe="zahlen"] [data-gruppenstand]'), /3 von 4/);
+  assert.match(await t.text('[data-wert="unterlagen-anteil"]'), /^45\s%$/);
+  // Was bereitliegt, ist abgehakt, aber nicht durchgestrichen: Die Unterlage ist da, nicht erledigt.
+  assert.equal(await t.js(`getComputedStyle(document.querySelector('input[data-unterlage="bwa"]').closest('label').querySelector('.wahl-text')).textDecorationLine`), 'none');
+
+  // Abhaken zählt sofort mit, je Gruppe und gesamt, und bleibt gespeichert.
+  await t.klick('label:has(input[data-unterlage="steuer"])');
+  await t.warteBis(`/10 von 20/.test(document.querySelector('h1').textContent)`);
+  assert.match(await t.text('[data-unterlagen-gruppe="zahlen"] [data-gruppenstand]'), /4 von 4/);
+  assert.match(await t.text('[data-wert="unterlagen-fehlen"]'), /10/);
+  await t.oeffne('/demo#/unterlagen');
+  assert.equal(await t.js(`document.querySelector('input[data-unterlage="steuer"]').checked`), true);
+  await t.klick('label:has(input[data-unterlage="steuer"])');
+  await t.warteBis(`/9 von 20/.test(document.querySelector('h1').textContent)`);
+  assert.match(await t.text('main'), /kein Rechtsrat/);
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+
+  await t.oeffne('/demo#/unterlagen', 390);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.match(await t.text('.fussleiste [aria-current="true"]'), /Übergabe/);
+
+  // Der Käufer sieht die Liste nicht.
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-sicht="kaeufer"]');
+  await t.warteBis(`location.hash === '#/uebergabemappe'`);
+  assert.equal(await t.gibtEs('[data-gliederung] a[href="#/unterlagen"]'), false);
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
   await aufgaben(t);
   await verlauf(t);
+  await unterlagen(t);
 }

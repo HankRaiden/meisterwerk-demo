@@ -1,0 +1,35 @@
+{
+  "gruppen": [
+    { "id": "zahlen", "name": "Zahlen", "unterlagen": [
+      { "id": "abschluesse", "name": "Jahresabschlüsse der letzten drei Jahre", "warum": "Damit beginnt jede Prüfung." },
+      { "id": "bwa", "name": "Aktuelle Auswertung des laufenden Jahres (BWA)", "warum": "Zeigt, wie das laufende Jahr steht." },
+      { "id": "steuer", "name": "Steuerbescheide der letzten drei Jahre", "warum": "Zeigt, ob noch Nachzahlungen offen sind." },
+      { "id": "offene_posten", "name": "Liste der offenen Forderungen und Schulden", "warum": "Zeigt, wer wem noch Geld schuldet." }
+    ] },
+    { "id": "vertraege", "name": "Verträge", "unterlagen": [
+      { "id": "kunden", "name": "Verträge mit den wichtigsten Kunden", "warum": "Belegt den Umsatz, der wiederkommt." },
+      { "id": "lieferanten", "name": "Verträge mit den wichtigsten Lieferanten", "warum": "Zeigt, zu welchen Bedingungen Sie einkaufen." },
+      { "id": "miete", "name": "Miet-, Pacht- und Leasingverträge", "warum": "Zeigt, was ein Käufer übernimmt und wie lange es läuft." },
+      { "id": "kredite", "name": "Kreditverträge und Bürgschaften", "warum": "Zeigt, welche Schulden und Sicherheiten bestehen." }
+    ] },
+    { "id": "personal", "name": "Personal", "unterlagen": [
+      { "id": "personalliste", "name": "Liste der Mitarbeitenden mit Eintritt, Aufgabe und Gehalt", "warum": "Zeigt, wer im Unternehmen arbeitet und was es kostet." },
+      { "id": "arbeitsvertraege", "name": "Arbeitsverträge und Zusagen, zum Beispiel Betriebsrente", "warum": "Zeigt, welche Pflichten ein Käufer übernimmt." },
+      { "id": "organigramm", "name": "Organigramm mit Vertretungen", "warum": "Zeigt, wer wofür zuständig ist und wer vertritt." },
+      { "id": "qualifikation", "name": "Nachweise über Qualifikationen, zum Beispiel Meisterbrief", "warum": "Zeigt, an wem Zulassungen hängen." }
+    ] },
+    { "id": "betrieb", "name": "Betrieb", "unterlagen": [
+      { "id": "anlagen", "name": "Verzeichnis der Maschinen, Fahrzeuge und Anlagen", "warum": "Zeigt, was zum Unternehmen gehört und wie alt es ist." },
+      { "id": "versicherungen", "name": "Versicherungen", "warum": "Zeigt, wogegen das Unternehmen abgesichert ist." },
+      { "id": "ablaeufe", "name": "Handbuch der wichtigsten Abläufe", "warum": "Zeigt, dass das Wissen nicht nur in Köpfen steckt." },
+      { "id": "umsatz_kunden", "name": "Umsatz je Kunde der letzten drei Jahre", "warum": "Zeigt, wie stark der Umsatz an einzelnen Kunden hängt." }
+    ] },
+    { "id": "recht", "name": "Recht", "unterlagen": [
+      { "id": "register", "name": "Handelsregisterauszug und Gesellschaftsvertrag", "warum": "Zeigt, wem das Unternehmen gehört und wer entscheiden darf." },
+      { "id": "genehmigungen", "name": "Genehmigungen und Eintragungen, zum Beispiel Handwerksrolle", "warum": "Zeigt, dass das Unternehmen arbeiten darf." },
+      { "id": "streit", "name": "Übersicht laufender Rechtsstreitigkeiten", "warum": "Auch wenn es keine gibt: Ein Käufer fragt danach." },
+      { "id": "schutzrechte", "name": "Marken, Internetadressen und Lizenzen", "warum": "Zeigt, welche Rechte zum Unternehmen gehören." }
+    ] }
+  ],
+  "beispiel_vorhanden": ["abschluesse", "bwa", "offene_posten", "miete", "kredite", "personalliste", "versicherungen", "register", "genehmigungen"]
+}

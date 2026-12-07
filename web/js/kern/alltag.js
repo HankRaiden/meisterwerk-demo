@@ -81,3 +81,18 @@ export function verlaufsstand(eintraege) {
   if (!eintraege.length) return { seit: null, veraenderung: null };
   return { seit: eintraege[0].monat, veraenderung: eintraege[eintraege.length - 1].belegt - eintraege[0].belegt };
 }
+
+// Unterlagen-Check: was griffbereit ist. Das Beispiel beginnt mit einem Teil der Liste.
+export function unterlagenVon(zustand, stamm, modus) {
+  const gespeichert = zustand.alltag && zustand.alltag.unterlagen ? zustand.alltag.unterlagen[modus] : null;
+  if (Array.isArray(gespeichert)) return gespeichert;
+  return modus === 'beispiel' ? [...stamm.unterlagen.beispiel_vorhanden] : [];
+}
+
+export function unterlagenstand(unterlagen, vorhanden) {
+  const gruppen = unterlagen.gruppen.map(g => {
+    const liste = g.unterlagen.map(u => ({ ...u, da: vorhanden.includes(u.id) }));
+    return { id: g.id, name: g.name, gesamt: liste.length, vorhanden: liste.filter(u => u.da).length, unterlagen: liste };
+  });
+  return { gesamt: gruppen.reduce((s, g) => s + g.gesamt, 0), vorhanden: gruppen.reduce((s, g) => s + g.vorhanden, 0), gruppen };
+}

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand } from '../../web/js/kern/alltag.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -137,4 +137,45 @@ test('Verlauf im Speicher: alter Stand bekommt ihn leer, Verformtes fällt herau
   assert.deepEqual(speicher.lies().alltag.verlauf.map(e => e.modus), ['eigen']);
   speicher.loescheEigeneZahlen();
   assert.deepEqual(speicher.lies().alltag.verlauf, []);
+});
+
+test('Unterlagen: Die Liste hat fünf Gruppen mit je vier Unterlagen, jede mit Namen und Grund', () => {
+  const u = stamm.unterlagen;
+  assert.equal(u.gruppen.length, 5);
+  const alle = u.gruppen.flatMap(g => g.unterlagen);
+  assert.equal(alle.length, 20);
+  assert.equal(new Set(alle.map(x => x.id)).size, 20);
+  for (const g of u.gruppen) assert.equal(g.unterlagen.length, 4, g.name);
+  for (const x of alle) {
+    assert.ok(x.name.length >= 8 && x.name.length <= 80, x.id);
+    assert.ok(x.warum.length >= 15 && x.warum.length <= 110 && x.warum.endsWith('.'), x.id);
+    assert.doesNotMatch(`${x.name} ${x.warum}`, /garantiert|Garantie|Due Diligence/);
+  }
+  assert.equal(u.beispiel_vorhanden.length, 9);
+  assert.ok(u.beispiel_vorhanden.every(id => alle.some(x => x.id === id)));
+});
+
+test('Unterlagen: Der Stand zählt je Gruppe und gesamt, Unbekanntes zählt nicht', () => {
+  const z = startzustand(stamm);
+  assert.deepEqual(unterlagenVon(z, stamm, 'beispiel'), stamm.unterlagen.beispiel_vorhanden);
+  assert.deepEqual(unterlagenVon(z, stamm, 'eigen'), []);
+  const stand = unterlagenstand(stamm.unterlagen, [...unterlagenVon(z, stamm, 'beispiel'), 'gibt_es_nicht']);
+  assert.equal(stand.gesamt, 20);
+  assert.equal(stand.vorhanden, 9);
+  assert.equal(stand.gruppen.reduce((s, g) => s + g.vorhanden, 0), 9);
+  assert.equal(stand.gruppen[0].unterlagen.filter(x => x.da).length, stand.gruppen[0].vorhanden);
+  assert.equal(unterlagenstand(stamm.unterlagen, []).vorhanden, 0);
+});
+
+test('Unterlagen im Speicher: leer ergänzt, Zurücksetzen stellt das Beispiel wieder her', () => {
+  const alt = startzustand(stamm);
+  delete alt.alltag.unterlagen;
+  assert.deepEqual(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().alltag.unterlagen, { beispiel: null, eigen: [] });
+  const speicher = erzeugeSpeicher(stamm, lager());
+  speicher.aendere(z => { z.alltag.unterlagen.beispiel = ['bwa']; z.alltag.unterlagen.eigen = ['bwa', 'register']; });
+  speicher.setzeBeispielZurueck();
+  assert.equal(speicher.lies().alltag.unterlagen.beispiel, null);
+  assert.deepEqual(speicher.lies().alltag.unterlagen.eigen, ['bwa', 'register']);
+  speicher.loescheEigeneZahlen();
+  assert.deepEqual(speicher.lies().alltag.unterlagen.eigen, []);
 });

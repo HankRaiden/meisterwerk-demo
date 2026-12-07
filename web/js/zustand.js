@@ -11,7 +11,7 @@ const MODI = ['beispiel', 'eigen'];
 const SICHTEN = ['inhaber', 'team', 'kaeufer'];
 const SCHEMATA = ['auto', 'hell', 'dunkel'];
 
-const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour'];
+const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour', 'unterlagen'];
 const BEISPIELDATEIEN = ['unternehmen', 'vertretung', 'ablaeufe', 'vertraege', 'kennzahlen', 'marktstellung', 'kaeuferbrille'];
 
 // Lädt alle Datendateien. holen(pfad) verhält sich wie fetch.
@@ -44,7 +44,7 @@ export function beispielMarke(stamm) {
 const frischesBeispiel = stamm => ({ ...kopie(stamm.beispiel), wunschtermin: null });
 const frischeAnnahmen = () => ({ preishebel: { ...PREISHEBEL }, fahrplan: { ...FAHRPLAN } });
 // Alltag des Inhabers: verteilte Aufgaben je Modus. null heißt: Stand des Beispiels.
-const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null }, verlauf: [] });
+const frischerAlltag = () => ({ aufgaben: { beispiel: null, eigen: null }, verlauf: [], unterlagen: { beispiel: null, eigen: [] } });
 
 export function startzustand(stamm) {
   return {
@@ -90,8 +90,11 @@ function ergaenzeAlltag(z) {
   const a = istObjekt(z.alltag) ? z.alltag : {};
   const aufgaben = istObjekt(a.aufgaben) ? a.aufgaben : {};
   const karte = x => (istObjekt(x) ? x : null);
+  const unterlagen = istObjekt(a.unterlagen) ? a.unterlagen : {};
+  const liste = x => (Array.isArray(x) ? x.filter(id => typeof id === 'string') : null);
   z.alltag = { ...a, aufgaben: { beispiel: karte(aufgaben.beispiel), eigen: karte(aufgaben.eigen) },
-    verlauf: (Array.isArray(a.verlauf) ? a.verlauf : []).filter(istStand) };
+    verlauf: (Array.isArray(a.verlauf) ? a.verlauf : []).filter(istStand),
+    unterlagen: { beispiel: liste(unterlagen.beispiel), eigen: liste(unterlagen.eigen) || [] } };
 }
 
 export function erzeugeSpeicher(stamm, ablage) {
@@ -109,6 +112,7 @@ export function erzeugeSpeicher(stamm, ablage) {
         zustand.mappeErstellt = false;
         zustand.alltag.aufgaben.beispiel = null;
         zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
+        zustand.alltag.unterlagen.beispiel = null;
       }
     }
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
@@ -141,6 +145,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.mappeErstellt = false;
       zustand.alltag.aufgaben.beispiel = null;
       zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
+      zustand.alltag.unterlagen.beispiel = null;
       zustand.sicht = 'inhaber';
       fassung++;
       sichern();
@@ -151,6 +156,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.erledigt.eigen = [];
       zustand.alltag.aufgaben.eigen = null;
       zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'eigen');
+      zustand.alltag.unterlagen.eigen = [];
       zustand.modus = 'beispiel';
       fassung++;
       sichern();

@@ -27,8 +27,9 @@ import { einordnung } from './ansichten/einordnung.js';
 import { kontakt } from './ansichten/kontakt.js';
 import { ausfallTest } from './ansichten/ausfall.js';
 import { verlaufAnsicht } from './ansichten/verlauf.js';
+import { unterlagenCheck } from './ansichten/unterlagen.js';
 
-const ANSICHTEN = { ausfall: ausfallTest, verlauf: verlaufAnsicht, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
+const ANSICHTEN = { ausfall: ausfallTest, verlauf: verlaufAnsicht, unterlagen: unterlagenCheck, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
