@@ -1,0 +1,51 @@
+[
+  {
+    "id": "klumpenrisiko_kunde",
+    "name": "Ein Kunde ist zu groß",
+    "frage": "Macht ein einzelner Kunde mehr als 25 % Ihres Umsatzes aus?",
+    "warum": "Springt dieser Kunde nach dem Verkauf ab, bricht ein großer Teil des Umsatzes weg. Käufer preisen das ein oder steigen aus.",
+    "erste_schritte": "Umsatz je Kunde der letzten drei Jahre auflisten. Mit dem größten Kunden einen mehrjährigen Rahmenvertrag schließen. Zwei weitere Kunden gezielt ausbauen."
+  },
+  {
+    "id": "wissen_bei_einer_person",
+    "name": "Wissen bei einer Person",
+    "frage": "Gibt es Aufgaben, die nur eine einzige Person beherrscht?",
+    "warum": "Fällt diese Person aus oder geht sie mit dem Inhaber, steht das Unternehmen. Das gilt auch für Mitarbeitende, nicht nur für den Chef.",
+    "erste_schritte": "Aufgaben mit nur einer Person auflisten. Für jede eine zweite Person einarbeiten und den Ablauf aufschreiben."
+  },
+  {
+    "id": "zulassung_an_einer_person",
+    "name": "Zulassung hängt an einer Person",
+    "frage": "Hängt eine Zulassung oder Schlüsselqualifikation an einer einzigen Person, zum Beispiel ein Meistertitel, eine Konzession, ein Zertifikat oder eine Lizenz?",
+    "warum": "Ohne diese Person darf das Unternehmen einen Teil seiner Arbeit nicht mehr ausführen. Dann kommen nur Käufer infrage, die die Qualifikation selbst mitbringen.",
+    "erste_schritte": "Auflisten, welche Zulassungen an wem hängen. Für jede eine zweite Person qualifizieren oder die Zulassung auf das Unternehmen übertragen lassen."
+  },
+  {
+    "id": "abschluesse_unsauber",
+    "name": "Keine sauberen Abschlüsse",
+    "frage": "Fehlen vollständige Jahresabschlüsse der letzten drei Jahre, oder weichen sie stark von der gelebten Praxis ab?",
+    "warum": "Der Käufer und seine Bank rechnen mit diesen Zahlen. Lücken und Unstimmigkeiten kosten Vertrauen und verzögern oder beenden die Prüfung.",
+    "erste_schritte": "Mit dem Steuerberater die letzten drei Abschlüsse durchgehen. Einmaleffekte und Sonderposten schriftlich erklären."
+  },
+  {
+    "id": "privat_betrieblich_vermischt",
+    "name": "Privates und Geschäftliches vermischt",
+    "frage": "Laufen private Ausgaben, Fahrzeuge, Immobilien oder Angehörige ohne klare Funktion über das Unternehmen?",
+    "warum": "Der Käufer kann den echten Ertrag nicht erkennen. Jede Bereinigung muss er glauben, und das tut er selten in voller Höhe.",
+    "erste_schritte": "Private Posten auflisten und ab dem nächsten Geschäftsjahr trennen. Für die Vergangenheit eine nachvollziehbare Bereinigungsrechnung erstellen."
+  },
+  {
+    "id": "offene_rechtsstreite",
+    "name": "Offene Rechtsstreite und Gewährleistung",
+    "frage": "Gibt es laufende Rechtsstreite, ungeklärte Gewährleistungsfälle oder Auflagen von Behörden?",
+    "warum": "Offene Risiken übernimmt kein Käufer ohne Abschlag oder Einbehalt. Unbekannte Risiken, die später auftauchen, beenden Verhandlungen.",
+    "erste_schritte": "Alle offenen Fälle mit Stand und möglicher Höhe auflisten. Abschließen, was sich abschließen lässt."
+  },
+  {
+    "id": "betriebsstaette_ungeklaert",
+    "name": "Standort ungeklärt",
+    "frage": "Ist offen, ob der Käufer den Standort weiter nutzen kann, etwa wegen eines auslaufenden Mietvertrags oder einer Immobilie im Privatbesitz ohne Regelung?",
+    "warum": "Ohne gesicherten Standort kauft der Käufer ein Unternehmen, das umziehen muss. Das ist oft der Punkt, an dem Gespräche enden.",
+    "erste_schritte": "Mietvertrag prüfen und verlängern oder eine Option vereinbaren. Bei eigener Immobilie festlegen: mitverkaufen oder langfristig vermieten."
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "version": "1.0-neutral",
+  "bausteine": [
+    {"nr": 1, "name": "Unabhängigkeit vom Inhaber"},
+    {"nr": 2, "name": "Standardisierte Prozesse"},
+    {"nr": 3, "name": "Wiederkehrende Umsätze und Verträge"},
+    {"nr": 4, "name": "Digitale, skalierbare Systeme"},
+    {"nr": 5, "name": "Klare Positionierung und Spezialisierung"}
+  ],
+  "messgroessen": [
+    {
+      "id": "prozess_dokumentation",
+      "name": "Abläufe aufgeschrieben",
+      "baustein": 2,
+      "gewicht": 25,
+      "einheit": "prozent",
+      "null_bei": 0,
+      "voll_bei": 100,
+      "min": 0,
+      "max": 100,
+      "frage": "Wie viel Prozent Ihrer wichtigsten Abläufe sind aufgeschrieben?",
+      "ziel": "100 % der wichtigsten Abläufe aufgeschrieben"
+    },
+    {
+      "id": "inhaber_unabhaengigkeit",
+      "name": "Abwesenheit ohne Störung",
+      "baustein": 1,
+      "gewicht": 20,
+      "einheit": "arbeitstage",
+      "null_bei": 0,
+      "voll_bei": 10,
+      "min": 0,
+      "max": 365,
+      "frage": "Wie viele Arbeitstage am Stück waren Sie zuletzt weg, ohne dass etwas liegen blieb?",
+      "ziel": "10 Arbeitstage Abwesenheit ohne Störung"
+    },
+    {
+      "id": "team_kompetenz",
+      "name": "Team entscheidet selbst",
+      "baustein": 1,
+      "gewicht": 15,
+      "einheit": "prozent",
+      "null_bei": 0,
+      "voll_bei": 100,
+      "min": 0,
+      "max": 100,
+      "frage": "Wie viel Prozent der Aufgabenbereiche erledigt Ihr Team ohne Sie?",
+      "ziel": "100 % der Aufgabenbereiche ohne Inhaber"
+    },
+    {
+      "id": "wiederkehrende_umsaetze",
+      "name": "Umsatz aus Verträgen",
+      "baustein": 3,
+      "gewicht": 15,
+      "einheit": "prozent",
+      "null_bei": 0,
+      "voll_bei": 50,
+      "min": 0,
+      "max": 100,
+      "frage": "Wie viel Prozent Ihres Umsatzes kommen aus laufenden Verträgen?",
+      "ziel": "50 % des Umsatzes aus Verträgen"
+    },
+    {
+      "id": "digitale_reife",
+      "name": "Abläufe im System",
+      "baustein": 4,
+      "gewicht": 15,
+      "einheit": "prozent",
+      "null_bei": 0,
+      "voll_bei": 100,
+      "min": 0,
+      "max": 100,
+      "frage": "Wie viel Prozent Ihrer wichtigsten Abläufe laufen im System, ohne Zettel und ohne Nachtragen von Hand?",
+      "ziel": "100 % der wichtigsten Abläufe im System"
+    },
+    {
+      "id": "kerngebiet",
+      "name": "Umsatz im Kerngebiet",
+      "baustein": 5,
+      "gewicht": 10,
+      "einheit": "prozent",
+      "null_bei": 20,
+      "voll_bei": 70,
+      "min": 0,
+      "max": 100,
+      "frage": "Wie viel Prozent des Umsatzes kommen aus dem, wofür Ihr Unternehmen steht?",
+      "ziel": "70 % des Umsatzes im Kerngebiet"
+    }
+  ],
+  "stufen": [
+    {"bis": 30, "name": "nicht verkaufsbereit"},
+    {"bis": 60, "name": "teilweise strukturiert"},
+    {"bis": 79, "name": "gut strukturiert"},
+    {"bis": 100, "name": "sehr gut strukturiert"}
+  ],
+  "plan_kapazitaet_tage": {"30": 15, "90": 45, "180": 90}
+}

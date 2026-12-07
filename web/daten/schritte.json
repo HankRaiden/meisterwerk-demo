@@ -1,0 +1,57 @@
+[
+  {
+    "nr": 1,
+    "satz": "Es läuft auch mal ohne Sie.",
+    "kurz": "Ohne Sie",
+    "kaeufer_will": "Ein Käufer will sehen, dass das Tagesgeschäft weiterläuft, wenn Sie nicht da sind.",
+    "team_zeile": "Wer vertritt wen, und was passiert, wenn jemand fehlt.",
+    "testfrage": "Können Sie zwei Wochen wegbleiben, ohne dass etwas liegen bleibt?",
+    "werkzeug": "vertretung",
+    "werkzeug_name": "Vertretung und Urlaubstest",
+    "messgroessen": ["inhaber_unabhaengigkeit", "team_kompetenz"]
+  },
+  {
+    "nr": 2,
+    "satz": "Es steht aufgeschrieben.",
+    "kurz": "Aufgeschrieben",
+    "kaeufer_will": "Ein Käufer will die wichtigsten Abläufe nachlesen können, statt sie in Köpfen zu suchen.",
+    "team_zeile": "Die wichtigsten Abläufe zum Nachlesen, mit Zuständigen und Prüftermin.",
+    "testfrage": "Könnte ein Neuer Ihre wichtigsten Abläufe nachlesen?",
+    "werkzeug": "ablaeufe",
+    "werkzeug_name": "Abläufe-Handbuch",
+    "messgroessen": ["prozess_dokumentation"]
+  },
+  {
+    "nr": 3,
+    "satz": "Das Geld kommt wieder.",
+    "kurz": "Verträge",
+    "kaeufer_will": "Ein Käufer will Umsatz sehen, der schon vertraglich feststeht, bevor das Jahr beginnt.",
+    "team_zeile": "",
+    "testfrage": "Welcher Teil des Umsatzes ist am 1. Januar schon sicher?",
+    "werkzeug": "vertraege",
+    "werkzeug_name": "Verträge",
+    "messgroessen": ["wiederkehrende_umsaetze"]
+  },
+  {
+    "nr": 4,
+    "satz": "Es steht im System.",
+    "kurz": "Im System",
+    "kaeufer_will": "Ein Käufer will Aufträge, Kunden und Zahlen an einem Ort finden und prüfen können.",
+    "team_zeile": "",
+    "testfrage": "Finden Sie Aufträge, Kunden und Zahlen ohne Zettel und ohne Nachfragen?",
+    "werkzeug": "kennzahlen",
+    "werkzeug_name": "Kennzahlen",
+    "messgroessen": ["digitale_reife"]
+  },
+  {
+    "nr": 5,
+    "satz": "Jeder weiß, wofür Sie stehen.",
+    "kurz": "Kerngebiet",
+    "kaeufer_will": "Ein Käufer will in einem Satz sagen können, was er kauft.",
+    "team_zeile": "",
+    "testfrage": "Können Sie in einem Satz sagen, was Sie besser können als andere?",
+    "werkzeug": "marktstellung",
+    "werkzeug_name": "Marktstellung",
+    "messgroessen": ["kerngebiet"]
+  }
+]

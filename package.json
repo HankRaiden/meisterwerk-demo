@@ -1,0 +1,13 @@
+{
+  "name": "meisterwerk-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Produkt-Demo Meisterwerk: Vom Lebenswerk zum Meisterwerk",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/{kern,daten,texte,technik}/**/*.test.mjs\"",
+    "test:browser": "node tests/browser/alle.mjs",
+    "dev": "node werkzeug/server.mjs"
+  }
+}
