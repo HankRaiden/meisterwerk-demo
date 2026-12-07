@@ -137,6 +137,9 @@ async function verlauf(t) {
 
   await t.oeffne('/demo#/verlauf', 390);
   assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  // „von 100“ bleibt zusammen und ragt nicht aus seiner Kachel.
+  await t.warteAuf('.kennzahl-einheit');
+  assert.equal(await t.js(`[...document.querySelectorAll('.kennzahl-einheit')].filter(e => /^von\\s\\d+$/.test(e.textContent)).every(e => e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).fontSize) && e.getBoundingClientRect().right <= e.closest('.kennzahl').getBoundingClientRect().right)`), true, '„von 100“ bricht um');
   assert.deepEqual(await t.js(`[...document.querySelectorAll('.unterleiste a')].map(a => a.getAttribute('href'))`), ['#/cockpit', '#/ausfall', '#/verlauf', '#/woche']);
 }
 

@@ -97,7 +97,8 @@ export function kennzahl({ name, wert, einheit, zusatz, wertName }) {
     h('dt', { class: 'kennzahl-name' }, name),
     h('dd', { class: 'kennzahl-wert' },
       h('span', { class: 'kennzahl-zahl', data: { wert: wertName } }, wert),
-      einheit ? h('span', { class: 'kennzahl-einheit' }, einheit) : null),
+      // „von 100“ bleibt zusammen; passt es nicht neben die Zahl, rückt es als Ganzes darunter.
+      einheit ? h('span', { class: 'kennzahl-einheit' }, einheit.replace(/^von (\d+)$/, 'von\u00A0$1')) : null),
     h('dd', { class: 'kennzahl-zusatz', data: { zusatz: wertName } }, zusatz));
 }
 
