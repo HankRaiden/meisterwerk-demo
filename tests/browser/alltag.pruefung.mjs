@@ -335,6 +335,38 @@ async function sichern(t) {
   await t.leereSpeicher();
 }
 
+async function kalender(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/fahrplan');
+  assert.match(await t.text('[data-kalender]'), /7 Termine/);
+  assert.match(await t.text('[data-kalender]'), /4 aus dem Fahrplan/);
+  assert.match(await t.text('[data-kalender]'), /3 Aufgaben/);
+  assert.match(await t.text('[data-kalender]'), /eine Woche vorher/);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="kalender-diskret"]').checked`), true);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="kalender-diskret"]').labels.length`), 1);
+  await t.cdp('Page.setDownloadBehavior', { behavior: 'deny' });
+  const fange = `(() => { window.__datei = null; const alt = URL.createObjectURL; URL.createObjectURL = b => { window.__datei = b; return alt.call(URL, b); }; })()`;
+  await t.js(fange);
+  await t.klick('[data-aktion="kalender"]');
+  await t.warteBis('!!window.__datei');
+  let text = await t.js('window.__datei.text()');
+  assert.equal(await t.js('window.__datei.type'), 'text/calendar;charset=utf-8');
+  assert.equal(text.match(/BEGIN:VEVENT/g).length, 7);
+  assert.doesNotMatch(text, /Verkauf/);
+  assert.equal(await t.js(`document.querySelector('[data-kalender-link]').getAttribute('download')`), 'meisterwerk-termine.ics');
+  assert.match(await t.text('[data-meldung]'), /7 Termine/);
+  // Ohne Haken stehen die Termine mit vollem Namen in der Datei.
+  await t.klick('label:has([data-eingabe="kalender-diskret"])');
+  await t.js('window.__datei = null');
+  await t.klick('[data-aktion="kalender"]');
+  await t.warteBis('!!window.__datei');
+  text = await t.js('window.__datei.text()');
+  assert.match(text.replace(/\r\n /g, ''), /SUMMARY:Meisterwerk: Verkaufsprozess beginnt/);
+  await t.oeffne('/demo#/fahrplan', 390);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.ok(await t.js(`(() => { const k = document.querySelector('[data-aktion="kalender"]').getBoundingClientRect(); return k.height >= 44; })()`));
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
@@ -344,4 +376,5 @@ export async function pruefe(t) {
   await bankblatt(t);
   await meineWoche(t);
   await sichern(t);
+  await kalender(t);
 }

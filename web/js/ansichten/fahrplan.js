@@ -4,6 +4,7 @@ import { zahl, monat } from '../format.js';
 import { knopf } from '../bausteine.js';
 import { zahlfeld, monatswahl, setzeMonatswahl } from '../felder.js';
 import { STANDARD, gueltigeAnnahmen } from '../kern/fahrplan.js';
+import { termine, kalenderdatei } from '../kern/kalender.js';
 
 const ABSCHNITTE = {
   vorbereitung: ['Vorbereitung', 'Maßnahmen umsetzen. Dabei entstehen die Belege.'],
@@ -56,6 +57,40 @@ function zeichneStrahl(el, k) {
     plan.pufferMonate < 0 ? h('p', null, h('a', { class: 'btn btn-secondary', href: '#/aktionsplan' }, 'Die ersten 30 Tage ansehen')) : null);
 }
 
+// Bleibt, solange die Seite offen ist: Titel ohne das Wort „Verkauf“.
+let diskret = true;
+const zwei = n => String(n).padStart(2, '0');
+const stempel = () => { const d = new Date(); return `${d.getUTCFullYear()}${zwei(d.getUTCMonth() + 1)}${zwei(d.getUTCDate())}T${zwei(d.getUTCHours())}${zwei(d.getUTCMinutes())}${zwei(d.getUTCSeconds())}Z`; };
+
+function zeichneKalender(el, k) {
+  leere(el);
+  const liste = termine(k.zustand, k.lage, { diskret });
+  el.hidden = liste.length === 0;
+  if (!liste.length) return;
+  const aufgaben = liste.filter(t => t.id.startsWith('aufgabe-')).length;
+  const meilen = liste.length - aufgaben;
+  const teile = [meilen ? `${zahl(meilen)} aus dem Fahrplan` : '', aufgaben ? `${aufgaben === 1 ? '1 Aufgabe' : `${zahl(aufgaben)} Aufgaben`} mit Termin` : ''].filter(Boolean);
+  fuege(el,
+    h('div', { class: 'abschnitt-kopf' }, h('h2', { id: 'kalender-titel' }, 'In Ihren Kalender')),
+    h('p', null, h('strong', null, liste.length === 1 ? '1 Termin' : `${zahl(liste.length)} Termine`), `: ${teile.join(' und ')}. Jeder Termin erinnert Sie eine Woche vorher.`),
+    h('label', { class: 'wahl' },
+      h('input', { type: 'checkbox', checked: diskret, data: { eingabe: 'kalender-diskret' }, onchange: ereignis => { diskret = ereignis.target.checked; } }),
+      h('span', { class: 'wahl-kasten', 'aria-hidden': 'true' }),
+      h('span', { class: 'wahl-text' }, 'Ohne das Wort „Verkauf“, falls andere Ihren Kalender sehen')),
+    h('div', { class: 'knopfzeile' },
+      knopf('Termine in den Kalender legen', { data: { aktion: 'kalender' }, onclick: ereignis => {
+        const aktuell = termine(k.zustand, k.lage, { diskret });
+        const link = ereignis.currentTarget.parentElement.querySelector('[data-kalender-link]');
+        link.href = URL.createObjectURL(new Blob([kalenderdatei(aktuell, stempel())], { type: 'text/calendar;charset=utf-8' }));
+        link.download = 'meisterwerk-termine.ics';
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+        k.melde(`${aktuell.length === 1 ? '1 Termin liegt' : `${zahl(aktuell.length)} Termine liegen`} als Datei bei Ihren Downloads. Ein Doppelklick öffnet sie im Kalender.`);
+      } }),
+      h('a', { hidden: true, data: { 'kalender-link': true } })),
+    h('p', { class: 'fussnote' }, 'Die Datei passt zu Outlook, Apple Kalender und Google Kalender. Ändert sich der Fahrplan, legen Sie die Termine neu an.'));
+}
+
 function fuelle(el, k) {
   const { lage } = k;
   const plan = lage.fahrplan;
@@ -69,6 +104,7 @@ function fuelle(el, k) {
     if (document.activeElement !== feld) feld.value = String(fest[feld.dataset.annahme]);
   }
   zeichneStrahl(el.querySelector('[data-strahl]'), k);
+  zeichneKalender(el.querySelector('[data-kalender]'), k);
 }
 
 export const fahrplan = {
@@ -89,6 +125,8 @@ export const fahrplan = {
         beiAenderung: wert => k.speicher.aendere(z => { (eigen() ? z.eigen : z.beispiel).wunschtermin = wert; }) }),
 
       h('section', { class: 'fahrplan-ergebnis', data: { strahl: true, tour: 'fahrplan' }, 'aria-live': 'polite', 'aria-label': 'Fahrplan' }),
+
+      h('section', { class: 'abschnitt kalender', data: { kalender: true }, 'aria-labelledby': 'kalender-titel' }),
 
       h('details', { class: 'annahmen', data: { id: 'annahmen' } },
         h('summary', null, 'Annahmen ändern'),
