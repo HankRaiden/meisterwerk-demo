@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -142,4 +142,26 @@ export function briefstand(daten, wert) {
   const absaetze = daten.absaetze.map(a => ({ ...a, text: wert[a.id] || '' }));
   const geschrieben = absaetze.filter(a => a.text !== '').length;
   return { gesamt: absaetze.length, geschrieben, absaetze, fertig: geschrieben === absaetze.length };
+}
+
+// Entscheidungsrahmen: Wer darf was entscheiden, ohne den Inhaber zu fragen?
+export const RAHMEN_BETRAG_MAX = 9999999;
+
+export function rahmenVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'rahmen');
+  return Object.fromEntries(stamm.werk.rahmen.entscheidungen.map(e => {
+    const x = istObjekt(w[e.id]) ? w[e.id] : {};
+    const betrag = e.betrag && typeof x.betrag === 'number' && Number.isFinite(x.betrag) && Math.floor(x.betrag) >= 1 && x.betrag <= RAHMEN_BETRAG_MAX ? Math.floor(x.betrag) : null;
+    return [e.id, { wer: text(x.wer, 40), betrag }];
+  }));
+}
+
+export function rahmenstand(daten, wert) {
+  const zeilen = daten.entscheidungen.map(e => {
+    const { wer, betrag } = wert[e.id];
+    const geregelt = wer !== '' && (!e.betrag || betrag !== null);
+    const fehlt = !e.betrag || geregelt ? null : wer !== '' ? 'betrag' : betrag !== null ? 'wer' : null;
+    return { ...e, wer, betrag, geregelt, fehlt };
+  });
+  return { gesamt: zeilen.length, geregelt: zeilen.filter(z => z.geregelt).length, zeilen };
 }

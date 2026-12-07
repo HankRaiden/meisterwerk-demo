@@ -24,7 +24,7 @@ function gliederung(k) {
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }, { route: 'kurzprofil', name: 'Kurzprofil' }, { route: 'brief', name: 'Brief an den Nachfolger' }] },
-    { id: 'betrieb', titel: 'Für den Betrieb', eintraege: [{ route: 'notfall', name: 'Notfallkoffer' }, { route: 'teamfragen', name: 'Fragebogen fürs Team' }] },
+    { id: 'betrieb', titel: 'Für den Betrieb', eintraege: [{ route: 'notfall', name: 'Notfallkoffer' }, { route: 'teamfragen', name: 'Fragebogen fürs Team' }, { route: 'rahmen', name: 'Entscheidungsrahmen' }] },
     { id: 'ich', titel: 'Für Sie persönlich', eintraege: [{ route: 'danach', name: 'Das Leben danach' }, { route: 'freiheit', name: 'Freiheitszahl' }] },
     { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'woerter', name: 'Was heißt das?' }, { route: 'sichern', name: 'Sichern und laden' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))

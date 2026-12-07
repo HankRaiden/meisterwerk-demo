@@ -259,5 +259,54 @@
       "b_fehler": "",
       "b_wunsch": ""
     }
+  },
+  "rahmen": {
+    "entscheidungen": [
+      {
+        "id": "r_angebot",
+        "name": "Angebote abgeben",
+        "betrag": true,
+        "vorschlag": "Vertrieb"
+      },
+      {
+        "id": "r_bestellung",
+        "name": "Material bestellen",
+        "betrag": true,
+        "vorschlag": "Projektleitung"
+      },
+      {
+        "id": "r_kulanz",
+        "name": "Reklamation und Kulanz",
+        "betrag": true,
+        "vorschlag": "Serviceleitung"
+      },
+      {
+        "id": "r_urlaub",
+        "name": "Urlaub genehmigen",
+        "betrag": false,
+        "vorschlag": "Teamleitung"
+      },
+      {
+        "id": "r_einsatz",
+        "name": "Einsatzplan ändern",
+        "betrag": false,
+        "vorschlag": "Projektleitung"
+      },
+      {
+        "id": "r_stunden",
+        "name": "Überstunden anordnen",
+        "betrag": false,
+        "vorschlag": "Meister oder Teamleitung"
+      }
+    ],
+    "beispiel": {
+      "r_bestellung": {
+        "wer": "Projektleitung",
+        "betrag": 2000
+      },
+      "r_urlaub": {
+        "wer": "Serviceleitung"
+      }
+    }
   }
 }

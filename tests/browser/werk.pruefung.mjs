@@ -219,6 +219,39 @@ async function brief(t) {
   await schmal(t, 'brief');
 }
 
+async function rahmen(t) {
+  await t.leereSpeicher();
+  // Der Tipp im Fragebogen führt hierher.
+  await t.oeffne('/demo#/teamfragen');
+  await t.klick('[data-auswertung] [data-tipp] a[href="#/rahmen"]');
+  await t.warteBis(`location.hash === '#/rahmen' && !!document.querySelector('[data-rahmen]')`);
+  assert.equal(await t.js('document.title'), 'Entscheidungsrahmen · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/rahmen"]'), 'Entscheidungsrahmen');
+  assert.match(await t.text('main h1'), /2 von 6 Entscheidungen trifft Ihr Team ohne Sie/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-rahmen] [data-rahmen-zeile]').length`), 6);
+  assert.doesNotMatch(await t.text('[data-rahmen]'), /verkauf|käufer|exit|preis|übergabe/i);
+  assert.match(await t.text('[data-rahmen-zeile="r_bestellung"]'), /Projektleitung/);
+  assert.match(await t.text('[data-rahmen-zeile="r_bestellung"]'), /bis 2\.000/);
+  assert.match(await t.text('[data-rahmen-zeile="r_angebot"]'), /Chef/);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-rahmen-felder] input')].every(f => f.labels.length === 1)`), true);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="rahmen-betrag-r_bestellung"]').value`), '2.000');
+  // Erst Person und Betrag zusammen machen eine Regel.
+  await t.tippe('[data-eingabe="rahmen-wer-r_angebot"]', 'Serviceleitung');
+  await t.warteBis(`/Betrag/.test(document.querySelector('[data-entscheidung="r_angebot"] [data-rahmen-hinweis]').textContent)`);
+  assert.match(await t.text('main h1'), /2 von 6/);
+  await t.tippe('[data-eingabe="rahmen-betrag-r_angebot"]', '5000');
+  await t.warteBis(`/3 von 6/.test(document.querySelector('main h1').textContent)`);
+  assert.equal(await t.js(`document.activeElement.dataset.eingabe`), 'rahmen-betrag-r_angebot');
+  assert.match(await t.text('[data-rahmen-zeile="r_angebot"]'), /Serviceleitung/);
+  assert.match(await t.text('[data-rahmen-zeile="r_angebot"]'), /bis 5\.000/);
+  assert.equal(await t.text('[data-entscheidung="r_angebot"] [data-rahmen-hinweis]'), '');
+  await imDruck(t, '[data-rahmen]', ['[data-rahmen-felder]', '.seitenkopf', '.knopfzeile']);
+  await t.oeffne('/demo#/rahmen');
+  assert.match(await t.text('main h1'), /3 von 6/);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="rahmen-wer-r_angebot"]').value`), 'Serviceleitung');
+  await schmal(t, 'rahmen');
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
@@ -226,4 +259,5 @@ export async function pruefe(t) {
   await teamfragen(t);
   await freiheit(t);
   await brief(t);
+  await rahmen(t);
 }

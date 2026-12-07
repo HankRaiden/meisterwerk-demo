@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
@@ -205,7 +205,7 @@ test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den W
 });
 
 test('Die Werkzeuge der zweiten Runde sieht nur der Inhaber', () => {
-  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief']) {
+  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen']) {
     assert.equal(erlaubt('inhaber', route), true, route);
     assert.equal(erlaubt('team', route), false, route);
     assert.equal(erlaubt('kaeufer', route), false, route);
@@ -242,4 +242,45 @@ test('Brief an den Nachfolger: mit eigenen Zahlen leer; Text wird gekürzt, Frem
   assert.equal(briefstand(stamm.werk.brief, wert).geschrieben, 1);
   const voll = Object.fromEntries(stamm.werk.brief.absaetze.map(a => [a.id, 'x']));
   assert.equal(briefstand(stamm.werk.brief, voll).fertig, true);
+});
+
+test('Entscheidungsrahmen: sechs Entscheidungen ohne ein Wort vom Verkauf; im Beispiel sind zwei geregelt', () => {
+  const d = stamm.werk.rahmen;
+  assert.equal(d.entscheidungen.length, 6);
+  assert.equal(new Set(d.entscheidungen.map(e => e.id)).size, 6);
+  assert.ok(d.entscheidungen.filter(e => e.betrag).length >= 3);
+  for (const e of d.entscheidungen) {
+    assert.ok(e.name.length <= 30, e.name);
+    assert.doesNotMatch(e.name, /verkauf|käufer|exit|preis|übergabe/i);
+  }
+  const stand = rahmenstand(d, rahmenVon(startzustand(stamm), stamm, 'beispiel'));
+  assert.deepEqual([stand.gesamt, stand.geregelt], [6, 2]);
+  assert.deepEqual(stand.zeilen.map(z => z.id), d.entscheidungen.map(e => e.id));
+  const bestellung = stand.zeilen.find(z => z.id === 'r_bestellung');
+  assert.deepEqual([bestellung.wer, bestellung.betrag, bestellung.geregelt, bestellung.fehlt], ['Projektleitung', 2000, true, null]);
+  assert.equal(rahmenstand(d, rahmenVon(eigen(startzustand(stamm)), stamm, 'eigen')).geregelt, 0);
+});
+
+test('Entscheidungsrahmen: mit Betrag gilt eine Regel erst, wenn Person und Betrag stehen', () => {
+  const d = stamm.werk.rahmen;
+  const z = startzustand(stamm);
+  z.werk.rahmen.beispiel = {
+    r_angebot: { wer: '  Serviceleitung  ' }, r_bestellung: { betrag: 500 }, r_kulanz: { wer: 'x'.repeat(60), betrag: 300.4 },
+    r_urlaub: { wer: 'Serviceleitung', betrag: 900 }, r_einsatz: { wer: 7, betrag: -1 }, r_stunden: 'quatsch', fremd: { wer: 'a' },
+  };
+  const wert = rahmenVon(z, stamm, 'beispiel');
+  assert.deepEqual(Object.keys(wert), d.entscheidungen.map(e => e.id));
+  assert.deepEqual(wert.r_angebot, { wer: 'Serviceleitung', betrag: null });
+  assert.deepEqual([wert.r_kulanz.wer.length, wert.r_kulanz.betrag], [40, 300]);
+  assert.deepEqual(wert.r_urlaub, { wer: 'Serviceleitung', betrag: null }, 'ohne Betragsfeld kein Betrag');
+  assert.deepEqual([wert.r_einsatz, wert.r_stunden], [{ wer: '', betrag: null }, { wer: '', betrag: null }]);
+  const stand = rahmenstand(d, wert);
+  const zeile = id => stand.zeilen.find(x => x.id === id);
+  assert.deepEqual([zeile('r_angebot').geregelt, zeile('r_angebot').fehlt], [false, 'betrag']);
+  assert.deepEqual([zeile('r_bestellung').geregelt, zeile('r_bestellung').fehlt], [false, 'wer']);
+  assert.deepEqual([zeile('r_kulanz').geregelt, zeile('r_urlaub').geregelt, zeile('r_einsatz').geregelt], [true, true, false]);
+  assert.equal(zeile('r_einsatz').fehlt, null, 'leer ist nicht halb');
+  assert.equal(stand.geregelt, 2);
+  z.werk.rahmen.beispiel = { r_angebot: { wer: 'a', betrag: 10000000 } };
+  assert.equal(rahmenVon(z, stamm, 'beispiel').r_angebot.betrag, null);
 });

@@ -38,8 +38,9 @@ import { kurzprofilAnsicht } from './ansichten/kurzprofil.js';
 import { teamfragenAnsicht } from './ansichten/teamfragen.js';
 import { freiheitAnsicht } from './ansichten/freiheit.js';
 import { briefAnsicht } from './ansichten/brief.js';
+import { rahmenAnsicht } from './ansichten/rahmen.js';
 
-const ANSICHTEN = { brief: briefAnsicht, freiheit: freiheitAnsicht, teamfragen: teamfragenAnsicht, kurzprofil: kurzprofilAnsicht, danach: lebenDanach, notfall: notfallkoffer, woerter: woerterAnsicht, sichern: sicherung, woche: meineWoche, bankblatt: bankblattAnsicht, ausfall: ausfallTest, verlauf: verlaufAnsicht, unterlagen: unterlagenCheck, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
+const ANSICHTEN = { rahmen: rahmenAnsicht, brief: briefAnsicht, freiheit: freiheitAnsicht, teamfragen: teamfragenAnsicht, kurzprofil: kurzprofilAnsicht, danach: lebenDanach, notfall: notfallkoffer, woerter: woerterAnsicht, sichern: sicherung, woche: meineWoche, bankblatt: bankblattAnsicht, ausfall: ausfallTest, verlauf: verlaufAnsicht, unterlagen: unterlagenCheck, cockpit, schritt, 'exit-score': exitScore, kaeuferbrille, aktionsplan, preishebel, fahrplan, uebergabemappe, 'meine-zahlen': eigeneZahlen, ergebnis, heute: teamStart, pakete, einordnung, kontakt };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
