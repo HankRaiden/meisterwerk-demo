@@ -21,14 +21,14 @@ export async function pruefe(t) {
   assert.match(await t.text('[data-fahrplan-satz]'), /Es fehlen 15 Monate\. Dann zählen die ersten 30 Tage des Plans\./);
   assert.equal(await t.js('document.activeElement.dataset.eingabe'), 'wunschtermin-jahr');
   await t.js(setze(monatAb(22)));
-  await t.warteBis(`/1 Monat Puffer/.test(document.querySelector('[data-fahrplan-satz]').textContent)`);
+  await t.warteBis(`/1\\sMonat\\sPuffer/.test(document.querySelector('[data-fahrplan-satz]').textContent)`);
   await t.js(setze(monatAb(21)));
   await t.warteBis(`/genau jetzt/.test(document.querySelector('[data-fahrplan-satz]').textContent)`);
 
   // Annahmen ändern den Zeitstrahl.
   await t.klick('details[data-id="annahmen"] summary');
   await t.tippe('[data-annahme="verkauf"]', '6');
-  await t.warteBis(`/6 Monate Puffer/.test(document.querySelector('[data-fahrplan-satz]').textContent)`);
+  await t.warteBis(`/6\\sMonate\\sPuffer/.test(document.querySelector('[data-fahrplan-satz]').textContent)`);
   assert.match(await t.text('[data-abschnitt="verkauf"]'), /6 Monate/);
   for (const unsinn of ['', 'abc', '-4', '2,5']) {
     await t.tippe('[data-annahme="verkauf"]', unsinn);
