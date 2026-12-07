@@ -715,3 +715,12 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 34px; 
   .ergebnis-schritte .zeile > .balken { grid-column: 2 / -1; grid-row: 2; }
   .ergebnis-schritte .zeile > :nth-child(5) { display: none; }
 }
+
+/* ── Heute dran (Team) ──────────────────────────────────────────────── */
+.heute-liste .zeile { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto; align-items: center; gap: var(--space-2) var(--space-4); }
+.heute-liste a { font-weight: 500; color: var(--color-text); text-decoration-color: var(--linie); }
+.heute-satz { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.2; }
+@media (max-width: 899.98px) {
+  .heute-liste .zeile { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: var(--space-3); }
+  .heute-liste .rechts { justify-self: start; text-align: left; }
+}

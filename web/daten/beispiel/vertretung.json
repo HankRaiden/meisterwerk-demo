@@ -1,23 +1,116 @@
 {
   "personen": [
-    {"id": "gf", "kuerzel": "GF", "rolle": "Inhaber und Geschäftsführer", "inhaber": true},
-    {"id": "kl", "kuerzel": "KL", "rolle": "Kaufmännische Leitung", "inhaber": false},
-    {"id": "pl", "kuerzel": "PL", "rolle": "Projektleitung", "inhaber": false},
-    {"id": "sl", "kuerzel": "SL", "rolle": "Serviceleitung", "inhaber": false},
-    {"id": "vi", "kuerzel": "VI", "rolle": "Vertrieb Innendienst", "inhaber": false},
-    {"id": "bu", "kuerzel": "BU", "rolle": "Buchhaltung", "inhaber": false}
+    {
+      "id": "gf",
+      "kuerzel": "GF",
+      "rolle": "Inhaber und Geschäftsführer",
+      "inhaber": true
+    },
+    {
+      "id": "kl",
+      "kuerzel": "KL",
+      "rolle": "Kaufmännische Leitung",
+      "inhaber": false
+    },
+    {
+      "id": "pl",
+      "kuerzel": "PL",
+      "rolle": "Projektleitung",
+      "inhaber": false
+    },
+    {
+      "id": "sl",
+      "kuerzel": "SL",
+      "rolle": "Serviceleitung",
+      "inhaber": false
+    },
+    {
+      "id": "vi",
+      "kuerzel": "VI",
+      "rolle": "Vertrieb Innendienst",
+      "inhaber": false
+    },
+    {
+      "id": "bu",
+      "kuerzel": "BU",
+      "rolle": "Buchhaltung",
+      "inhaber": false
+    }
   ],
   "bereiche": [
-    {"id": "angebote", "name": "Angebote kalkulieren", "koennen": ["gf"]},
-    {"id": "grosskunden", "name": "Großkunden betreuen", "koennen": ["gf"]},
-    {"id": "einkauf", "name": "Einkauf und Lieferanten verhandeln", "koennen": ["gf"]},
-    {"id": "personal", "name": "Einstellungen und Personalgespräche", "koennen": ["gf"]},
-    {"id": "freigaben", "name": "Zahlungen freigeben", "koennen": ["gf"]},
-    {"id": "reklamation", "name": "Reklamationen entscheiden", "koennen": ["gf"]},
-    {"id": "lohn", "name": "Lohnabrechnung vorbereiten", "koennen": ["bu"]},
-    {"id": "projekte", "name": "Projekte planen und steuern", "koennen": ["pl", "sl"]},
-    {"id": "service", "name": "Serviceeinsätze disponieren", "koennen": ["sl", "pl"]},
-    {"id": "rechnungen", "name": "Rechnungen stellen und mahnen", "koennen": ["bu", "kl"]}
+    {
+      "id": "angebote",
+      "name": "Angebote kalkulieren",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "grosskunden",
+      "name": "Großkunden betreuen",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "einkauf",
+      "name": "Einkauf und Lieferanten verhandeln",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "personal",
+      "name": "Einstellungen und Personalgespräche",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "freigaben",
+      "name": "Zahlungen freigeben",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "reklamation",
+      "name": "Reklamationen entscheiden",
+      "koennen": [
+        "gf"
+      ]
+    },
+    {
+      "id": "lohn",
+      "name": "Lohnabrechnung vorbereiten",
+      "koennen": [
+        "bu"
+      ]
+    },
+    {
+      "id": "projekte",
+      "name": "Projekte planen und steuern",
+      "koennen": [
+        "pl",
+        "sl"
+      ]
+    },
+    {
+      "id": "service",
+      "name": "Serviceeinsätze disponieren",
+      "koennen": [
+        "sl",
+        "pl"
+      ]
+    },
+    {
+      "id": "rechnungen",
+      "name": "Rechnungen stellen und mahnen",
+      "koennen": [
+        "bu",
+        "kl"
+      ]
+    }
   ],
   "urlaubstests": [
     {
@@ -28,10 +121,23 @@
       "geplante_tage": 5,
       "stoerungsfreie_tage": 4,
       "protokoll": [
-        {"was": "Ein Angebot für einen Großkunden blieb zwei Tage liegen.", "hing_an": "GF", "erledigt_durch": "nach der Rückkehr"},
-        {"was": "Der Zahlungslauf am Freitag wurde nicht freigegeben.", "hing_an": "GF", "erledigt_durch": "nach der Rückkehr"},
-        {"was": "Rückfrage zu einer Reklamation.", "hing_an": "GF", "erledigt_durch": "SL, nach einem Anruf beim Inhaber"}
+        {
+          "was": "Ein Angebot für einen Großkunden blieb zwei Tage liegen.",
+          "hing_an": "GF",
+          "erledigt_durch": "nach der Rückkehr"
+        },
+        {
+          "was": "Der Zahlungslauf am Freitag wurde nicht freigegeben.",
+          "hing_an": "GF",
+          "erledigt_durch": "nach der Rückkehr"
+        },
+        {
+          "was": "Rückfrage zu einer Reklamation.",
+          "hing_an": "GF",
+          "erledigt_durch": "SL, nach einem Anruf beim Inhaber"
+        }
       ]
     }
-  ]
+  ],
+  "team_sicht": "bu"
 }
