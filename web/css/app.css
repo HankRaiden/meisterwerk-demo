@@ -220,7 +220,10 @@ main:focus { outline: none; }
   .kennzahl:nth-child(odd) { padding-left: 0; border-left: 0; }
   .kennzahl:nth-child(n + 3) { border-top: 1px solid var(--linie); }
   .cockpit-raster { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
-  .cockpit-seite { gap: var(--space-8); }
+  /* Einspaltig zählt die Reihenfolge: Formel, diese Woche, Alltag, Werkzeuge, Schluss. */
+  .cockpit-seite { display: contents; }
+  .cockpit-werkzeuge { order: 1; }
+  .cockpit-raster [data-ohne-verkauf] { order: 2; }
   .rahmen { padding: var(--space-4); }
   .knopfzeile .btn-primary { flex: 1 1 100%; }
   .knopfzeile .btn-secondary { flex: 1 1 auto; }

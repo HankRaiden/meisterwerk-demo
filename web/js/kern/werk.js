@@ -209,3 +209,18 @@ export function vertragsluecke(wert, heute, wunschtermin) {
   const takt = vertraege && monate > 0 ? { monate, proJahr: Math.min(vertraege, Math.ceil(vertraege * 12 / monate)) } : null;
   return { vollstaendig: vertraege !== null, heuteEuro, zielEuro, luecke, vertraege, erreicht: luecke === 0, takt };
 }
+
+// Karte im Cockpit: je Werkzeug ein Satz zum Stand, ohne Beträge. Was nur den Inhaber
+// angeht (Freiheitszahl, Leben danach, Wunschkäufer), gehört nicht auf den ersten Bildschirm.
+export function werkzeugkarte(stamm, zustand, modus) {
+  const koffer = notfallstand(stamm.werk.notfall, notfallVon(zustand, stamm, modus));
+  const rahmen = rahmenstand(stamm.werk.rahmen, rahmenVon(zustand, stamm, modus));
+  const v = vertragsluecke(vertragVon(zustand, stamm, modus), null, null);
+  const brief = briefstand(stamm.werk.brief, briefVon(zustand, stamm, modus));
+  return [
+    { route: 'notfall', name: 'Notfallkoffer', text: `${koffer.vorhanden} von ${koffer.gesamt} Dingen ${koffer.vorhanden === 1 ? 'liegt' : 'liegen'} bereit.` },
+    { route: 'rahmen', name: 'Entscheidungsrahmen', text: `${rahmen.geregelt} von ${rahmen.gesamt} Entscheidungen trifft Ihr Team ohne Sie.` },
+    { route: 'vertragsrechner', name: 'Vertrags-Rechner', text: !v.vollstaendig ? 'Noch nicht gerechnet.' : v.erreicht ? 'Das Ziel ist erreicht.' : v.vertraege === 1 ? '1 Vertrag fehlt bis zum Ziel.' : `${v.vertraege} Verträge fehlen bis zum Ziel.` },
+    { route: 'brief', name: 'Brief an den Nachfolger', text: `${brief.geschrieben} von ${brief.gesamt} Absätzen ${brief.geschrieben === 1 ? 'ist' : 'sind'} geschrieben.` },
+  ];
+}

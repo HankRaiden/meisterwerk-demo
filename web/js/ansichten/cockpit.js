@@ -5,6 +5,7 @@ import { h, leere, setzeWert, fuege } from '../dom.js';
 import { zahl, monat, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzahl, zaehle, verweis, rahmen, symbol } from '../bausteine.js';
 import { monatszahl } from '../kern/fahrplan.js';
+import { werkzeugkarte } from '../kern/werk.js';
 import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort, belegtSatz, belegtZusatz } from './gemeinsam.js';
 
 const ZAHLWORT = ['Kein', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben'];
@@ -66,6 +67,9 @@ function fuelle(el, k) {
     zeile('aktionsplan', 'Aufgaben', `${zahl(aufgaben.verteilt)} von ${zahl(aufgaben.gesamt)} Maßnahmen verteilt${aufgaben.ueberfaellig ? `, ${zahl(aufgaben.ueberfaellig)} überfällig` : ''}.`),
     zeile('verlauf', 'Verlauf', festgehalten ? `Der Stand für ${monat(lage.heute)} ist festgehalten.` : `Der Stand für ${monat(lage.heute)} ist noch nicht festgehalten.`),
     zeile('unterlagen', 'Unterlagen', `${zahl(unterlagen.vorhanden)} von ${zahl(unterlagen.gesamt)} Unterlagen für die Prüfung liegen bereit.`));
+
+  // Werkzeuge für Betrieb und Inhaber: je Werkzeug ein Satz zum Stand.
+  fuege(leere(el.querySelector('[data-werkzeuge]')), werkzeugkarte(stamm, k.zustand, lage.modus).map(x => zeile(x.route, x.name, x.text)));
 
   // Vier Zahlen.
   zaehle(el.querySelector('[data-wert="score"]'), ergebnis.score);
@@ -138,11 +142,15 @@ export const cockpit = {
         kennzahl({ name: 'Bis zum Wunschtermin', wert: '', einheit: 'Monate', wertName: 'monate' })),
 
       h('div', { class: 'cockpit-raster' },
-        rahmen({ class: 'cockpit-formel', 'aria-labelledby': 'formel-titel', data: { tour: 'formel' } },
-          h('div', { class: 'rahmen-kopf' },
-            h('h2', { id: 'formel-titel' }, 'Die Formel in fünf Schritten'),
-            h('p', { class: 'legende' }, h('span', { class: 'legende-belegt' }, 'belegt'), h('span', { class: 'legende-gesagt' }, 'nur gesagt'))),
-          h('ol', { class: 'schrittliste' }, schritte)),
+        h('div', { class: 'cockpit-seite' },
+          rahmen({ class: 'cockpit-formel', 'aria-labelledby': 'formel-titel', data: { tour: 'formel' } },
+            h('div', { class: 'rahmen-kopf' },
+              h('h2', { id: 'formel-titel' }, 'Die Formel in fünf Schritten'),
+              h('p', { class: 'legende' }, h('span', { class: 'legende-belegt' }, 'belegt'), h('span', { class: 'legende-gesagt' }, 'nur gesagt'))),
+            h('ol', { class: 'schrittliste' }, schritte)),
+          rahmen({ class: 'cockpit-werkzeuge', 'aria-labelledby': 'werkzeuge-titel' },
+            h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'werkzeuge-titel' }, 'Ihre Werkzeuge')),
+            h('ul', { class: 'alltag-liste', data: { werkzeuge: true } }))),
 
         h('div', { class: 'cockpit-seite' },
           rahmen({ 'aria-labelledby': 'woche-titel' },

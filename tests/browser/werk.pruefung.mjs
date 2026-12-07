@@ -345,6 +345,41 @@ async function aushang(t) {
   await t.leereSpeicher();
 }
 
+// Das Cockpit führt zu den Werkzeugen: je Werkzeug ein Stand, kein Betrag.
+async function cockpitkarte(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/cockpit');
+  await t.warteAuf('[data-werkzeuge] a');
+  const karte = '[data-werkzeuge]';
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('${karte} a')].map(a => a.getAttribute('href'))`), ['#/notfall', '#/rahmen', '#/vertragsrechner', '#/brief']);
+  const text = await t.text(karte);
+  assert.match(text, /Notfallkoffer\s*\d+ von \d+ Dingen liegen bereit\./);
+  assert.match(text, /Entscheidungsrahmen\s*2 von 6 Entscheidungen trifft Ihr Team ohne Sie\./);
+  assert.match(text, /Vertrags-Rechner\s*16 Verträge fehlen bis zum Ziel\./);
+  assert.match(text, /Brief an den Nachfolger\s*3 von 5 Absätzen sind geschrieben\./);
+  // Auf dem Cockpit steht kein Betrag; die Freiheitszahl kommt dort nicht vor.
+  assert.equal(/€/.test(text), false, text);
+  // Der Stand folgt den Eingaben.
+  await t.klick(`${karte} a[href="#/brief"]`);
+  await t.warteAuf('[data-brief]');
+  await t.tippe('[data-eingabe="brief-b_fehler"]', 'Ich hätte früher Aufgaben abgegeben.');
+  await t.warteBis(`/4 von 5 Absätzen/.test(document.querySelector('main h1').textContent)`);
+  await t.ausMenue('cockpit');
+  await t.warteAuf(karte);
+  assert.match(await t.text(karte), /4 von 5 Absätzen sind geschrieben\./);
+  // Auf dem Handy passt die Karte ohne seitliches Scrollen.
+  await t.oeffne('/demo#/cockpit', 390);
+  await t.warteAuf(karte);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= window.innerWidth'), true);
+  // Auf schmalen Geräten kommt zuerst, was diese Woche ansteht, dann die Werkzeuge.
+  const oben = sel => t.js(`Math.round(document.querySelector('${sel}').getBoundingClientRect().top + scrollY)`);
+  assert.ok(await oben('[data-woche]') < await oben(karte), 'Diese Woche steht vor den Werkzeugen');
+  assert.ok(await oben('[data-alltag]') < await oben(karte), 'Im Alltag steht vor den Werkzeugen');
+  assert.ok(await oben(karte) < await oben('[data-ohne-verkauf]'), 'die Werkzeuge stehen vor dem Schluss');
+  assert.equal(await t.text('#werkzeuge-titel'), 'Ihre Werkzeuge');
+  assert.ok(await t.js(`Math.min(...[...document.querySelectorAll('${karte} a')].map(a => a.getBoundingClientRect().height)) >= 44`));
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
@@ -356,4 +391,5 @@ export async function pruefe(t) {
   await wunschkaeufer(t);
   await vertragsrechner(t);
   await aushang(t);
+  await cockpitkarte(t);
 }

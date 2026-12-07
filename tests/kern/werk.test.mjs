@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand, wunschVon, wunschstand, vertragVon, vertragsluecke } from '../../web/js/kern/werk.js';
+import { werkzeugkarte, WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand, wunschVon, wunschstand, vertragVon, vertragsluecke } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
@@ -347,4 +347,34 @@ test('Vertrags-Rechner: erreicht, unvollständig und unbrauchbare Zahlen', () =>
   assert.deepEqual(vertragVon(e, stamm, 'eigen'), { umsatz: null, anteil: null, ziel: 50, vertragswert: null });
   e.werk.vertragsrechner.eigen = { umsatz: 800000.6, anteil: 12.5, ziel: 40, vertragswert: 9000 };
   assert.deepEqual(vertragVon(e, stamm, 'eigen'), { umsatz: 800000, anteil: 12.5, ziel: 40, vertragswert: 9000 });
+});
+
+test('Karte im Cockpit: je Werkzeug ein Satz zum Stand, ohne Betrag', () => {
+  const z = startzustand(stamm);
+  const karte = werkzeugkarte(stamm, z, 'beispiel');
+  assert.deepEqual(karte.map(x => x.route), ['notfall', 'rahmen', 'vertragsrechner', 'brief']);
+  assert.deepEqual(karte.map(x => x.name), ['Notfallkoffer', 'Entscheidungsrahmen', 'Vertrags-Rechner', 'Brief an den Nachfolger']);
+  // Was nur den Inhaber angeht (Freiheitszahl, Leben danach, Wunschkäufer), steht nicht auf dem ersten Bildschirm.
+  assert.equal(karte.some(x => ['freiheit', 'danach', 'wunschkaeufer'].includes(x.route)), false);
+  const koffer = notfallstand(stamm.werk.notfall, notfallVon(z, stamm, 'beispiel'));
+  assert.equal(karte[0].text, `${koffer.vorhanden} von ${koffer.gesamt} Dingen liegen bereit.`);
+  assert.equal(karte[1].text, '2 von 6 Entscheidungen trifft Ihr Team ohne Sie.');
+  assert.equal(karte[2].text, '16 Verträge fehlen bis zum Ziel.');
+  assert.equal(karte[3].text, '3 von 5 Absätzen sind geschrieben.');
+  assert.equal(karte.some(x => /€|\d{4}/.test(x.text)), false, 'kein Betrag auf dem Cockpit');
+  // Mit eigenen Zahlen beginnt jedes Werkzeug leer; Einzahl stimmt.
+  const leer = werkzeugkarte(stamm, z, 'eigen');
+  assert.equal(leer[0].text, `0 von ${koffer.gesamt} Dingen liegen bereit.`);
+  assert.equal(leer[1].text, '0 von 6 Entscheidungen trifft Ihr Team ohne Sie.');
+  assert.equal(leer[2].text, 'Noch nicht gerechnet.');
+  assert.equal(leer[3].text, '0 von 5 Absätzen sind geschrieben.');
+  z.werk.brief.eigen = { b_stolz: 'Der Betrieb läuft.' };
+  z.werk.notfall.eigen = { da: [stamm.werk.notfall.gruppen[0].dinge[0].id], ort: '', wer: '' };
+  z.werk.vertragsrechner.eigen = { umsatz: 1000000, anteil: 49, ziel: 50, vertragswert: 20000 };
+  const eins = werkzeugkarte(stamm, z, 'eigen');
+  assert.equal(eins[2].text, '1 Vertrag fehlt bis zum Ziel.');
+  z.werk.vertragsrechner.eigen.anteil = 60;
+  assert.equal(werkzeugkarte(stamm, z, 'eigen')[2].text, 'Das Ziel ist erreicht.');
+  assert.equal(eins[3].text, '1 von 5 Absätzen ist geschrieben.');
+  assert.equal(eins[0].text, `1 von ${koffer.gesamt} Dingen liegt bereit.`);
 });
