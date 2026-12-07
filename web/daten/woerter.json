@@ -1,0 +1,24 @@
+{
+  "woerter": [
+    { "id": "abschlag", "wort": "Abschlag", "satz": "Was ein Käufer vom Preis abzieht, weil er ein Risiko sieht. Je mehr belegt ist, desto kleiner kann er ausfallen.", "route": "preishebel", "ort": "Preishebel" },
+    { "id": "aktionsplan", "wort": "Aktionsplan", "satz": "Alle Maßnahmen in der Reihenfolge, in der sie am meisten bringen: erst 30, dann 90, dann 180 Tage.", "route": "aktionsplan", "ort": "Aktionsplan" },
+    { "id": "ausfall_test", "wort": "Ausfall-Test", "satz": "Zeigt, welche Aufgaben stillstehen, wenn eine Person ausfällt, und wer einspringen kann.", "route": "ausfall", "ort": "Ausfall-Test" },
+    { "id": "ausschlussgrund", "wort": "Ausschlussgrund", "satz": "Ein Punkt, bei dem viele Käufer abwinken, egal wie gut der Rest ist. Die Demo prüft sieben davon.", "route": "kaeuferbrille", "ort": "Käuferbrille" },
+    { "id": "belegt", "wort": "Belegt", "satz": "Es gibt einen Nachweis: ein Dokument, eine Zahl oder ein Protokoll. Für einen Käufer zählt, was belegt ist.", "route": "exit-score", "ort": "Exit-Score" },
+    { "id": "due_diligence", "wort": "Due Diligence", "satz": "Die Prüfung durch den Käufer vor dem Kauf. Er sieht sich Zahlen, Verträge und Abläufe genau an.", "route": "unterlagen", "ort": "Unterlagen-Check" },
+    { "id": "exit_score", "wort": "Exit-Score", "satz": "Eine Zahl von 0 bis 100. Sie zeigt, wie gut Ihr Unternehmen auf einen Verkauf vorbereitet ist.", "route": "exit-score", "ort": "Exit-Score" },
+    { "id": "fahrplan", "wort": "Fahrplan", "satz": "Rechnet vom Wunschtermin rückwärts und zeigt, wann Sie spätestens beginnen müssen.", "route": "fahrplan", "ort": "Fahrplan" },
+    { "id": "faktor", "wort": "Faktor", "satz": "Die Zahl, mit der das Jahresergebnis malgenommen wird, um einen Preis zu schätzen. Sie hängt von Branche und Unternehmen ab.", "route": "preishebel", "ort": "Preishebel" },
+    { "id": "jahresergebnis", "wort": "Jahresergebnis", "satz": "Was Ihr Unternehmen in einem Jahr verdient. Sie tragen die Zahl selbst ein, sie bleibt auf Ihrem Gerät.", "route": "preishebel", "ort": "Preishebel" },
+    { "id": "kaeuferbrille", "wort": "Käuferbrille", "satz": "Ihr Unternehmen mit den Augen eines Käufers gesehen. Sie zeigt, was ihn abschrecken würde.", "route": "kaeuferbrille", "ort": "Käuferbrille" },
+    { "id": "meisterwerk_formel", "wort": "Meisterwerk-Formel", "satz": "Fünf Schritte, die ein Unternehmen verkaufsreif machen. In der Mitte steht die Unabhängigkeit vom Inhaber.", "route": "cockpit", "ort": "Cockpit" },
+    { "id": "nur_gesagt", "wort": "Nur gesagt", "satz": "Sie sagen, dass es so ist, aber es gibt noch keinen Nachweis. Ein Käufer rechnet damit nicht.", "route": "exit-score", "ort": "Exit-Score" },
+    { "id": "preishebel", "wort": "Preishebel", "satz": "Zeigt, wie stark offene Punkte auf den Preis drücken können und was jede Maßnahme daran ändert.", "route": "preishebel", "ort": "Preishebel" },
+    { "id": "stand_festhalten", "wort": "Stand festhalten", "satz": "Ein Klick im Monat merkt sich Ihre Punkte. So sehen Sie später, ob es vorangeht.", "route": "verlauf", "ort": "Verlauf" },
+    { "id": "uebergabemappe", "wort": "Übergabemappe", "satz": "Alles, was ein Käufer sehen will, an einem Ort: Zahlen, Abläufe und Verträge, je mit Beleg.", "route": "uebergabemappe", "ort": "Übergabemappe" },
+    { "id": "unabhaengigkeit", "wort": "Unabhängigkeit vom Inhaber", "satz": "Das Tagesgeschäft läuft weiter, auch wenn Sie nicht da sind. Sie steht in der Mitte der Formel.", "route": "schritt/1", "ort": "Schritt 1" },
+    { "id": "verkaufsreif", "wort": "Verkaufsreif", "satz": "Ein Käufer kann das Unternehmen übernehmen, ohne dass es am Inhaber hängt, und er kann das nachprüfen.", "route": "exit-score", "ort": "Exit-Score" },
+    { "id": "wiederkehrender_umsatz", "wort": "Wiederkehrender Umsatz", "satz": "Geld, das ohne neuen Auftrag wiederkommt, zum Beispiel aus Wartungsverträgen.", "route": "schritt/3", "ort": "Schritt 3" },
+    { "id": "wunschtermin", "wort": "Wunschtermin", "satz": "Der Monat, in dem Sie verkaufen möchten. Davon rechnet der Fahrplan rückwärts.", "route": "fahrplan", "ort": "Fahrplan" }
+  ]
+}

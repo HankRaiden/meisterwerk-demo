@@ -11,7 +11,7 @@ const MODI = ['beispiel', 'eigen'];
 const SICHTEN = ['inhaber', 'team', 'kaeufer'];
 const SCHEMATA = ['auto', 'hell', 'dunkel'];
 
-const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour', 'unterlagen'];
+const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour', 'unterlagen', 'woerter'];
 const BEISPIELDATEIEN = ['unternehmen', 'vertretung', 'ablaeufe', 'vertraege', 'kennzahlen', 'marktstellung', 'kaeuferbrille'];
 
 // Lädt alle Datendateien. holen(pfad) verhält sich wie fetch.

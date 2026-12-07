@@ -24,7 +24,7 @@ function gliederung(k) {
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }] },
-    { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'sichern', name: 'Sichern und laden' }] },
+    { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'woerter', name: 'Was heißt das?' }, { route: 'sichern', name: 'Sichern und laden' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
     .filter(gruppe => gruppe.eintraege.length);
 }
@@ -92,6 +92,8 @@ export function zeichneSchale(el, k) {
     h('div', { class: 'kopf-marke' }, wortmarke('/')),
     h('nav', { class: 'krumen', 'aria-label': 'Sie sind hier', data: { app: true, krumen: true } }),
     h('div', { class: 'kopf-rechts', data: { demo: true } },
+      h('a', { class: 'btn btn-secondary btn-icon kopf-frage', href: '#/woerter', 'aria-label': 'Was heißt das? Wörter erklärt', title: 'Was heißt das? Wörter erklärt', data: { 'woerter-knopf': true } },
+        h('span', { 'aria-hidden': 'true' }, '?')),
       h('button', { type: 'button', class: 'btn btn-secondary btn-icon schrift-knopf', data: { aktion: 'schrift' }, 'aria-pressed': 'false' },
         h('span', { 'aria-hidden': 'true' }, 'A', h('span', { class: 'schrift-plus' }, '+'))),
       h('button', { type: 'button', class: 'btn btn-secondary btn-icon', data: { aktion: 'schema' } }),
@@ -209,6 +211,9 @@ export function aktualisiereSchale(el, k) {
   }
   fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
     'aria-current': !ort.eintrag ? 'true' : null }, symbol('mehr'), h('span', null, 'Mehr')));
+
+  // „Was heißt das?“ nur dort, wo die Wörter erlaubt sind.
+  el.querySelector('[data-woerter-knopf]').hidden = !erlaubt(z.sicht, 'woerter');
 
   // Große Schrift.
   const gross = z.schrift === 'gross';

@@ -367,6 +367,52 @@ async function kalender(t) {
   assert.ok(await t.js(`(() => { const k = document.querySelector('[data-aktion="kalender"]').getBoundingClientRect(); return k.height >= 44; })()`));
 }
 
+async function woerter(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/exit-score');
+  // Der Knopf im Kopf führt von jeder Seite zu den Wörtern.
+  assert.match(await t.js(`document.querySelector('.kopf a[href="#/woerter"]').getAttribute('aria-label')`), /Was heißt das/);
+  await t.klick('.kopf a[href="#/woerter"]');
+  await t.warteBis(`location.hash === '#/woerter' && !!document.querySelector('[data-woerter]')`);
+  assert.equal(await t.js('document.title'), 'Was heißt das? · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/woerter"]'), 'Was heißt das?');
+  const anzahl = await t.js(`document.querySelectorAll('[data-wort]').length`);
+  assert.ok(anzahl >= 16);
+  assert.match(await t.text('[data-woerter-stand]'), new RegExp(`${anzahl} Wörter`));
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="wort-suche"]').labels.length`), 1);
+  // Suchen filtert beim Tippen und sagt, wie viele Wörter bleiben.
+  await t.tippe('[data-eingabe="wort-suche"]', 'abschlag');
+  await t.warteBis(`document.querySelectorAll('[data-wort]').length < ${anzahl}`);
+  assert.equal(await t.js(`document.querySelector('[data-wort]').dataset.wort`), 'abschlag');
+  assert.match(await t.text('[data-woerter-stand]'), /Wort|Wörter/);
+  assert.equal(await t.js(`document.activeElement.dataset.eingabe`), 'wort-suche', 'das Suchfeld behält den Fokus');
+  // Jedes Wort sagt, wo es in der Demo steht.
+  assert.match(await t.text('[data-wort="abschlag"] a'), /Preishebel/);
+  assert.ok(await t.js(`(() => { const [a, b] = document.querySelector('[data-wort="abschlag"] a').children; return b.getBoundingClientRect().left - a.getBoundingClientRect().right >= 4; })()`), 'Abstand zwischen Frage und Ort');
+  await t.klick('[data-wort="abschlag"] a');
+  await t.warteBis(`location.hash === '#/preishebel'`);
+  // Nichts gefunden: ein klarer Satz und der Weg zum Kontakt.
+  await t.oeffne('/demo#/woerter');
+  await t.tippe('[data-eingabe="wort-suche"]', 'xyzq');
+  await t.warteBis(`document.querySelectorAll('[data-wort]').length === 0`);
+  assert.match(await t.text('[data-woerter-leer]'), /Kein Wort gefunden/);
+  assert.equal(await t.gibtEs('[data-woerter-leer] a[href="#/kontakt"]'), true);
+  await t.klick('[data-aktion="suche-leeren"]');
+  await t.warteBis(`document.querySelectorAll('[data-wort]').length === ${anzahl}`);
+
+  await t.oeffne('/demo#/woerter', 390);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.ok(await t.js(`parseFloat(getComputedStyle(document.querySelector('[data-eingabe="wort-suche"]')).fontSize)`) >= 16);
+  // Das Team sieht die Wörter nicht: Dort steht kein Wort vom Verkauf.
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-sicht="team"]');
+  await t.warteBis(`location.hash === '#/heute'`);
+  assert.equal(await t.sichtbar('.kopf a[href="#/woerter"]'), false);
+  assert.equal(await t.gibtEs('[data-gliederung] a[href="#/woerter"]'), false);
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
@@ -377,4 +423,5 @@ export async function pruefe(t) {
   await meineWoche(t);
   await sichern(t);
   await kalender(t);
+  await woerter(t);
 }
