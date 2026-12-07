@@ -27,14 +27,14 @@ function zeichne(el, k, fehler = '') {
     h('span', { class: 'stunden-wer leise' }, x.erledigt ? kennzeichen('erledigt', 'zurückgewonnen')
       : [x.wer || 'noch nicht verteilt', x.bis ? `bis ${monat(x.bis)}` : ''].filter(Boolean).join(', ')),
     h('span', { class: 'stunden-wert ziffern' }, `${std(x.stunden)} Std. pro Woche`),
-    knopf(x.erledigt ? 'Zurücknehmen' : 'Erledigt', {
+    knopf(x.erledigt ? 'Zurücknehmen' : 'Abhaken', {
       class: 'btn-klein', data: { aktion: x.erledigt ? 'stunden-offen' : 'stunden-erledigt', fokus: `stunden-${x.id}` },
       'aria-label': x.erledigt ? `${x.titel}: wieder als offen führen` : `${x.titel}: als erledigt melden`,
       onclick: () => {
         schalte(x.id, !x.erledigt);
         k.melde(x.erledigt ? `${x.titel} ist wieder offen.` : `${std(x.stunden)} Std. pro Woche zurückgewonnen.`);
       },
-    }, 'ghost')));
+    }, x.erledigt ? 'ghost' : 'secondary')));
 
   const uebernimm = feld => {
     const wert = feld.value.trim() === '' ? null : leseZahl(feld.value);

@@ -232,6 +232,9 @@ async function meineWoche(t) {
   assert.match(await t.text('main'), /Annahmen, keine Messung/);
 
   // Eine erledigte Maßnahme zählt sofort als zurückgewonnen.
+  // Der Knopf sagt, was er tut, und sieht aus wie ein Knopf (mit Rand), nicht wie ein Status.
+  assert.equal(await t.text('[data-stunden-zeile="i1_stellvertretung"] [data-aktion="stunden-erledigt"]'), 'Abhaken');
+  assert.notEqual(await t.js(`getComputedStyle(document.querySelector('[data-aktion="stunden-erledigt"]')).borderTopColor`), 'rgba(0, 0, 0, 0)');
   await t.js(`document.querySelector('[data-stunden-zeile="i1_stellvertretung"] [data-aktion="stunden-erledigt"]').focus()`);
   await t.klick('[data-stunden-zeile="i1_stellvertretung"] [data-aktion="stunden-erledigt"]');
   await t.warteBis(`document.querySelector('[data-wert="woche-heute"]').textContent === '50'`);

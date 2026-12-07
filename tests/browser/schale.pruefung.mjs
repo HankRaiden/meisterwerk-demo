@@ -32,6 +32,8 @@ export async function pruefe(t) {
   assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
   assert.equal(await t.sichtbar('.leiste'), false);
   assert.equal(await t.sichtbar('.fussleiste'), true);
+  // Die vier Reiter der ersten Gruppe passen am üblichen Handy ganz in die Zeile.
+  assert.ok(await t.js(`(() => { const u = document.querySelector('.unterleiste'); return u.scrollWidth <= u.clientWidth; })()`), 'Reiterzeile ohne Abschneiden');
   assert.equal(await t.js(`[...document.querySelectorAll('.fussleiste a, .fussleiste button')].length`), 5);
   assert.ok(await t.js(`Math.min(...[...document.querySelectorAll('.fussleiste a, .fussleiste button, .kopf .btn')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height)) >= 44`));
   assert.equal(await t.js(`[...document.querySelectorAll('.kopf .btn')].filter(e => e.getClientRects().length).length`), 3, 'Handy: Schrift, Farbschema, Kontakt');
