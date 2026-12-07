@@ -46,11 +46,13 @@ test('Impressum vollständig', () => {
 
 test('Datenschutz nennt, was die Demo tut', () => {
   const datenschutz = ohneMarkup(seite('datenschutz.html'));
-  for (const teil of ['Vercel', 'Supabase', 'Kontaktformular', 'zwölf Monate', 'keine Cookies', 'Entwurf',
+  for (const teil of ['Vercel', 'Supabase', 'Kontaktformular', 'zwölf Monate', 'keine Cookies', 'Stand: Dezember 2026',
     'E-Mail-Adresse', 'Einwilligung', 'widerrufen', 'Art. 6 Abs. 1', 'Auftragsverarbeit', 'Beschwerde', 'auf Ihrem Gerät', 'Felipe Medeiros Holanda']) {
     assert.ok(datenschutz.includes(teil), teil);
   }
-  assert.match(seite('datenschutz.html'), /data-entwurf/);
+  // Vom Inhaber am 7. Dezember 2026 freigegeben: kein Entwurfshinweis mehr.
+  assert.equal(/data-entwurf|Entwurf/.test(seite('datenschutz.html')), false);
+  assert.equal(/\.entwurf/.test(lies('web/css/text.css')), false);
 });
 
 test('Rechtsseiten kommen ohne eingebettete Skripte und Stile aus', () => {

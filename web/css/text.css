@@ -16,11 +16,6 @@
 .text-inhalt address { font-style: normal; font-size: 18px; line-height: 1.6; }
 .text-inhalt .vorzeile { margin-bottom: var(--space-2); }
 .text-leise { color: var(--text-leise); font-size: 15px !important; }
-.entwurf { margin-top: var(--space-8) !important; padding: var(--space-4) var(--space-6); border: 1px dashed var(--warnung); border-left: 4px solid var(--warnung); }
-.entwurf strong { display: block; font-family: var(--font-heading); font-size: 22px; line-height: 1.2; color: var(--warnung); }
-.entwurf p { margin: var(--space-2) 0 0; font-size: 15px; }
-.entwurf ul { margin: var(--space-2) 0 0; font-size: 15px; }
-.entwurf li { font-size: 15px; }
 .text-fuss { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-6) var(--text-rand); border-top: 1px solid var(--linie); font-size: 14px; color: var(--text-leise); }
 .text-fuss a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
 @media print { .text-kopf nav, .text-fuss { display: none; } }

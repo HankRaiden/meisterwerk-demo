@@ -96,11 +96,13 @@ test('Zugang mit E-Mail: Formular, Einwilligung, Falle', () => {
 test('Kopf der Seite: Beschreibung, Vorschau, kein eingebettetes Skript', () => {
   assert.match(html, /<meta name="description" content="[^"]{80,170}">/);
   assert.match(html, /<meta property="og:title" content="[^"]*Meisterwerk[^"]*">/);
-  assert.match(html, /<meta property="og:image" content="[^"]*\/bilder\/vorschau\.png">/);
+  // LinkedIn braucht die volle Adresse.
+  assert.match(html, /<meta property="og:image" content="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/bilder\/vorschau\.png">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/">/);
   assert.match(html, /<meta property="og:description" content="[^"]*erfunden[^"]*">/);
   assert.ok(gibtEs('web/bilder/vorschau.png'));
   assert.equal(/<script(?![^>]*\bsrc=)[^>]*>|<style|\sstyle=|\son[a-z]+=/i.test(html), false);
-  assert.match(html, /<link rel="canonical"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/lebenswerk-meisterwerk\.vercel\.app\/">/);
 });
 
 test('Bilder haben Maße und einen Text', () => {

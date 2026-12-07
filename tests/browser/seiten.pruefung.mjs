@@ -33,8 +33,9 @@ export async function pruefe(t) {
       assert.equal(await t.js(`[...document.querySelectorAll('a[href="/demo"]')].length >= 1`), true);
     }
   }
-  assert.equal(await t.sichtbar('[data-entwurf]'), true);
-  assert.match(await t.text('[data-entwurf]'), /Entwurf, vor Veröffentlichung zu prüfen/);
+  await t.oeffne('/datenschutz', 1280, { bereit: false });
+  await t.warteAuf('main h1');
+  assert.equal(await t.gibtEs('[data-entwurf]'), false);
   // Die Rechtsseiten folgen der Wahl von Hell und Dunkel in der Demo.
   await t.oeffne('/demo#/cockpit');
   await t.klick('[data-aktion="schema"]');
