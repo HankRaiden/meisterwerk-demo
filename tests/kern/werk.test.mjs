@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand } from '../../web/js/kern/werk.js';
+import { erlaubt } from '../../web/js/sichten.js';
 import { packeStand, leseStand } from '../../web/js/kern/sicherung.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 
@@ -70,4 +71,28 @@ test('Notfallkoffer: Stand im Beispiel, mit eigenen Zahlen leer; bereit erst mit
   const wert = notfallVon(z, stamm, 'beispiel');
   assert.deepEqual(wert.da, ['n_schluessel']);
   assert.equal(wert.ort.length, 80); assert.equal(wert.wer, '');
+});
+
+test('Das Leben danach: fünf Fragen an den Inhaber, jede mit einem ersten Schritt', () => {
+  const d = stamm.werk.danach;
+  assert.equal(d.fragen.length, 5);
+  assert.equal(new Set(d.fragen.map(f => f.id)).size, 5);
+  for (const f of d.fragen) {
+    assert.match(f.id, /^d_[a-z]+$/);
+    assert.ok(f.satz.length <= 60 && f.satz.endsWith('.'), f.satz);
+    assert.ok(f.frage.length <= 110 && f.frage.endsWith('?'), f.frage);
+    assert.ok(f.hinweis.length >= 30 && f.hinweis.length <= 140 && f.hinweis.endsWith('.'), f.hinweis);
+    assert.doesNotMatch(`${f.satz} ${f.frage} ${f.hinweis}`, /garantiert|müssen Sie|scheitern/);
+  }
+});
+
+test('Das Leben danach: geklärt zählt nur ein Ja; ohne Antwort bleibt die Frage offen', () => {
+  const z = startzustand(stamm);
+  let stand = danachstand(stamm.werk.danach, danachVon(z, stamm, 'beispiel'));
+  assert.deepEqual([stand.geklaert, stand.teil, stand.offen, stand.beantwortet, stand.gesamt], [2, 1, 2, 5, 5]);
+  assert.deepEqual(stand.fragen.map(f => f.antwort), ['nein', 'ja', 'teil', 'nein', 'ja']);
+  stand = danachstand(stamm.werk.danach, danachVon(eigen(startzustand(stamm)), stamm, 'eigen'));
+  assert.deepEqual([stand.geklaert, stand.teil, stand.offen, stand.beantwortet], [0, 0, 5, 0]);
+  z.werk.danach.beispiel = { d_zeit: 'ja', d_familie: 'vielleicht', fremd: 'ja', d_geld: 7 };
+  assert.deepEqual(danachVon(z, stamm, 'beispiel'), { d_zeit: 'ja', d_familie: null, d_geld: null, d_loslassen: null, d_rat: null });
 });

@@ -25,6 +25,7 @@ function gliederung(k) {
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
     { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }] },
     { id: 'betrieb', titel: 'Für den Betrieb', eintraege: [{ route: 'notfall', name: 'Notfallkoffer' }] },
+    { id: 'ich', titel: 'Für Sie persönlich', eintraege: [{ route: 'danach', name: 'Das Leben danach' }] },
     { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'woerter', name: 'Was heißt das?' }, { route: 'sichern', name: 'Sichern und laden' }] },
   ].map(gruppe => ({ ...gruppe, eintraege: gruppe.eintraege.filter(e => erlaubt(k.zustand.sicht, e.route)) }))
     .filter(gruppe => gruppe.eintraege.length);

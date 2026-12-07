@@ -42,6 +42,43 @@ async function notfallkoffer(t) {
   await t.warteBis(`location.hash === '#/cockpit'`);
 }
 
+async function lebenDanach(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/danach');
+  await t.warteAuf('[data-danach]');
+  assert.equal(await t.js('document.title'), 'Das Leben danach · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/danach"]'), 'Das Leben danach');
+  assert.match(await t.text('main h1'), /2 von 5 Fragen sind für Sie geklärt/);
+  assert.match(await t.text('main'), /sieht nur der Inhaber/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-danach-frage]').length`), 5);
+  assert.equal(await t.js(`document.querySelectorAll('[data-danach-frage] [role="radiogroup"]').length`), 5);
+  // Offene Fragen nennen einen ersten Schritt, geklärte nicht.
+  assert.equal(await t.gibtEs('[data-danach-frage="d_zeit"] [data-schritt-hinweis]'), true);
+  assert.equal(await t.gibtEs('[data-danach-frage="d_familie"] [data-schritt-hinweis]'), false);
+  await t.klick('[data-danach-frage="d_zeit"] label[data-antwort="ja"]');
+  await t.warteBis(`/3 von 5/.test(document.querySelector('main h1').textContent)`);
+  assert.equal(await t.gibtEs('[data-danach-frage="d_zeit"] [data-schritt-hinweis]'), false);
+  assert.equal(await t.text('[data-wert="danach-geklaert"]'), '3');
+  await t.oeffne('/demo#/danach');
+  assert.match(await t.text('main h1'), /3 von 5/);
+  // Tastatur: Die Auswahl ist eine Gruppe von Optionen mit Namen.
+  assert.match(await t.js(`document.querySelector('[data-danach-frage="d_zeit"] [role="radiogroup"]').getAttribute('aria-label')`), /Ich weiß, was ich mit meiner Zeit mache/);
+  await schmal(t, 'danach');
+  // Weder Blatt für die Bank noch Übergabemappe nennen die Antworten.
+  for (const route of ['bankblatt', 'uebergabemappe']) {
+    await t.oeffne(`/demo#/${route}`);
+    assert.doesNotMatch(await t.text('main'), /Leben danach|mit meiner Zeit/);
+  }
+  // Käufer und Team sehen die Seite nicht.
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-sicht="kaeufer"]');
+  await t.warteBis(`location.hash === '#/uebergabemappe'`);
+  assert.equal(await t.gibtEs('[data-gliederung] a[href="#/danach"]'), false);
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
+  await lebenDanach(t);
 }

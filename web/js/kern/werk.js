@@ -2,7 +2,7 @@
 // Wert je Modus (Beispiel, eigene Zahlen). null heißt: Stand des Beispiels
 // oder leer. Jede Lese-Funktion säubert, was sie findet; so schadet auch eine
 // verformte Datei nicht.
-export const WERK_IDS = ['notfall'];
+export const WERK_IDS = ['notfall', 'danach'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -42,4 +42,19 @@ export function notfallstand(daten, wert) {
   const gesamt = gruppen.reduce((s, g) => s + g.gesamt, 0);
   const vorhanden = gruppen.reduce((s, g) => s + g.vorhanden, 0);
   return { gesamt, vorhanden, gruppen, ort: wert.ort, wer: wert.wer, bereit: vorhanden === gesamt && wert.ort !== '' && wert.wer !== '' };
+}
+
+// Das Leben danach: fünf Fragen an den Inhaber selbst. Antworten: ja, teil, nein.
+const ANTWORTEN = ['ja', 'teil', 'nein'];
+
+export function danachVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'danach');
+  return Object.fromEntries(stamm.werk.danach.fragen.map(f => [f.id, ANTWORTEN.includes(w[f.id]) ? w[f.id] : null]));
+}
+
+export function danachstand(daten, wert) {
+  const fragen = daten.fragen.map(f => ({ ...f, antwort: wert[f.id] }));
+  const geklaert = fragen.filter(f => f.antwort === 'ja').length;
+  const teil = fragen.filter(f => f.antwort === 'teil').length;
+  return { gesamt: fragen.length, geklaert, teil, offen: fragen.length - geklaert - teil, beantwortet: fragen.filter(f => f.antwort !== null).length, fragen };
 }

@@ -1002,3 +1002,6 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .feldpaar .input { width: 100%; min-height: 48px; }
 .kennzahl-text { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .feldpaar { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hinweis, der zur Seite gehört und nicht überlesen werden soll. */
+.merksatz { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-4); border-left: 2px solid var(--akzent-text); font-family: var(--font-heading); font-weight: 600; font-size: 17px; line-height: 1.35; }

@@ -1,27 +1,143 @@
 {
   "notfall": {
     "gruppen": [
-      { "id": "vollmachten", "name": "Vollmachten", "dinge": [
-        { "id": "n_vollmacht_betrieb", "name": "Vollmacht für den Betrieb", "warum": "Damit jemand unterschreiben und entscheiden darf, wenn Sie es nicht können." },
-        { "id": "n_bankvollmacht", "name": "Bankvollmacht", "warum": "Damit Löhne und Rechnungen weiter bezahlt werden." },
-        { "id": "n_vorsorge", "name": "Vorsorgevollmacht und Patientenverfügung", "warum": "Damit Ihre Familie für Sie handeln darf." }
-      ] },
-      { "id": "zugaenge", "name": "Zugänge", "dinge": [
-        { "id": "n_passwoerter", "name": "Liste der Zugänge und Passwörter", "warum": "Bank, Steuer, E-Mail, Programme. Versiegelt oder in einem Passwort-Tresor." },
-        { "id": "n_schluessel", "name": "Schlüssel: welche es gibt und wer welchen hat", "warum": "Damit niemand vor verschlossener Tür steht." },
-        { "id": "n_telefon", "name": "Zugang zu Telefon und E-Mail des Inhabers", "warum": "Dort kommen Kunden und Aufträge an." }
-      ] },
-      { "id": "betrieb", "name": "Betrieb", "dinge": [
-        { "id": "n_notfallblatt", "name": "Notfallblatt: wer übernimmt was", "warum": "Das Blatt aus dem Ausfall-Test, ausgedruckt und unterschrieben." },
-        { "id": "n_kontakte", "name": "Wichtigste Kunden, Lieferanten und Berater mit Telefonnummer", "warum": "Damit Ihr Team weiß, wen es zuerst anruft." },
-        { "id": "n_auftraege", "name": "Übersicht der laufenden Aufträge", "warum": "Was ist zugesagt, bis wann, und wer kennt den Stand." }
-      ] },
-      { "id": "persoenlich", "name": "Persönliches", "dinge": [
-        { "id": "n_testament", "name": "Testament, das zum Unternehmen passt", "warum": "Damit klar ist, wer das Unternehmen bekommt." },
-        { "id": "n_gesellschaftsvertrag", "name": "Gesellschaftsvertrag mit Regel für den Notfall", "warum": "Bei einer GmbH: Wer führt die Geschäfte, wenn der Geschäftsführer ausfällt." },
-        { "id": "n_versicherungen", "name": "Übersicht der Versicherungen", "warum": "Welche es gibt, bei wem, und wer der Ansprechpartner ist." }
-      ] }
+      {
+        "id": "vollmachten",
+        "name": "Vollmachten",
+        "dinge": [
+          {
+            "id": "n_vollmacht_betrieb",
+            "name": "Vollmacht für den Betrieb",
+            "warum": "Damit jemand unterschreiben und entscheiden darf, wenn Sie es nicht können."
+          },
+          {
+            "id": "n_bankvollmacht",
+            "name": "Bankvollmacht",
+            "warum": "Damit Löhne und Rechnungen weiter bezahlt werden."
+          },
+          {
+            "id": "n_vorsorge",
+            "name": "Vorsorgevollmacht und Patientenverfügung",
+            "warum": "Damit Ihre Familie für Sie handeln darf."
+          }
+        ]
+      },
+      {
+        "id": "zugaenge",
+        "name": "Zugänge",
+        "dinge": [
+          {
+            "id": "n_passwoerter",
+            "name": "Liste der Zugänge und Passwörter",
+            "warum": "Bank, Steuer, E-Mail, Programme. Versiegelt oder in einem Passwort-Tresor."
+          },
+          {
+            "id": "n_schluessel",
+            "name": "Schlüssel: welche es gibt und wer welchen hat",
+            "warum": "Damit niemand vor verschlossener Tür steht."
+          },
+          {
+            "id": "n_telefon",
+            "name": "Zugang zu Telefon und E-Mail des Inhabers",
+            "warum": "Dort kommen Kunden und Aufträge an."
+          }
+        ]
+      },
+      {
+        "id": "betrieb",
+        "name": "Betrieb",
+        "dinge": [
+          {
+            "id": "n_notfallblatt",
+            "name": "Notfallblatt: wer übernimmt was",
+            "warum": "Das Blatt aus dem Ausfall-Test, ausgedruckt und unterschrieben."
+          },
+          {
+            "id": "n_kontakte",
+            "name": "Wichtigste Kunden, Lieferanten und Berater mit Telefonnummer",
+            "warum": "Damit Ihr Team weiß, wen es zuerst anruft."
+          },
+          {
+            "id": "n_auftraege",
+            "name": "Übersicht der laufenden Aufträge",
+            "warum": "Was ist zugesagt, bis wann, und wer kennt den Stand."
+          }
+        ]
+      },
+      {
+        "id": "persoenlich",
+        "name": "Persönliches",
+        "dinge": [
+          {
+            "id": "n_testament",
+            "name": "Testament, das zum Unternehmen passt",
+            "warum": "Damit klar ist, wer das Unternehmen bekommt."
+          },
+          {
+            "id": "n_gesellschaftsvertrag",
+            "name": "Gesellschaftsvertrag mit Regel für den Notfall",
+            "warum": "Bei einer GmbH: Wer führt die Geschäfte, wenn der Geschäftsführer ausfällt."
+          },
+          {
+            "id": "n_versicherungen",
+            "name": "Übersicht der Versicherungen",
+            "warum": "Welche es gibt, bei wem, und wer der Ansprechpartner ist."
+          }
+        ]
+      }
     ],
-    "beispiel": { "da": ["n_vollmacht_betrieb", "n_schluessel", "n_kontakte", "n_auftraege"], "ort": "", "wer": "" }
+    "beispiel": {
+      "da": [
+        "n_vollmacht_betrieb",
+        "n_schluessel",
+        "n_kontakte",
+        "n_auftraege"
+      ],
+      "ort": "",
+      "wer": ""
+    }
+  },
+  "danach": {
+    "fragen": [
+      {
+        "id": "d_zeit",
+        "satz": "Ich weiß, was ich mit meiner Zeit mache.",
+        "frage": "Was tun Sie an einem Dienstag um zehn Uhr, wenn das Unternehmen verkauft ist?",
+        "hinweis": "Schreiben Sie drei Dinge auf, auf die Sie sich freuen. Probieren Sie eines davon schon jetzt aus."
+      },
+      {
+        "id": "d_familie",
+        "satz": "Meine Familie kennt meinen Plan.",
+        "frage": "Weiß Ihr Partner oder Ihre Familie, dass Sie verkaufen wollen und wann?",
+        "hinweis": "Sprechen Sie zuerst zu Hause darüber. Wer überrascht wird, bremst."
+      },
+      {
+        "id": "d_geld",
+        "satz": "Ich weiß, wie viel ich zum Leben brauche.",
+        "frage": "Kennen Sie die Zahl, mit der Sie ohne das Unternehmen gut leben?",
+        "hinweis": "Rechnen Sie Ihre Freiheitszahl aus. Das dauert fünf Minuten.",
+        "route": "freiheit",
+        "ort": "Zur Freiheitszahl"
+      },
+      {
+        "id": "d_loslassen",
+        "satz": "Ich kann zusehen, wie ein anderer entscheidet.",
+        "frage": "Halten Sie es aus, wenn der Neue etwas anders macht als Sie?",
+        "hinweis": "Üben Sie es: Lassen Sie Ihr Team eine Entscheidung treffen, die Sie anders getroffen hätten."
+      },
+      {
+        "id": "d_rat",
+        "satz": "Ich habe mit jemandem gesprochen, der es hinter sich hat.",
+        "frage": "Kennen Sie einen Inhaber, der sein Unternehmen schon verkauft hat?",
+        "hinweis": "Fragen Sie ihn, was er heute anders machen würde. Ein Gespräch genügt."
+      }
+    ],
+    "beispiel": {
+      "d_zeit": "nein",
+      "d_familie": "ja",
+      "d_geld": "teil",
+      "d_loslassen": "nein",
+      "d_rat": "ja"
+    }
   }
 }
