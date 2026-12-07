@@ -3,8 +3,8 @@
 // das Ergebnis darunter wird neu gezeichnet.
 import { h, fuege, leere } from '../dom.js';
 import { zahl, euro, prozent } from '../format.js';
-import { leseZahl } from '../eingabe.js';
 import { knopf } from '../bausteine.js';
+import { zahlfeld as feld } from '../felder.js';
 import { STANDARD, gueltigeAnnahmen } from '../kern/preishebel.js';
 
 const ANNAHMEN = [
@@ -89,26 +89,6 @@ function fuelle(el, k) {
     if (document.activeElement !== feld) feld.value = eingabeText(fest[feld.dataset.annahme]);
   }
   zeichneErgebnis(el.querySelector('[data-ergebnis]'), k);
-}
-
-// Meldet am Feld, wenn die Eingabe keine brauchbare Zahl ist. Erst beim Verlassen.
-function pruefeFeld(feld, gueltig, text) {
-  const hinweis = feld.closest('.field').querySelector('.feldfehler');
-  const falsch = feld.value.trim() !== '' && !gueltig(leseZahl(feld.value));
-  feld.setAttribute('aria-invalid', falsch ? 'true' : 'false');
-  hinweis.textContent = falsch ? text : '';
-  hinweis.hidden = !falsch;
-}
-
-function feld({ id, name, attribut, hilfe, einheit, beiEingabe, gueltig, fehlertext }) {
-  const eingabe = h('input', { class: 'input', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', data: attribut, 'aria-describedby': `${id}-hilfe ${id}-fehler`,
-    oninput: ereignis => { beiEingabe(leseZahl(ereignis.target.value)); if (ereignis.target.getAttribute('aria-invalid') === 'true') pruefeFeld(ereignis.target, gueltig, fehlertext); },
-    onblur: ereignis => pruefeFeld(ereignis.target, gueltig, fehlertext) });
-  return h('div', { class: 'field' },
-    h('label', { for: id }, name),
-    h('div', { class: 'feld-mit-einheit' }, eingabe, h('span', { 'aria-hidden': 'true' }, einheit)),
-    h('p', { class: 'feldhilfe', id: `${id}-hilfe` }, hilfe),
-    h('p', { class: 'feldfehler', id: `${id}-fehler`, role: 'alert', hidden: true }));
 }
 
 export const preishebel = {

@@ -45,6 +45,7 @@ export function startzustand(stamm) {
     erledigt: { beispiel: [], eigen: [] },
     annahmen: frischeAnnahmen(),
     wasWaereWenn: null,
+    mappeErstellt: false,
     tour: { gesehen: false, schritt: null },
   };
 }
@@ -97,6 +98,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.erledigt.beispiel = [];
       zustand.annahmen = frischeAnnahmen();
       zustand.wasWaereWenn = null;
+      zustand.mappeErstellt = false;
       zustand.sicht = 'inhaber';
       sichern();
     },

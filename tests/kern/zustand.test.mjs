@@ -105,3 +105,13 @@ test('Ein Fehler in einem Abonnenten hält die anderen nicht auf', () => {
   s.aendere(z => { z.sicht = 'team'; });
   assert.equal(zweiter, 1);
 });
+
+test('Die erstellte Mappe gehört zum Beispiel und verschwindet beim Zurücksetzen', () => {
+  const ablage = new Map(); const lager = { getItem: k => (ablage.has(k) ? ablage.get(k) : null), setItem: (k, v) => ablage.set(k, v) };
+  const speicher = erzeugeSpeicher(stamm, lager);
+  assert.equal(speicher.lies().mappeErstellt, false);
+  speicher.aendere(z => { z.mappeErstellt = true; });
+  assert.equal(erzeugeSpeicher(stamm, lager).lies().mappeErstellt, true);
+  speicher.setzeBeispielZurueck();
+  assert.equal(speicher.lies().mappeErstellt, false);
+});

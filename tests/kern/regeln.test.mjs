@@ -166,3 +166,13 @@ test('Team- und Käufer-Sicht rechnen immer mit dem Beispiel', () => {
 test('Modus eigen ohne eigene Zahlen fällt auf das Beispiel zurück', () => {
   assert.equal(leiteAb(stamm, zustand({ modus: 'eigen', eigen: null }), '2026-12').ergebnis.score, 38);
 });
+
+test('Beispiel: ohne Angabe gilt der Termin des Szenarios, ein geleertes Feld heißt kein Termin', () => {
+  const z = zustand();
+  assert.equal(leiteAb(stamm, z, '2026-12').wunschtermin, '2029-06');
+  z.beispiel.wunschtermin = '';
+  const lage = leiteAb(stamm, z, '2026-12');
+  assert.deepEqual([lage.wunschtermin, lage.fahrplan], [null, null]);
+  z.beispiel.wunschtermin = '2028-01';
+  assert.equal(leiteAb(stamm, z, '2026-12').wunschtermin, '2028-01');
+});

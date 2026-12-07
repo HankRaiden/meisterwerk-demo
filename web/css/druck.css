@@ -1,0 +1,18 @@
+/* Druck: nur der Inhalt, schwarz auf weiß. Schale, Knöpfe und der Rahmen
+   der Demo bleiben auf dem Bildschirm. */
+@page { margin: 16mm 14mm; }
+html, body { background: #fff !important; color: #000 !important; }
+.leiste, .kopf, .unterleiste, .fussleiste, .schleier, .meldung,
+.btn, .knopfzeile, .vorher-nachher, .annahmen, .probe, [data-demo] { display: none !important; }
+.schale, .buehne, main, .seite { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+.seite > * + * { margin-top: 8mm; }
+* { color-adjust: exact; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root, html[data-schema="dunkel"] {
+  --color-bg: #fff; --color-surface: #fff; --color-text: #000; --text-leise: #444;
+  --linie: #999; --linie-fein: #ccc; --akzent-text: #1f3b57; --akzent-flaeche: #1f3b57;
+}
+.mappe { padding: 0; border: 0; gap: 7mm; }
+.mappe-abschnitt, .mappe-zeile, .punkt, .eintrag, .messzeile, .strahl-teil { break-inside: avoid; }
+.mappe-abschnitt-kopf, h1, h2, h3 { break-after: avoid; }
+a { color: inherit; text-decoration: none; }
+.streifen, .probe-kopf { position: static; }

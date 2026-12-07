@@ -173,10 +173,12 @@ export function leiteAb(stamm, zustand, heute) {
   nachPlan.preisVoll = preisMit(nachPlan.belegtVoll);
 
   let wunschtermin = eigen ? zustand.eigen.wunschtermin : beispiel.wunschtermin;
-  if (!eigen && !wunschtermin) {
+  // Im Beispiel gilt ohne Angabe der Termin des Szenarios. Ein geleertes Feld ('') heißt: kein Termin.
+  if (!eigen && (wunschtermin === null || wunschtermin === undefined)) {
     const jetzt = monatszahl(heute);
     wunschtermin = jetzt === null ? null : monatstext(jetzt + beispiel.unternehmen.wunschtermin_monate);
   }
+  if (monatszahl(wunschtermin) === null) wunschtermin = null;
 
   let stunden = null;
   if (!eigen) {
