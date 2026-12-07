@@ -96,3 +96,33 @@ export function unterlagenstand(unterlagen, vorhanden) {
   });
   return { gesamt: gruppen.reduce((s, g) => s + g.gesamt, 0), vorhanden: gruppen.reduce((s, g) => s + g.vorhanden, 0), gruppen };
 }
+
+// Blatt für die Bank: der Stand auf einer Seite. Keine Euro, keine Prognose.
+export function bankblatt(stamm, zustand, lage) {
+  const eigen = lage.modus === 'eigen';
+  const personen = zustand.beispiel.vertretung.personen;
+  const aufgaben = aufgabenVon(zustand, lage.modus, lage.heute);
+  const offen = PLANTEILE.flatMap(teil => lage.plan[teil]).filter(r => !lage.erledigt.includes(r.massnahme.id)).slice(0, 3);
+  const verlauf = verlaufVon(zustand, lage.modus, lage.heute);
+  const unterlagen = unterlagenstand(stamm.unterlagen, unterlagenVon(zustand, stamm, lage.modus));
+  return {
+    name: eigen ? 'Ihr Unternehmen' : zustand.beispiel.unternehmen.name,
+    monat: lage.heute,
+    gesagt: lage.ergebnis.score,
+    belegt: lage.ergebnis.score_belegt,
+    schritte: stamm.schritte.map(s => {
+      const stand = lage.schritte.find(x => x.nr === s.nr);
+      return { nr: s.nr, kurz: s.kurz, wirkung: s.wirkung, belegt: stand.punkte_belegt, max: stand.gewicht };
+    }),
+    ausschluss: { offen: lage.brille.treffer.map(p => p.name), ungeklaert: lage.brille.ungeklaert.length },
+    massnahmen: offen.map(r => {
+      const a = aufgaben[r.massnahme.id] || {};
+      const person = personen.find(p => p.id === a.wer);
+      return { id: r.massnahme.id, titel: r.massnahme.titel, wer: person ? (person.inhaber ? 'Inhaber' : person.rolle) : '', bis: monatszahl(a.bis) === null ? '' : a.bis };
+    }),
+    wunschtermin: lage.wunschtermin,
+    beginn: lage.fahrplan ? lage.fahrplan.beginnSpaetestens : null,
+    unterlagen: { vorhanden: unterlagen.vorhanden, gesamt: unterlagen.gesamt },
+    verlauf: verlauf.length > 1 ? verlaufsstand(verlauf) : null,
+  };
+}

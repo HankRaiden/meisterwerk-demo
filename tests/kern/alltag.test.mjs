@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand, bankblatt } from '../../web/js/kern/alltag.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -178,4 +178,35 @@ test('Unterlagen im Speicher: leer ergänzt, Zurücksetzen stellt das Beispiel w
   assert.deepEqual(speicher.lies().alltag.unterlagen.eigen, ['bwa', 'register']);
   speicher.loescheEigeneZahlen();
   assert.deepEqual(speicher.lies().alltag.unterlagen.eigen, []);
+});
+
+test('Blatt für die Bank: der Stand auf einer Seite, ohne Euro und ohne Zusage', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const b = bankblatt(stamm, z, lage);
+  assert.equal(b.name, 'Beispiel GmbH');
+  assert.equal(b.monat, HEUTE);
+  assert.deepEqual([b.gesagt, b.belegt], [lage.ergebnis.score, lage.ergebnis.score_belegt]);
+  assert.deepEqual(b.schritte.map(s => s.kurz), ['Unabhängigkeit', 'Prozesse', 'Verträge', 'Systeme', 'Positionierung']);
+  assert.deepEqual([b.schritte[0].belegt, b.schritte[0].max, b.schritte[0].wirkung], [14, 35, 'Mitte']);
+  assert.deepEqual(b.ausschluss.offen, ['Wissen bei einer Person']);
+  assert.equal(b.ausschluss.ungeklaert, 3);
+  assert.deepEqual(b.massnahmen.map(m => m.titel), ['Stellvertretung und Vollmachten regeln', 'Die fünf häufigsten Abläufe als Checkliste aufschreiben', 'Probewoche ohne den Inhaber, mit Protokoll']);
+  assert.deepEqual([b.massnahmen[0].wer, b.massnahmen[1].wer, b.massnahmen[1].bis], ['', 'Projektleitung', '2027-01']);
+  assert.deepEqual([b.wunschtermin, b.beginn], ['2029-06', '2027-09']);
+  assert.deepEqual(b.unterlagen, { vorhanden: 9, gesamt: 20 });
+  assert.deepEqual(b.verlauf, { seit: '2026-09', veraenderung: 6 });
+  assert.doesNotMatch(JSON.stringify(b), /€|Euro|abschlag|preis/i);
+});
+
+test('Blatt für die Bank: Erledigtes rückt aus den nächsten Maßnahmen, eigene Zahlen tragen keinen Firmennamen', () => {
+  const z = startzustand(stamm);
+  z.erledigt.beispiel = ['i1_stellvertretung'];
+  const lage = leiteAb(stamm, z, HEUTE);
+  const b = bankblatt(stamm, z, lage);
+  assert.equal(b.massnahmen[0].titel, 'Die fünf häufigsten Abläufe als Checkliste aufschreiben');
+  const eigen = bankblatt(stamm, z, { ...lage, modus: 'eigen' });
+  assert.equal(eigen.name, 'Ihr Unternehmen');
+  assert.deepEqual(eigen.unterlagen, { vorhanden: 0, gesamt: 20 });
+  assert.equal(eigen.verlauf, null);
 });

@@ -923,3 +923,8 @@ select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; 
 /* Unterlagen-Check: Was bereitliegt, tritt zurück, bleibt aber lesbar. */
 .eintrag[data-da] .wahl-text { color: var(--text-leise); }
 .eintrag[data-da] .eintrag-text { display: none; }
+
+/* Blatt für die Bank: Zwischenüberschriften auf dem Blatt. */
+.blatt-titel { margin-top: var(--space-2); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.blatt-titel + .blatt-tabelle { margin-top: calc(-1 * var(--space-2)); border-top: 1px solid var(--linie); }
+.blatt-wert { font-variant-numeric: tabular-nums; }

@@ -180,10 +180,43 @@ async function unterlagen(t) {
   await t.warteBis(`location.hash === '#/cockpit'`);
 }
 
+async function bankblatt(t) {
+  await t.oeffne('/demo#/cockpit');
+  assert.equal(await t.text('[data-gliederung] a[href="#/bankblatt"]'), 'Blatt für die Bank');
+  await t.klick('[data-gliederung] a[href="#/bankblatt"]');
+  await t.warteBis(`location.hash === '#/bankblatt' && !!document.querySelector('[data-bankblatt]')`);
+  assert.equal(await t.js('document.title'), 'Blatt für die Bank · Meisterwerk');
+  const blatt = await t.text('[data-bankblatt]');
+  assert.match(blatt, /Beispiel GmbH · Dezember 2026/);
+  assert.match(blatt, /\d+ von 100 Punkten sind belegt/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-bankblatt] [data-blatt-schritt]').length`), 5);
+  assert.match(await t.text('[data-blatt-schritt="5"]'), /Positionierung/);
+  assert.match(blatt, /Wissen bei einer Person/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-bankblatt] [data-blatt-massnahme]').length`), 3);
+  assert.match(blatt, /Juni 2029/);
+  assert.match(blatt, /von 20 liegen bereit/);
+  assert.match(blatt, /Keine Bewertung/);
+  assert.doesNotMatch(blatt, /€|Euro/);
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  // Das Blatt steht als Blatt da: schwarzer Rand, nichts ragt hinaus, auch am Handy.
+  for (const breite of [390, 768, 1280]) {
+    await t.oeffne('/demo#/bankblatt', breite);
+    assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, `Überlauf bei ${breite}`);
+    assert.ok(await t.js(`(() => { const b = document.querySelector('[data-bankblatt]').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })()`));
+  }
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-sicht="kaeufer"]');
+  await t.warteBis(`location.hash === '#/uebergabemappe'`);
+  assert.equal(await t.gibtEs('[data-gliederung] a[href="#/bankblatt"]'), false);
+  await t.klick('[data-sicht="inhaber"]');
+  await t.warteBis(`location.hash === '#/cockpit'`);
+}
+
 export async function pruefe(t) {
   await cockpitBlock(t);
   await ausfallTest(t);
   await aufgaben(t);
   await verlauf(t);
   await unterlagen(t);
+  await bankblatt(t);
 }

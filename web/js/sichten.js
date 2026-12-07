@@ -10,7 +10,7 @@ const SCHRITTE = [1, 2, 3, 4, 5].map(nr => `schritt/${nr}`);
 
 const ROUTEN = {
   inhaber: ['cockpit', ...SCHRITTE, 'exit-score', 'kaeuferbrille', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen', 'ergebnis',
-    'ausfall', 'verlauf', 'unterlagen'],
+    'ausfall', 'verlauf', 'unterlagen', 'bankblatt'],
   team: ['heute', 'schritt/1', 'schritt/2'],
   kaeufer: ['uebergabemappe', ...SCHRITTE, 'kaeuferbrille'],
 };
