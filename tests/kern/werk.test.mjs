@@ -1,0 +1,73 @@
+// Runde 2: Werkzeuge für Inhaber und Betrieb. Gemeinsamer Speicher, je Werkzeug eine Rechnung.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ladeStammFuerTests } from './beispiel.mjs';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand } from '../../web/js/kern/werk.js';
+import { packeStand, leseStand } from '../../web/js/kern/sicherung.js';
+import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
+
+const stamm = ladeStammFuerTests();
+const lager = (start = {}) => { const m = new Map(Object.entries(start)); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, w) => { m.set(k, String(w)); }, removeItem: k => { m.delete(k); } }; };
+const eigen = z => { z.modus = 'eigen'; z.eigen = { messwerte: {}, kaeuferbrille: {}, wunschtermin: '2029-06', jahresergebnis: 300000, faktor: 4 }; return z; };
+
+test('Werk-Speicher: jeder Stand kennt jedes Werkzeug, je für das Beispiel und für eigene Zahlen', () => {
+  const z = startzustand(stamm);
+  assert.ok(WERK_IDS.includes('notfall'));
+  for (const id of WERK_IDS) assert.deepEqual(z.werk[id], { beispiel: null, eigen: null }, id);
+  // Ältere Stände kennen die Werkzeuge nicht; Verformtes und Übergroßes wird verworfen.
+  const alt = startzustand(stamm); delete alt.werk;
+  assert.deepEqual(erzeugeSpeicher(stamm, lager({ [SCHLUESSEL]: JSON.stringify(alt) })).lies().werk, z.werk);
+  const krumm = saubereWerk({ notfall: { beispiel: 'text', eigen: { da: ['x'.repeat(9000)] } }, fremd: { beispiel: {} } });
+  assert.deepEqual(krumm.notfall, { beispiel: null, eigen: null });
+  assert.equal('fremd' in krumm, false);
+  assert.deepEqual(saubereWerk({ notfall: { eigen: { da: ['n_bankvollmacht'] } } }).notfall, { beispiel: null, eigen: { da: ['n_bankvollmacht'] } });
+});
+
+test('Werk-Speicher: Zurücksetzen leert das Beispiel, Löschen die eigenen Eingaben; die Datei nimmt alles mit', () => {
+  const speicher = erzeugeSpeicher(stamm, lager());
+  speicher.aendere(z => { eigen(z); z.werk.notfall.beispiel = { da: [], ort: 'Tresor', wer: '' }; z.werk.notfall.eigen = { da: ['n_schluessel'], ort: '', wer: '' }; });
+  const datei = leseStand(JSON.stringify(packeStand(speicher.lies(), '2026-12-07')));
+  assert.equal(datei.ok, true);
+  assert.deepEqual(datei.zustand.werk.notfall.eigen.da, ['n_schluessel']);
+  speicher.setzeBeispielZurueck();
+  assert.equal(speicher.lies().werk.notfall.beispiel, null);
+  assert.deepEqual(speicher.lies().werk.notfall.eigen.da, ['n_schluessel']);
+  speicher.loescheEigeneZahlen();
+  assert.equal(speicher.lies().werk.notfall.eigen, null);
+  const anderer = erzeugeSpeicher(stamm, lager());
+  assert.equal(anderer.uebernimm(datei.zustand), true);
+  assert.deepEqual(anderer.lies().werk.notfall.eigen.da, ['n_schluessel']);
+});
+
+test('Notfallkoffer: zwölf Dinge in vier Gruppen, in einfachen Worten', () => {
+  const d = stamm.werk.notfall;
+  assert.deepEqual(d.gruppen.map(g => g.dinge.length), [3, 3, 3, 3]);
+  const dinge = d.gruppen.flatMap(g => g.dinge);
+  assert.equal(new Set(dinge.map(x => x.id)).size, 12);
+  for (const x of dinge) {
+    assert.match(x.id, /^n_[a-z_]+$/);
+    assert.ok(x.name.length >= 8 && x.name.length <= 62, x.name);
+    assert.ok(x.warum.length >= 20 && x.warum.length <= 130 && x.warum.endsWith('.'), x.name);
+    assert.doesNotMatch(`${x.name} ${x.warum}`, /garantiert|rechtssicher|Verkauf|Käufer/);
+  }
+  assert.ok(d.beispiel.da.every(id => dinge.some(x => x.id === id)));
+});
+
+test('Notfallkoffer: Stand im Beispiel, mit eigenen Zahlen leer; bereit erst mit allem und einem Ort', () => {
+  const z = startzustand(stamm);
+  let stand = notfallstand(stamm.werk.notfall, notfallVon(z, stamm, 'beispiel'));
+  assert.deepEqual([stand.vorhanden, stand.gesamt, stand.bereit], [4, 12, false]);
+  assert.deepEqual(stand.gruppen.map(g => g.vorhanden), [1, 1, 2, 0]);
+  assert.equal(stand.ort, ''); assert.equal(stand.wer, '');
+  stand = notfallstand(stamm.werk.notfall, notfallVon(eigen(startzustand(stamm)), stamm, 'eigen'));
+  assert.deepEqual([stand.vorhanden, stand.gesamt], [0, 12]);
+  const alle = stamm.werk.notfall.gruppen.flatMap(g => g.dinge.map(x => x.id));
+  z.werk.notfall.beispiel = { da: alle, ort: ' Tresor im Büro ', wer: 'Ehefrau und Kaufmännische Leitung' };
+  stand = notfallstand(stamm.werk.notfall, notfallVon(z, stamm, 'beispiel'));
+  assert.deepEqual([stand.vorhanden, stand.bereit, stand.ort], [12, true, 'Tresor im Büro']);
+  // Fremde Kennungen, doppelte Einträge und zu lange Texte kommen nicht durch.
+  z.werk.notfall.beispiel = { da: ['n_schluessel', 'n_schluessel', 'gibt_es_nicht', 7], ort: 'x'.repeat(200), wer: 5 };
+  const wert = notfallVon(z, stamm, 'beispiel');
+  assert.deepEqual(wert.da, ['n_schluessel']);
+  assert.equal(wert.ort.length, 80); assert.equal(wert.wer, '');
+});

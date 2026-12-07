@@ -1,6 +1,7 @@
 // Ein Zustand für die ganze Demo. Ansichten lesen ihn und melden Änderungen
 // über aendere(). Gespeichert wird im Browser des Besuchers; ist der Speicher
 // gesperrt oder beschädigt, läuft die Demo mit dem Beispiel weiter.
+import { saubereWerk, leereWerk } from './kern/werk.js';
 import { STANDARD as PREISHEBEL } from './kern/preishebel.js';
 import { STANDARD as FAHRPLAN } from './kern/fahrplan.js';
 import { istStand, gueltigeStunden } from './kern/alltag.js';
@@ -11,7 +12,7 @@ const MODI = ['beispiel', 'eigen'];
 const SICHTEN = ['inhaber', 'team', 'kaeufer'];
 const SCHEMATA = ['auto', 'hell', 'dunkel'];
 
-const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour', 'unterlagen', 'woerter'];
+const STAMMDATEIEN = ['formel', 'massnahmen', 'kaeuferbrille', 'schritte', 'pakete', 'tour', 'unterlagen', 'woerter', 'werk'];
 const BEISPIELDATEIEN = ['unternehmen', 'vertretung', 'ablaeufe', 'vertraege', 'kennzahlen', 'marktstellung', 'kaeuferbrille'];
 
 // Lädt alle Datendateien. holen(pfad) verhält sich wie fetch.
@@ -63,6 +64,7 @@ export function startzustand(stamm) {
     mappeErstellt: false,
     tour: { gesehen: false, schritt: null },
     alltag: frischerAlltag(),
+    werk: saubereWerk(null),
   };
 }
 
@@ -105,6 +107,7 @@ export const istGueltigerStand = z => gueltig(z);
 // und beginnt das Beispiel frisch, wenn sich dessen Daten geändert haben.
 function bereite(zustand, stamm) {
   ergaenzeAlltag(zustand);
+  zustand.werk = saubereWerk(zustand.werk);
   zustand.schrift = zustand.schrift === 'gross' ? 'gross' : 'normal';
   if (zustand.beispielMarke !== beispielMarke(stamm)) {
     zustand.beispiel = frischesBeispiel(stamm);
@@ -114,6 +117,7 @@ function bereite(zustand, stamm) {
     zustand.alltag.aufgaben.beispiel = null;
     zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
     zustand.alltag.unterlagen.beispiel = null;
+    leereWerk(zustand.werk, 'beispiel');
   }
   return zustand;
 }
@@ -155,6 +159,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.alltag.aufgaben.beispiel = null;
       zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'beispiel');
       zustand.alltag.unterlagen.beispiel = null;
+      leereWerk(zustand.werk, 'beispiel');
       zustand.sicht = 'inhaber';
       fassung++;
       sichern();
@@ -180,6 +185,7 @@ export function erzeugeSpeicher(stamm, ablage) {
       zustand.alltag.verlauf = zustand.alltag.verlauf.filter(e => e.modus !== 'eigen');
       zustand.alltag.unterlagen.eigen = [];
       zustand.alltag.woche.eigen = null;
+      leereWerk(zustand.werk, 'eigen');
       zustand.modus = 'beispiel';
       fassung++;
       sichern();

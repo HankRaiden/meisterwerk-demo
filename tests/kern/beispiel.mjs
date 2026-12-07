@@ -11,6 +11,7 @@ export function ladeStammFuerTests() {
     schritte: json('web/daten/schritte.json'),
     ...(gibtEs('web/daten/unterlagen.json') ? { unterlagen: json('web/daten/unterlagen.json') } : {}),
     ...(gibtEs('web/daten/woerter.json') ? { woerter: json('web/daten/woerter.json') } : {}),
+    ...(gibtEs('web/daten/werk.json') ? { werk: json('web/daten/werk.json') } : {}),
     beispiel: {
       unternehmen: b('unternehmen'), vertretung: b('vertretung'), ablaeufe: b('ablaeufe'), vertraege: b('vertraege'),
       kennzahlen: b('kennzahlen'), marktstellung: b('marktstellung'), kaeuferbrille: b('kaeuferbrille'),

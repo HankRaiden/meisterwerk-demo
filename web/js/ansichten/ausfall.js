@@ -84,7 +84,8 @@ function zeichne(el, k) {
 
     h('div', { class: 'knopfzeile' },
       knopf('Notfallblatt drucken', { data: { aktion: 'drucken' }, onclick: () => window.print() }, 'primary'),
-      verweis('Vertretung regeln', 'schritt/1'))));
+      verweis('Vertretung regeln', 'schritt/1'),
+      verweis('Notfallkoffer packen', 'notfall'))));
 }
 
 export const ausfallTest = {

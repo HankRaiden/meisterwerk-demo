@@ -1,0 +1,27 @@
+{
+  "notfall": {
+    "gruppen": [
+      { "id": "vollmachten", "name": "Vollmachten", "dinge": [
+        { "id": "n_vollmacht_betrieb", "name": "Vollmacht für den Betrieb", "warum": "Damit jemand unterschreiben und entscheiden darf, wenn Sie es nicht können." },
+        { "id": "n_bankvollmacht", "name": "Bankvollmacht", "warum": "Damit Löhne und Rechnungen weiter bezahlt werden." },
+        { "id": "n_vorsorge", "name": "Vorsorgevollmacht und Patientenverfügung", "warum": "Damit Ihre Familie für Sie handeln darf." }
+      ] },
+      { "id": "zugaenge", "name": "Zugänge", "dinge": [
+        { "id": "n_passwoerter", "name": "Liste der Zugänge und Passwörter", "warum": "Bank, Steuer, E-Mail, Programme. Versiegelt oder in einem Passwort-Tresor." },
+        { "id": "n_schluessel", "name": "Schlüssel: welche es gibt und wer welchen hat", "warum": "Damit niemand vor verschlossener Tür steht." },
+        { "id": "n_telefon", "name": "Zugang zu Telefon und E-Mail des Inhabers", "warum": "Dort kommen Kunden und Aufträge an." }
+      ] },
+      { "id": "betrieb", "name": "Betrieb", "dinge": [
+        { "id": "n_notfallblatt", "name": "Notfallblatt: wer übernimmt was", "warum": "Das Blatt aus dem Ausfall-Test, ausgedruckt und unterschrieben." },
+        { "id": "n_kontakte", "name": "Wichtigste Kunden, Lieferanten und Berater mit Telefonnummer", "warum": "Damit Ihr Team weiß, wen es zuerst anruft." },
+        { "id": "n_auftraege", "name": "Übersicht der laufenden Aufträge", "warum": "Was ist zugesagt, bis wann, und wer kennt den Stand." }
+      ] },
+      { "id": "persoenlich", "name": "Persönliches", "dinge": [
+        { "id": "n_testament", "name": "Testament, das zum Unternehmen passt", "warum": "Damit klar ist, wer das Unternehmen bekommt." },
+        { "id": "n_gesellschaftsvertrag", "name": "Gesellschaftsvertrag mit Regel für den Notfall", "warum": "Bei einer GmbH: Wer führt die Geschäfte, wenn der Geschäftsführer ausfällt." },
+        { "id": "n_versicherungen", "name": "Übersicht der Versicherungen", "warum": "Welche es gibt, bei wem, und wer der Ansprechpartner ist." }
+      ] }
+    ],
+    "beispiel": { "da": ["n_vollmacht_betrieb", "n_schluessel", "n_kontakte", "n_auftraege"], "ort": "", "wer": "" }
+  }
+}
