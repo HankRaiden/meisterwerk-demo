@@ -1080,7 +1080,7 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .brief-unterschrift .blatt-linie { display: block; min-height: 28px; }
 
 /* Entscheidungsrahmen: je Entscheidung eine Gruppe mit Person und Betrag. */
-.rahmen-felder { display: grid; gap: var(--space-4); }
+.rahmen-felder { display: grid; gap: var(--space-4); container-type: inline-size; }
 .rahmen-gruppe { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0 0 var(--space-4); border: 0; border-bottom: 1px solid var(--linie-fein); }
 .rahmen-gruppe legend { padding: 0; margin-bottom: var(--space-2); font-family: var(--font-heading); font-weight: 600; font-size: 20px; }
 .rahmen-paar { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--space-3); align-items: end; }
@@ -1088,7 +1088,8 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .rahmen-paar .field { display: grid; gap: 6px; min-width: 0; }
 .rahmen-paar .input { width: 100%; min-height: 52px; }
 .rahmen-hinweis { margin: 0; min-height: 18px; }
-@media (max-width: 430px) { .rahmen-paar { grid-template-columns: minmax(0, 1fr); } }
+/* Der Betrag rückt unter den Namen, sobald das Formular schmal ist: am Handy und neben dem Blatt am Tablet quer. */
+@container (max-width: 419px) { .rahmen-paar { grid-template-columns: minmax(0, 1fr); } }
 
 /* Auswahl als Liste: eine Antwort je Zeile, große Tippfläche. */
 .wunsch-felder { display: grid; gap: var(--space-6); }

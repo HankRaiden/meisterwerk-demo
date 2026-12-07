@@ -67,7 +67,7 @@ function zeichne(el, k) {
       h('div', { class: 'abschnitt-kopf' }, h('h2', { id: 'notfall-wo' }, 'Wo liegt der Koffer?')),
       h('div', { class: 'feldpaar' },
         textfeld('notfall-ort', 'ort', 'Ort', 'zum Beispiel: Tresor im Büro'),
-        textfeld('notfall-wer', 'wer', 'Wer weiß davon? Am besten zwei Menschen.', 'zum Beispiel: Ehepartner und Kaufmännische Leitung'))),
+        textfeld('notfall-wer', 'wer', 'Wer weiß davon? Am besten zwei Menschen.', 'zum Beispiel: Ehepartner, Meister'))),
 
     h('p', { class: 'fussnote' }, 'Die Liste nennt, was üblich ist. Sie ist kein Rechtsrat. Vollmachten und Testament besprechen Sie mit Notar oder Anwalt. Passwörter gehören nicht in diese Software.'),
     h('div', { class: 'knopfzeile' },

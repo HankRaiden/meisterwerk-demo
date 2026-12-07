@@ -3,7 +3,10 @@
 import assert from 'node:assert/strict';
 import { UEBERLAUF, TIPPFLAECHEN } from './hilfe-messen.mjs';
 
-const BREITEN = [320, 360, 390, 430, 600, 768, 1024, 1440];
+const BREITEN = [320, 360, 390, 430, 600, 768, 1024, 1180, 1440];
+
+// Beispieltexte in einzeiligen Feldern, die nicht ganz ins Feld passen.
+const PLATZHALTER = `(() => { const stift = document.createElement('canvas').getContext('2d'); return [...document.querySelectorAll('input[placeholder]')].filter(f => f.placeholder && f.getClientRects().length > 0 && f.checkVisibility()).map(f => { const s = getComputedStyle(f); stift.font = s.font; const platz = f.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); const breite = stift.measureText(f.placeholder).width; return breite > platz + 1 ? '„' + f.placeholder + '“ braucht ' + Math.round(breite) + ', hat ' + Math.round(platz) : null; }).filter(Boolean); })()`;
 const ROUTEN = ['cockpit', 'schritt/1', 'schritt/2', 'schritt/3', 'schritt/4', 'schritt/5', 'exit-score', 'kaeuferbrille', 'preishebel',
   'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen', 'pakete', 'kontakt', 'einordnung',
   'ausfall', 'verlauf', 'unterlagen', 'bankblatt', 'woche', 'sichern', 'woerter', 'notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer', 'vertragsrechner', 'aushang'];
@@ -16,6 +19,7 @@ async function gehe(t, route) {
 
 async function messe(t, ort, breite, verstoesse) {
   for (const v of await t.js(UEBERLAUF)) verstoesse.push(`${breite} ${ort}: ${v}`);
+  for (const v of await t.js(PLATZHALTER)) verstoesse.push(`${breite} ${ort}: Beispieltext abgeschnitten ${v}`);
   if (breite <= 430) for (const v of await t.js(TIPPFLAECHEN)) verstoesse.push(`${breite} ${ort}: Tippfläche ${v}`);
 }
 

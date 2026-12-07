@@ -296,7 +296,7 @@
         "id": "r_stunden",
         "name": "Überstunden anordnen",
         "betrag": false,
-        "vorschlag": "Meister oder Teamleitung"
+        "vorschlag": "Meister"
       }
     ],
     "beispiel": {
