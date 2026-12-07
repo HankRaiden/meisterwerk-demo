@@ -1044,8 +1044,8 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 }
 
 /* Freiheitszahl: vier Felder, Rechenweg, Umschlag. */
-.freiheit-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); max-width: 760px; }
-.freiheit-felder .field { display: grid; gap: 6px; align-content: start; }
+.freiheit-felder, .rechenfelder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); max-width: 760px; }
+.freiheit-felder .field, .rechenfelder .field { display: grid; gap: 6px; align-content: start; }
 .freiheit-ergebnis { display: grid; gap: var(--space-4); max-width: 760px; }
 .rechenweg { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
 .rechenweg > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); font-size: 16px; }
@@ -1059,7 +1059,7 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .umschlag-zahl { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 40px; line-height: 1.1; }
 .umschlag-inhalt .knopfzeile { margin: 0; }
 @media (max-width: 760px) {
-  .freiheit-felder { grid-template-columns: minmax(0, 1fr); }
+  .freiheit-felder, .rechenfelder { grid-template-columns: minmax(0, 1fr); }
   .rechenweg > li { grid-template-columns: minmax(0, 1fr); }
   .rechenweg > li > :last-child { text-align: left; }
   .umschlag-inhalt { padding: var(--space-4); }
@@ -1100,3 +1100,7 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 .wahlzeile:has(input:focus-visible) { outline: 2px solid var(--akzent-text); outline-offset: 2px; }
 @media (hover: hover) { .wahlzeile:hover { border-color: var(--color-text); } }
 .folgen { display: grid; gap: var(--space-3); margin: 0; padding-left: 1.3em; font-size: 16px; line-height: 1.5; }
+
+/* Vertrags-Rechner: zwei Balken, heute und Ziel. */
+.vertrag-balken > li { grid-template-columns: 64px minmax(0, 1fr) 56px; }
+@media (max-width: 760px) { .vertrag-balken > li { grid-template-columns: 64px minmax(0, 1fr) 56px; } .vertrag-balken .strich-name { grid-column: auto; } }

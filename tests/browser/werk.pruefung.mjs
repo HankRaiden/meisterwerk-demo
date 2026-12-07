@@ -281,6 +281,44 @@ async function wunschkaeufer(t) {
   await t.leereSpeicher();
 }
 
+async function vertragsrechner(t) {
+  await t.leereSpeicher();
+  // Vom Werkzeug in Schritt 3 führt ein Weg zum Rechner.
+  await t.oeffne('/demo#/schritt/3');
+  await t.klick('a[href="#/vertragsrechner"]');
+  await t.warteBis(`location.hash === '#/vertragsrechner' && !!document.querySelector('[data-vertragsrechner]')`);
+  assert.equal(await t.js('document.title'), 'Vertrags-Rechner · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/vertragsrechner"]'), 'Vertrags-Rechner');
+  assert.match(await t.text('main h1'), /16 Verträge/);
+  assert.match(await t.text('[data-rechenweg]'), /2\.232\.000/);
+  assert.match(await t.text('[data-takt]'), /rund 7 neue Verträge im Jahr/);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-vertragsrechner] input')].every(f => f.labels.length === 1)`), true);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="vertrag-anteil"]').value`), '14');
+  await t.tippe('[data-eingabe="vertrag-wert"]', '200.000');
+  await t.warteBis(`/12 Verträge/.test(document.querySelector('main h1').textContent)`);
+  assert.equal(await t.js(`document.activeElement.dataset.eingabe`), 'vertrag-wert');
+  await t.tippe('[data-eingabe="vertrag-anteil"]', '150');
+  await t.verlasse('[data-eingabe="vertrag-anteil"]');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="vertrag-anteil"]').getAttribute('aria-invalid')`), 'true');
+  assert.match(await t.text('main h1'), /Wie viele Verträge fehlen/);
+  await t.tippe('[data-eingabe="vertrag-anteil"]', '60');
+  await t.verlasse('[data-eingabe="vertrag-anteil"]');
+  await t.warteBis(`/Ziel ist erreicht/.test(document.querySelector('main h1').textContent)`);
+  assert.equal(await t.gibtEs('[data-vertragsrechner] a[href="#/schritt/3"]'), true);
+  await t.oeffne('/demo#/vertragsrechner');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="vertrag-anteil"]').value`), '60');
+  await schmal(t, 'vertragsrechner');
+  // Der Käufer sieht Schritt 3, aber keinen Weg zum Rechner.
+  await t.oeffne('/demo#/schritt/3', 1280);
+  await t.klick('[data-sicht="kaeufer"]');
+  await t.warteBis(`document.querySelector('[data-sicht="kaeufer"] input').checked`);
+  await t.oeffne('/demo#/schritt/3', 1280);
+  await t.warteAuf('[data-wert="vertragsanteil"]');
+  assert.equal(await t.js(`document.querySelector('[data-sicht="kaeufer"] input').checked`), true, 'die Käufer-Sicht ist an');
+  assert.equal(await t.gibtEs('a[href="#/vertragsrechner"]'), false, 'kein Weg zum Rechner für den Käufer');
+  await t.leereSpeicher();
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
@@ -290,4 +328,5 @@ export async function pruefe(t) {
   await brief(t);
   await rahmen(t);
   await wunschkaeufer(t);
+  await vertragsrechner(t);
 }

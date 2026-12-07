@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer', 'vertragsrechner'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -178,4 +178,34 @@ export function wunschstand(daten, wert) {
   const offen = fragen.filter(f => f.antwort === null).length;
   const folgen = fragen.filter(f => f.antwort).map(f => ({ frage: f.id, text: f.antwort.folge, route: f.antwort.route, ort: f.antwort.ort }));
   return { gesamt: fragen.length, beantwortet: fragen.length - offen, vollstaendig: offen === 0, fragen, folgen, nicht: wert.nicht || '' };
+}
+
+// Vertrags-Rechner: Wie viele laufende Verträge fehlen bis zum Ziel der Formel?
+const zahlIn = (x, min, max) => (typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? x : null);
+
+export function vertragVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'vertragsrechner');
+  const ganz = x => (x === null ? null : Math.floor(x));
+  return {
+    umsatz: ganz(zahlIn(w.umsatz, 1, GELD_MAX)),
+    anteil: zahlIn(w.anteil, 0, 100),
+    ziel: zahlIn(w.ziel, 1, 100) ?? stamm.werk.vertragsrechner.ziel,
+    vertragswert: ganz(zahlIn(w.vertragswert, 1, GELD_MAX)),
+  };
+}
+
+const monateZwischen = (von, bis) => {
+  const [j1, m1] = von.split('-').map(Number), [j2, m2] = bis.split('-').map(Number);
+  return (j2 - j1) * 12 + (m2 - m1);
+};
+
+export function vertragsluecke(wert, heute, wunschtermin) {
+  if (wert.umsatz === null || wert.anteil === null) return { vollstaendig: false, heuteEuro: null, zielEuro: null, luecke: null, vertraege: null, erreicht: false, takt: null };
+  const heuteEuro = Math.round(wert.umsatz * wert.anteil / 100);
+  const zielEuro = Math.round(wert.umsatz * wert.ziel / 100);
+  const luecke = Math.max(0, zielEuro - heuteEuro);
+  const vertraege = wert.vertragswert === null ? null : Math.ceil(luecke / wert.vertragswert);
+  const monate = wunschtermin ? monateZwischen(heute, wunschtermin) : 0;
+  const takt = vertraege && monate > 0 ? { monate, proJahr: Math.min(vertraege, Math.ceil(vertraege * 12 / monate)) } : null;
+  return { vollstaendig: vertraege !== null, heuteEuro, zielEuro, luecke, vertraege, erreicht: luecke === 0, takt };
 }

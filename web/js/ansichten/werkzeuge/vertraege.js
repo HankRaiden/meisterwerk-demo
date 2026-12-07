@@ -2,7 +2,8 @@
 // Kunden mit der 25-Prozent-Linie und Stammkunden, denen ein Vertrag fehlt.
 import { h, fuege, neuZeichnen } from '../../dom.js';
 import { zahl, euro, prozent, datum } from '../../format.js';
-import { kennzeichen, knopf } from '../../bausteine.js';
+import { kennzeichen, knopf, verweis } from '../../bausteine.js';
+import { erlaubt } from '../../sichten.js';
 import { balken } from '../../diagramm.js';
 
 const TAG = 24 * 60 * 60 * 1000;
@@ -29,6 +30,7 @@ function zeichne(el, k) {
         h('span', { data: { vertragssumme: true } }, `des Umsatzes stehen schon in Verträgen: ${euro(summe)} von ${euro(umsatz)} im Jahr`)),
       h('p', null, h('strong', { class: 'ziffern' }, zahl(anzahlFaellig)),
         h('span', null, anzahlFaellig === 1 ? 'Vertrag läuft in den nächsten 90 Tagen aus' : 'Verträge laufen in den nächsten 90 Tagen aus'))),
+    erlaubt(k.zustand.sicht, 'vertragsrechner') ? h('div', { class: 'knopfzeile' }, verweis('Wie viele Verträge fehlen bis zum Ziel?', 'vertragsrechner')) : null,
 
     h('div', { class: 'tabelle' },
       h('div', { class: 'tabelle-kopf vertrag-spalten', 'aria-hidden': 'true' },

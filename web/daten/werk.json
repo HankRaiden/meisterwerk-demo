@@ -423,5 +423,14 @@
       "w_bleiben": "halb",
       "nicht": ""
     }
+  },
+  "vertragsrechner": {
+    "ziel": 50,
+    "beispiel": {
+      "umsatz": 6200000,
+      "anteil": 14,
+      "ziel": 50,
+      "vertragswert": 145000
+    }
   }
 }

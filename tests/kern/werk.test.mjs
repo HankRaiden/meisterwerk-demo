@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand, wunschVon, wunschstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl, briefVon, briefstand, rahmenVon, rahmenstand, wunschVon, wunschstand, vertragVon, vertragsluecke } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
 import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
@@ -205,7 +205,7 @@ test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den W
 });
 
 test('Die Werkzeuge der zweiten Runde sieht nur der Inhaber', () => {
-  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer']) {
+  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer', 'vertragsrechner']) {
     assert.equal(erlaubt('inhaber', route), true, route);
     assert.equal(erlaubt('team', route), false, route);
     assert.equal(erlaubt('kaeufer', route), false, route);
@@ -317,4 +317,34 @@ test('Wunschkäufer: im Beispiel vollständig, mit eigenen Zahlen leer; Unbekann
   const wert = wunschVon(z, stamm, 'beispiel');
   assert.deepEqual([wert.w_wer, wert.w_wichtig, wert.w_bleiben, wert.nicht.length, 'fremd' in wert], [null, 'name', null, 200, false]);
   assert.equal(wunschstand(d, wert).beantwortet, 1);
+});
+
+test('Vertrags-Rechner: das Ziel kommt aus der Formel; im Beispiel fehlen 16 Verträge', () => {
+  const voll = JSON.stringify(stamm.formel).match(/"id":"wiederkehrende_umsaetze".*?"voll_bei":(\d+)/);
+  assert.equal(stamm.werk.vertragsrechner.ziel, Number(voll[1]));
+  const z = startzustand(stamm);
+  const wert = vertragVon(z, stamm, 'beispiel');
+  assert.deepEqual(wert, { umsatz: 6200000, anteil: 14, ziel: 50, vertragswert: 145000 });
+  assert.equal(wert.umsatz, z.beispiel.unternehmen.jahresumsatz);
+  const r = vertragsluecke(wert, '2026-12', '2029-06');
+  assert.deepEqual([r.vollstaendig, r.heuteEuro, r.zielEuro, r.luecke, r.vertraege, r.erreicht], [true, 868000, 3100000, 2232000, 16, false]);
+  assert.deepEqual(r.takt, { monate: 30, proJahr: 7 });
+  assert.equal(vertragsluecke(wert, '2026-12', null).takt, null);
+  assert.equal(vertragsluecke(wert, '2026-12', '2026-10').takt, null, 'der Termin liegt zurück');
+  assert.deepEqual(vertragsluecke(wert, '2026-12', '2027-03').takt, { monate: 3, proJahr: 16 }, 'nie mehr im Jahr als insgesamt fehlen');
+});
+
+test('Vertrags-Rechner: erreicht, unvollständig und unbrauchbare Zahlen', () => {
+  const mit = teil => vertragsluecke({ umsatz: 1000000, anteil: 20, ziel: 50, vertragswert: 40000, ...teil }, '2026-12', null);
+  assert.deepEqual([mit({}).luecke, mit({}).vertraege], [300000, 8]);
+  assert.deepEqual([mit({ anteil: 50 }).erreicht, mit({ anteil: 65 }).luecke, mit({ anteil: 65 }).vertraege], [true, 0, 0]);
+  assert.deepEqual([mit({ vertragswert: null }).vollstaendig, mit({ vertragswert: null }).luecke, mit({ vertragswert: null }).vertraege], [false, 300000, null]);
+  assert.deepEqual([mit({ umsatz: null }).luecke, mit({ anteil: null }).luecke, mit({ umsatz: null }).vollstaendig], [null, null, false]);
+  assert.equal(mit({ vertragswert: 300001 }).vertraege, 1, 'aufgerundet, mindestens einer');
+  const e = eigen(startzustand(stamm));
+  assert.deepEqual(vertragVon(e, stamm, 'eigen'), { umsatz: null, anteil: null, ziel: 50, vertragswert: null });
+  e.werk.vertragsrechner.eigen = { umsatz: 0, anteil: 101, ziel: 0, vertragswert: -4 };
+  assert.deepEqual(vertragVon(e, stamm, 'eigen'), { umsatz: null, anteil: null, ziel: 50, vertragswert: null });
+  e.werk.vertragsrechner.eigen = { umsatz: 800000.6, anteil: 12.5, ziel: 40, vertragswert: 9000 };
+  assert.deepEqual(vertragVon(e, stamm, 'eigen'), { umsatz: 800000, anteil: 12.5, ziel: 40, vertragswert: 9000 });
 });
