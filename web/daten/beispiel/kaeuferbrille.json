@@ -1,0 +1,9 @@
+{
+  "klumpenrisiko_kunde": {"zutreffend": false, "status": "belegt", "notiz": "Der größte Kunde macht 24 % des Umsatzes aus, knapp unter der Linie.",
+    "belege": [{"datei": "Verträge", "fundstelle": "Kunde A: 1.488.000 von 6.200.000 Euro"}]},
+  "zulassung_an_einer_person": {"zutreffend": null, "status": "unbekannt", "notiz": "Noch nicht geprüft, welche Zulassungen an wem hängen.", "belege": []},
+  "abschluesse_unsauber": {"zutreffend": null, "status": "unbekannt", "notiz": "Die Jahresabschlüsse liegen noch nicht im System.", "belege": []},
+  "privat_betrieblich_vermischt": {"zutreffend": null, "status": "unbekannt", "notiz": "Wurde noch nicht durchgesehen.", "belege": []},
+  "offene_rechtsstreite": {"zutreffend": false, "status": "eigenangabe", "notiz": "Nach Angabe des Inhabers gibt es keine laufenden Verfahren.", "belege": []},
+  "betriebsstaette_ungeklaert": {"zutreffend": false, "status": "eigenangabe", "notiz": "Nach Angabe des Inhabers läuft der Mietvertrag bis Ende 2032.", "belege": []}
+}

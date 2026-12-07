@@ -1,0 +1,52 @@
+{
+  "ablaeufe": [
+    {"id": "anfrage", "name": "Anfrage annehmen und einordnen", "stand": "aufgeschrieben", "zustaendig": "VI", "pruefung": "2026-11", "im_system": "ja",
+     "ausloeser": "Eine Anfrage kommt per Telefon, E-Mail oder Formular an.",
+     "schritte": ["Anfrage im System anlegen und dem Kunden zuordnen.", "Prüfen, ob die Anfrage zum Kerngebiet gehört.", "Zuständige Person eintragen und Frist für die Antwort setzen.", "Dem Kunden den Eingang bestätigen."],
+     "ergebnis": "Die Anfrage steht mit Zuständigkeit und Frist im System."},
+    {"id": "angebot", "name": "Angebot erstellen", "stand": "offen", "zustaendig": "GF", "pruefung": "2027-02", "im_system": "teils",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "auftrag", "name": "Auftrag anlegen und bestätigen", "stand": "aufgeschrieben", "zustaendig": "KL", "pruefung": "2027-03", "im_system": "ja",
+     "ausloeser": "Der Kunde nimmt ein Angebot an.",
+     "schritte": ["Auftrag aus dem Angebot erzeugen.", "Liefertermin und Ansprechperson eintragen.", "Auftragsbestätigung an den Kunden senden.", "Projektleitung benachrichtigen."],
+     "ergebnis": "Der Auftrag ist bestätigt und einer Projektleitung zugeordnet."},
+    {"id": "planung", "name": "Projekt planen und Team einteilen", "stand": "entwurf", "zustaendig": "PL", "pruefung": "2027-01", "im_system": "teils",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "bestellung", "name": "Material und Leistungen bestellen", "stand": "offen", "zustaendig": "GF", "pruefung": "2027-02", "im_system": "zettel",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "durchfuehrung", "name": "Leistung erbringen und dokumentieren", "stand": "offen", "zustaendig": "PL", "pruefung": "2027-04", "im_system": "zettel",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "abnahme", "name": "Abnahme mit dem Kunden", "stand": "entwurf", "zustaendig": "PL", "pruefung": "2027-01", "im_system": "zettel",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "rechnung", "name": "Rechnung stellen", "stand": "aufgeschrieben", "zustaendig": "BU", "pruefung": "2026-12", "im_system": "ja",
+     "ausloeser": "Ein Auftrag ist abgenommen oder ein Abrechnungstermin ist erreicht.",
+     "schritte": ["Leistungen und Material aus dem Auftrag übernehmen.", "Rechnung erzeugen und prüfen.", "Rechnung versenden und Zahlungsziel eintragen."],
+     "ergebnis": "Die Rechnung ist beim Kunden und als offener Posten erfasst."},
+    {"id": "mahnung", "name": "Zahlungseingang prüfen und mahnen", "stand": "aufgeschrieben", "zustaendig": "BU", "pruefung": "2027-05", "im_system": "ja",
+     "ausloeser": "Ein Zahlungsziel ist überschritten.",
+     "schritte": ["Offene Posten wöchentlich durchsehen.", "Nach sieben Tagen freundlich erinnern.", "Nach 21 Tagen mahnen und die Kaufmännische Leitung informieren.", "Vereinbarungen mit dem Kunden im System festhalten."],
+     "ergebnis": "Jeder überfällige Posten hat einen Stand und einen nächsten Schritt."},
+    {"id": "serviceeinsatz", "name": "Serviceeinsatz disponieren", "stand": "offen", "zustaendig": "SL", "pruefung": "2027-03", "im_system": "ja",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "reklamation", "name": "Reklamation bearbeiten", "stand": "offen", "zustaendig": "GF", "pruefung": "2027-02", "im_system": "teils",
+     "ausloeser": "", "schritte": [], "ergebnis": ""},
+    {"id": "einarbeitung", "name": "Neue Mitarbeitende einarbeiten", "stand": "offen", "zustaendig": "KL", "pruefung": "2027-06", "im_system": "zettel",
+     "ausloeser": "", "schritte": [], "ergebnis": ""}
+  ],
+  "diktat": {
+    "ablauf_id": "angebot",
+    "gesprochen": "Also, wenn eine Anfrage eingeordnet ist, schaue ich mir zuerst an, ob wir so etwas schon einmal gemacht haben. Dann nehme ich die Kalkulationsvorlage, trage Stunden und Material ein und rechne mit unseren festen Sätzen. Bei allem über fünfzigtausend Euro schaue ich selbst noch einmal drüber. Das Angebot geht als PDF raus, und nach einer Woche rufe ich an, wenn nichts kommt.",
+    "checkliste": {
+      "ausloeser": "Eine eingeordnete Anfrage liegt vor.",
+      "schritte": [
+        "Vergleichbare frühere Aufträge im System suchen.",
+        "Kalkulationsvorlage öffnen, Stunden und Material eintragen.",
+        "Mit den festen Sätzen der Vorlage rechnen.",
+        "Ab 50.000 Euro Auftragssumme: Freigabe durch eine zweite Person.",
+        "Angebot als PDF versenden und im System ablegen.",
+        "Wiedervorlage nach sieben Tagen setzen und nachfassen."
+      ],
+      "ergebnis": "Das Angebot ist beim Kunden und mit Wiedervorlage im System hinterlegt."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "vertraege": [
+    {"id": "v1", "kunde": "Kunde B", "art": "Servicevertrag", "jahreswert": 240000, "laufzeit_bis": "2028-06-30", "verlaengert_automatisch": true},
+    {"id": "v2", "kunde": "Kunde C", "art": "Rahmenvertrag", "jahreswert": 186000, "laufzeit_bis": "2027-12-31", "verlaengert_automatisch": false},
+    {"id": "v3", "kunde": "Kunde D", "art": "Servicevertrag", "jahreswert": 150000, "laufzeit_bis": "2027-09-30", "verlaengert_automatisch": true},
+    {"id": "v4", "kunde": "Kunde E", "art": "Servicevertrag", "jahreswert": 124000, "laufzeit_bis": "2027-06-30", "verlaengert_automatisch": true},
+    {"id": "v5", "kunde": "Kunde F", "art": "Servicevertrag", "jahreswert": 96000, "laufzeit_bis": "2027-01-31", "verlaengert_automatisch": false},
+    {"id": "v6", "kunde": "Kunde G", "art": "Servicevertrag", "jahreswert": 72000, "laufzeit_bis": "2027-02-28", "verlaengert_automatisch": false}
+  ],
+  "kunden": [
+    {"id": "a", "name": "Kunde A", "jahresumsatz": 1488000},
+    {"id": "b", "name": "Kunde B", "jahresumsatz": 806000},
+    {"id": "c", "name": "Kunde C", "jahresumsatz": 558000},
+    {"id": "d", "name": "Kunde D", "jahresumsatz": 434000},
+    {"id": "e", "name": "Kunde E", "jahresumsatz": 372000},
+    {"id": "f", "name": "Kunde F", "jahresumsatz": 310000},
+    {"id": "g", "name": "Kunde G", "jahresumsatz": 248000},
+    {"id": "h", "name": "Kunde H", "jahresumsatz": 186000}
+  ],
+  "uebrige_umsatz": 1798000,
+  "vorschlaege": [
+    {"kunde": "Kunde A", "art": "Servicevertrag", "jahreswert": 180000, "grund": "Bestellt seit sechs Jahren jedes Jahr Serviceleistungen, bisher ohne Vertrag."},
+    {"kunde": "Kunde H", "art": "Servicevertrag", "jahreswert": 62000, "grund": "Vier Einzelaufträge im letzten Jahr für dieselbe Leistung."}
+  ]
+}

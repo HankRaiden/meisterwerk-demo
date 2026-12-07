@@ -1,0 +1,11 @@
+{
+  "satz": "Wir planen, bauen und betreuen technische Anlagen für mittelständische Firmenkunden, alles aus einer Hand.",
+  "leistungsarten": [
+    {"id": "projekte", "name": "Projekte im Kerngebiet", "umsatz": 1922000, "kern": true},
+    {"id": "service", "name": "Serviceverträge", "umsatz": 868000, "kern": true},
+    {"id": "einzel", "name": "Einzelaufträge und Reparaturen", "umsatz": 1240000, "kern": false},
+    {"id": "handel", "name": "Handelsware", "umsatz": 1116000, "kern": false},
+    {"id": "sonder", "name": "Sonderprojekte außerhalb des Kerngebiets", "umsatz": 806000, "kern": false},
+    {"id": "beratung", "name": "Beratung und Schulung", "umsatz": 248000, "kern": false}
+  ]
+}

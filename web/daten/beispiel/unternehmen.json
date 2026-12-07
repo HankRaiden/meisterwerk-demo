@@ -1,0 +1,11 @@
+{
+  "name": "Beispiel GmbH",
+  "mitarbeitende": 45,
+  "beschreibung": "Erfundenes Unternehmen mit Projektgeschäft und Serviceverträgen für Firmenkunden.",
+  "jahresumsatz": 6200000,
+  "jahresergebnis": 520000,
+  "faktor": 5,
+  "inhaber_stunden": 52,
+  "wunschtermin_monate": 30,
+  "status": {"digitale_reife": "eigenangabe", "kerngebiet": "eigenangabe"}
+}
