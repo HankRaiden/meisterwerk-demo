@@ -1042,3 +1042,25 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
   .strich-auswertung > li { grid-template-columns: minmax(0, 1fr) 84px; gap: var(--space-1) var(--space-3); }
   .strich-auswertung .strich-name { grid-column: 1 / -1; }
 }
+
+/* Freiheitszahl: vier Felder, Rechenweg, Umschlag. */
+.freiheit-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); max-width: 760px; }
+.freiheit-felder .field { display: grid; gap: 6px; align-content: start; }
+.freiheit-ergebnis { display: grid; gap: var(--space-4); max-width: 760px; }
+.rechenweg { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
+.rechenweg > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); font-size: 16px; }
+.rechenweg > li > :last-child { text-align: right; }
+.rechenweg > li:last-child { border-bottom-color: var(--color-text); font-weight: 600; }
+.freiheit-vergleich { margin: 0; max-inline-size: 68ch; font-size: 17px; line-height: 1.5; }
+.umschlag .einleitung { margin: 0; }
+.umschlag-inhalt { display: grid; gap: var(--space-4); max-width: 520px; padding: var(--space-6); border: 1px solid var(--linie); background: var(--color-surface); }
+.umschlag-inhalt .field { display: grid; gap: 6px; }
+.umschlag-zeile { margin: 0; font-size: 18px; }
+.umschlag-zahl { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 40px; line-height: 1.1; }
+.umschlag-inhalt .knopfzeile { margin: 0; }
+@media (max-width: 760px) {
+  .freiheit-felder { grid-template-columns: minmax(0, 1fr); }
+  .rechenweg > li { grid-template-columns: minmax(0, 1fr); }
+  .rechenweg > li > :last-child { text-align: left; }
+  .umschlag-inhalt { padding: var(--space-4); }
+}

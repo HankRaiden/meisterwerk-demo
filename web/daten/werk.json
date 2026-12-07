@@ -214,5 +214,14 @@
       "personal": 2,
       "technik": 2
     }
+  },
+  "freiheit": {
+    "beispiel": {
+      "bedarf": 6000,
+      "einkommen": 2200,
+      "jahre": 25,
+      "ruecklagen": 250000,
+      "umschlag": null
+    }
   }
 }

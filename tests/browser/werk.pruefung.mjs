@@ -146,9 +146,60 @@ async function teamfragen(t) {
   assert.ok(await t.js(`Math.min(...[...document.querySelectorAll('[data-strichliste] button')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))) >= 44`), 'Tasten mindestens 44 Pixel');
 }
 
+async function freiheit(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/danach');
+  // Von der Frage nach dem Geld führt ein Weg zur Freiheitszahl.
+  await t.klick('[data-danach-frage="d_geld"] a[href="#/freiheit"]');
+  await t.warteBis(`location.hash === '#/freiheit' && !!document.querySelector('[data-freiheit]')`);
+  assert.equal(await t.js('document.title'), 'Freiheitszahl · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/freiheit"]'), 'Freiheitszahl');
+  assert.match(await t.text('main h1'), /Ihre Freiheitszahl: 890\.000 €/);
+  assert.match(await t.text('main'), /sieht nur der Inhaber/);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-freiheit] input')].every(f => f.labels.length === 1)`), true);
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="freiheit-bedarf"]').value`), '6.000');
+  assert.match(await t.text('[data-rechenweg]'), /3\.800 € × 12 Monate × 25 Jahre = 1\.140\.000 €/);
+  assert.match(await t.text('[data-vergleich]'), /liegt darunter/);
+  assert.match(await t.text('main'), /Steuerberater/);
+  // Tippen rechnet sofort; das Feld behält Fokus und Eingabe.
+  await t.tippe('[data-eingabe="freiheit-bedarf"]', '7000');
+  await t.warteBis(`/1\.190\.000\\s€/.test(document.querySelector('main h1').textContent)`);
+  assert.equal(await t.js(`document.activeElement.dataset.eingabe`), 'freiheit-bedarf');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="freiheit-bedarf"]').value`), '7000');
+  // Unsinn wird am Feld gemeldet und nicht gerechnet.
+  await t.tippe('[data-eingabe="freiheit-jahre"]', '200');
+  await t.verlasse('[data-eingabe="freiheit-jahre"]');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="freiheit-jahre"]').getAttribute('aria-invalid')`), 'true');
+  assert.match(await t.text('main h1'), /Wie viel brauchen Sie/);
+  await t.tippe('[data-eingabe="freiheit-jahre"]', '25');
+  await t.verlasse('[data-eingabe="freiheit-jahre"]');
+  await t.warteBis(`/1\.190\.000\\s€/.test(document.querySelector('main h1').textContent)`);
+  // Der Umschlag: Die Zahl verschwindet, bis man ihn öffnet.
+  assert.equal(await t.gibtEs('[data-aktion="umschlag-oeffnen"]'), false);
+  await t.tippe('[data-eingabe="umschlag-betrag"]', '1.500.000');
+  await t.klick('[data-aktion="umschlag-legen"]');
+  await t.warteAuf('[data-aktion="umschlag-oeffnen"]');
+  assert.doesNotMatch(await t.text('[data-umschlag]'), /1\.500\.000/);
+  assert.match(await t.text('[data-umschlag]'), /Im Umschlag liegt Ihre Zahl vom [A-ZÄ][a-zä]+ 20\d\d/);
+  await t.klick('[data-aktion="umschlag-oeffnen"]');
+  await t.warteBis(`/1\.500\.000\\s€/.test(document.querySelector('[data-umschlag]').textContent)`);
+  await t.oeffne('/demo#/freiheit');
+  assert.doesNotMatch(await t.text('[data-umschlag]'), /1\.500\.000/, 'nach dem Neuladen ist der Umschlag wieder zu');
+  assert.equal(await t.gibtEs('[data-aktion="umschlag-oeffnen"]'), true);
+  await t.klick('[data-aktion="umschlag-neu"]');
+  await t.warteAuf('[data-eingabe="umschlag-betrag"]');
+  await schmal(t, 'freiheit');
+  // Keine andere Seite nennt die Zahl.
+  for (const route of ['bankblatt', 'kurzprofil', 'uebergabemappe', 'cockpit']) {
+    await t.oeffne(`/demo#/${route}`);
+    assert.doesNotMatch(await t.text('main'), /1\.190\.000|Freiheitszahl/, route);
+  }
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
   await kurzprofil(t);
   await teamfragen(t);
+  await freiheit(t);
 }

@@ -4,7 +4,7 @@
 // verformte Datei nicht.
 import { bankblatt } from './alltag.js';
 
-export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen'];
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -107,4 +107,27 @@ export function teamfragenstand(daten, wert) {
   const zeilen = daten.gruende.map((g, i) => ({ ...g, anzahl: wert[g.id], anteil: gesamt ? Math.round(100 * wert[g.id] / gesamt) : 0, i }))
     .sort((a, b) => b.anzahl - a.anzahl || a.i - b.i).map(({ i, ...rest }) => rest);
   return { gesamt, zeilen, spitze: gesamt ? zeilen[0] : null };
+}
+
+// Freiheitszahl: Was muss nach dem Verkauf übrig bleiben? Einfache Rechnung,
+// ohne Steuern, Zinsen und Teuerung. Die Zahlen verlassen den Browser nie.
+const GELD_MAX = 999999999;
+const geld = x => (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= GELD_MAX ? x : null);
+
+export function freiheitVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'freiheit');
+  const jahre = typeof w.jahre === 'number' && Number.isFinite(w.jahre) && Math.floor(w.jahre) >= 1 && Math.floor(w.jahre) <= 60 ? Math.floor(w.jahre) : null;
+  const u = w.umschlag;
+  const umschlag = istObjekt(u) && geld(u.betrag) !== null && u.betrag > 0 && typeof u.monat === 'string' && /^\d{4}-\d{2}$/.test(u.monat)
+    ? { betrag: u.betrag, monat: u.monat } : null;
+  return { bedarf: geld(w.bedarf), einkommen: geld(w.einkommen), jahre, ruecklagen: geld(w.ruecklagen), umschlag };
+}
+
+export function freiheitszahl(wert, preis) {
+  if (wert.bedarf === null || wert.bedarf <= 0 || wert.jahre === null) return { vollstaendig: false, luecke: null, summe: null, zahl: null, vergleich: null };
+  const luecke = Math.max(0, wert.bedarf - (wert.einkommen || 0));
+  const summe = luecke * 12 * wert.jahre;
+  const zahl = Math.max(0, summe - (wert.ruecklagen || 0));
+  const vergleich = preis ? { unten: preis.preisUnten, oben: preis.preisOben, lage: zahl < preis.preisUnten ? 'darunter' : zahl <= preis.preisOben ? 'darin' : 'darueber' } : null;
+  return { vollstaendig: true, luecke, summe, zahl, vergleich };
 }

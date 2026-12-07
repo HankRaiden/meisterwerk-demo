@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil, teamfragenVon, teamfragenstand, freiheitVon, freiheitszahl } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
+import { ergebnisFuerKontakt } from '../../web/js/pruefung.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
 const HEUTE = '2026-12';
@@ -165,4 +166,40 @@ test('Fragebogen fürs Team: die Strichliste nennt den häufigsten Grund zuerst'
   assert.deepEqual(teamfragenVon(z, stamm, 'beispiel'), { preise: 3, material: 0, kunden: 99, reklamation: 0, personal: 0, technik: 3 });
   stand = teamfragenstand(stamm.werk.teamfragen, { preise: 3, material: 0, kunden: 0, reklamation: 0, personal: 0, technik: 3 });
   assert.deepEqual(stand.zeilen.slice(0, 2).map(x => x.id), ['preise', 'technik']);
+});
+
+test('Freiheitszahl: einfache Rechnung mit offenem Rechenweg, verglichen mit der Spanne des Preishebels', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const f = freiheitszahl(freiheitVon(z, stamm, 'beispiel'), lage.preis);
+  assert.deepEqual([f.vollstaendig, f.luecke, f.summe, f.zahl], [true, 3800, 1140000, 890000]);
+  assert.deepEqual([f.vergleich.unten, f.vergleich.oben, f.vergleich.lage], [lage.preis.preisUnten, lage.preis.preisOben, 'darunter']);
+  const mit = teil => freiheitszahl({ bedarf: 6000, einkommen: 2200, jahre: 25, ruecklagen: 250000, umschlag: null, ...teil }, { preisUnten: 800000, preisOben: 1000000 });
+  assert.equal(mit({}).vergleich.lage, 'darin');
+  assert.equal(mit({ ruecklagen: 0 }).vergleich.lage, 'darueber');
+  assert.deepEqual([mit({ einkommen: 7000 }).luecke, mit({ einkommen: 7000 }).zahl], [0, 0], 'das Einkommen deckt den Bedarf');
+  assert.equal(mit({ ruecklagen: 5000000 }).zahl, 0, 'nie unter null');
+  assert.equal(mit({ einkommen: null, ruecklagen: null }).zahl, 6000 * 12 * 25, 'leere Felder zählen als null Euro');
+  assert.deepEqual([mit({ bedarf: null }).vollstaendig, mit({ bedarf: null }).zahl, mit({ jahre: null }).vollstaendig], [false, null, false]);
+  assert.equal(freiheitszahl(freiheitVon(z, stamm, 'beispiel'), null).vergleich, null, 'ohne Preishebel kein Vergleich');
+});
+
+test('Freiheitszahl: mit eigenen Zahlen leer; nur brauchbare Zahlen bleiben; der Umschlag merkt sich Betrag und Monat', () => {
+  const e = eigen(startzustand(stamm));
+  assert.deepEqual(freiheitVon(e, stamm, 'eigen'), { bedarf: null, einkommen: null, jahre: null, ruecklagen: null, umschlag: null });
+  e.werk.freiheit.eigen = { bedarf: -5, einkommen: '2000', jahre: 25.7, ruecklagen: 1e12, umschlag: { betrag: 1500000, monat: '2026-12' } };
+  assert.deepEqual(freiheitVon(e, stamm, 'eigen'), { bedarf: null, einkommen: null, jahre: 25, ruecklagen: null, umschlag: { betrag: 1500000, monat: '2026-12' } });
+  for (const krumm of [{ betrag: 0, monat: '2026-12' }, { betrag: 5, monat: 'gestern' }, 'x', { betrag: '9' }]) {
+    e.werk.freiheit.eigen = { umschlag: krumm };
+    assert.equal(freiheitVon(e, stamm, 'eigen').umschlag, null);
+  }
+  for (const jahre of [0, 61, -3]) { e.werk.freiheit.eigen = { jahre }; assert.equal(freiheitVon(e, stamm, 'eigen').jahre, null, String(jahre)); }
+});
+
+test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den Werkzeugen mit', () => {
+  const e = eigen(startzustand(stamm));
+  e.werk.freiheit.eigen = { bedarf: 7123, einkommen: 2345, jahre: 25, ruecklagen: 456789, umschlag: { betrag: 1987654, monat: '2026-12' } };
+  e.werk.danach.eigen = { d_zeit: 'nein' };
+  const text = JSON.stringify(ergebnisFuerKontakt(e, leiteAb(stamm, e, HEUTE), stamm));
+  assert.doesNotMatch(text, /7123|2345|456789|1987654|d_zeit|werk|umschlag/);
 });
