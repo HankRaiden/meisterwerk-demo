@@ -2,6 +2,16 @@
 import assert from 'node:assert/strict';
 
 export async function pruefe(t) {
+  // Landingpage: Die Achsen Wert, Extern und Intern stehen im Header in der Grafik, gut lesbar und in der Textfarbe.
+  for (const [breite, mindestens] of [[1280, 13], [768, 11], [390, 13]]) {
+    await t.oeffne('/', breite);
+    const achsen = await t.js(`(() => { const svg = document.querySelector('.lp-held .formel-figur'); const m = svg.getBoundingClientRect().width / 440;
+      return [...svg.querySelectorAll('.ff-achse')].map(e => ({ text: e.textContent, px: parseFloat(getComputedStyle(e).fontSize) * m, farbe: getComputedStyle(e).fill })); })()`);
+    assert.deepEqual(achsen.map(a => a.text).sort(), ['Extern', 'Intern', 'Wert']);
+    assert.ok(Math.min(...achsen.map(a => a.px)) >= mindestens, `Achsen lesbar bei ${breite}: ${achsen.map(a => a.px.toFixed(1))}`);
+    assert.equal(achsen[0].farbe, await t.js(`getComputedStyle(document.querySelector('.lp-held h1')).color`), 'Achsen in der Textfarbe');
+    assert.equal(await t.js(`document.querySelectorAll('.lp-held .formel-figur .ff-spitze').length`), 2);
+  }
   await t.oeffne('/demo#/cockpit');
   await t.klick('[data-aktion="tour-beenden"]');
   assert.deepEqual(await t.js(`[...document.querySelectorAll('.schrittzeile [data-wirkung]')].map(e => e.textContent)`), ['Mitte', 'Intern', 'Extern', 'Intern', 'Extern']);
