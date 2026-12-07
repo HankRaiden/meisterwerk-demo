@@ -89,6 +89,7 @@ function fuelle(el, k) {
     if (document.activeElement !== feld) feld.value = eingabeText(fest[feld.dataset.annahme]);
   }
   zeichneErgebnis(el.querySelector('[data-ergebnis]'), k);
+  el.querySelector('[data-wert="blick-spanne"]').textContent = p ? `${euro(p.preisUnten)} bis ${euro(p.preisOben)}` : 'noch keine Angaben';
 }
 
 export const preishebel = {
@@ -121,6 +122,9 @@ export const preishebel = {
       h('details', { class: 'annahmen', data: { id: 'annahmen' } },
         h('summary', null, 'Annahmen ändern'),
         h('div', { class: 'annahmen-inhalt' },
+          // Beim Ändern der Annahmen bleibt das Ergebnis im Blick. Vorgelesen wird es oben im Ergebnis.
+          h('p', { class: 'annahmen-blick', 'aria-hidden': 'true', data: { 'preis-im-blick': true } },
+            h('span', { class: 'leise' }, 'Spanne nach Abschlag'), h('strong', { class: 'ziffern', data: { wert: 'blick-spanne' } })),
           h('p', { class: 'leise' }, 'Diese Prozentsätze sind Festlegungen dieser Demo, keine Marktzahlen. Setzen Sie ein, was Sie für richtig halten.'),
           h('div', { class: 'annahmen-felder' }, ANNAHMEN.map(([id, name]) => feld({
             id: `annahme-${id}`, name, attribut: { annahme: id }, einheit: '%', gueltig: anteil,

@@ -1,0 +1,101 @@
+// Bedienbarkeit: Beschriftungen, Tastatur, sichtbarer Fokus, Kontrast in beiden
+// Farbschemata und Ruhe bei „Bewegung reduzieren“.
+import assert from 'node:assert/strict';
+import { BESCHRIFTUNG, KONTRAST } from './hilfe-messen.mjs';
+
+const ROUTEN = ['cockpit', 'schritt/1', 'schritt/2', 'schritt/3', 'schritt/4', 'schritt/5', 'exit-score', 'kaeuferbrille', 'preishebel',
+  'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen', 'pakete', 'kontakt', 'einordnung'];
+
+export async function pruefe(t) {
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-aktion="tour-beenden"]');
+
+  // Beschriftungen und Textalternativen auf jedem Bildschirm.
+  const ohne = [];
+  for (const route of ROUTEN) {
+    await t.oeffne(`/demo#/${route}`);
+    for (const v of await t.js(BESCHRIFTUNG)) ohne.push(`#/${route}: ${v}`);
+    assert.equal(await t.js('document.querySelectorAll("h1").length'), 1, `eine Überschrift erster Ordnung auf #/${route}`);
+  }
+  for (const seite of ['/', '/impressum', '/datenschutz']) {
+    await t.oeffne(seite, 1280, { bereit: seite === '/' });
+    for (const v of await t.js(BESCHRIFTUNG)) ohne.push(`${seite}: ${v}`);
+  }
+  assert.deepEqual(ohne, []);
+
+  // Tastatur: Tab erreicht jeden Menüpunkt, der Fokus ist sichtbar, der Sprung zum Inhalt steht vorn.
+  await t.oeffne('/demo#/cockpit');
+  const ziele = await t.js(`[...document.querySelectorAll('.leiste a[href], .leiste button')].filter(e => e.getClientRects().length > 0).length`);
+  assert.ok(ziele >= 16, `Menüpunkte: ${ziele}`);
+  const erreicht = new Set(); const ohneRing = [];
+  for (let i = 0; i < ziele + 12; i++) {
+    await t.taste('Tab');
+    const stand = await t.js(`(() => { const e = document.activeElement; if (!e || e === document.body) return null; const s = getComputedStyle(e);
+      const nr = [...document.querySelectorAll('.leiste a[href], .leiste button')].indexOf(e);
+      return { nr, ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2, wer: e.tagName + ' ' + e.textContent.trim().slice(0, 24), erster: e.matches('.sprung, [href="#inhalt"], [data-sprung]') }; })()`);
+    if (!stand) continue;
+    if (i === 0) assert.equal(stand.erster, true, `Der erste Halt ist der Sprung zum Inhalt, nicht „${stand.wer}“`);
+    if (stand.nr >= 0) erreicht.add(stand.nr);
+    if (!stand.ring) ohneRing.push(stand.wer);
+  }
+  assert.equal(erreicht.size, ziele, 'Tab erreicht jeden Menüpunkt');
+  assert.deepEqual(ohneRing, [], 'Fokus ohne sichtbaren Rahmen');
+
+  // Landingpage: Tab erreicht Feld und Knopf, mit sichtbarem Rahmen.
+  await t.setzeZugang(false);
+  await t.leereSpeicher();
+  await t.oeffne('/');
+  const halte = [];
+  for (let i = 0; i < 9; i++) {
+    await t.taste('Tab');
+    halte.push(await t.js(`(() => { const e = document.activeElement, s = getComputedStyle(e); return (e.id || e.textContent.trim().slice(0, 20)) + (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 ? '' : ' OHNE RAHMEN'); })()`));
+  }
+  assert.equal(halte.some(h => /OHNE RAHMEN/.test(h)), false, halte.join(' | '));
+  assert.ok(halte.includes('email-oben'), halte.join(' | '));
+  await t.setzeZugang(true);
+  await t.oeffne('/demo#/cockpit');
+  await t.klick('[data-aktion="tour-beenden"]');
+
+  // Kontrast, hell und dunkel.
+  const schwach = [];
+  for (const dunkel of [false, true]) {
+    await t.geraetDunkel(dunkel);
+    for (const route of ['cockpit', 'schritt/1', 'schritt/3', 'exit-score', 'kaeuferbrille', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe', 'meine-zahlen', 'pakete', 'kontakt', 'einordnung']) {
+      await t.oeffne(`/demo#/${route}`);
+      assert.equal(await t.js('document.documentElement.dataset.schema'), dunkel ? 'dunkel' : 'hell');
+      if (route === 'kontakt') { await t.klick('main [data-aktion="senden"]'); await t.warte(60); }
+      const { gemessen, liste } = await t.js(KONTRAST);
+      assert.ok(gemessen >= 10, `zu wenige Stichproben auf #/${route}: ${gemessen}`);
+      for (const v of liste) schwach.push(`${dunkel ? 'dunkel' : 'hell'} #/${route}: ${v}`);
+    }
+    for (const seite of ['/', '/impressum', '/datenschutz']) {
+      await t.oeffne(seite, 1280, { bereit: seite === '/' });
+      await t.warte(seite === '/' ? 250 : 0);
+      const { liste } = await t.js(KONTRAST);
+      for (const v of liste) schwach.push(`${dunkel ? 'dunkel' : 'hell'} ${seite}: ${v}`);
+    }
+    // Tour-Karte (umgekehrte Farben).
+    await t.leereSpeicher();
+    await t.oeffne('/demo#/cockpit');
+    await t.warteAuf('[data-tourkarte]');
+    for (const v of (await t.js(KONTRAST)).liste) schwach.push(`${dunkel ? 'dunkel' : 'hell'} Tour: ${v}`);
+    await t.klick('[data-aktion="tour-beenden"]');
+  }
+  await t.geraetDunkel(false);
+  assert.deepEqual(schwach, []);
+
+  // „Bewegung reduzieren“: nichts läuft länger als 200 ms, Zahlen stehen sofort.
+  const laeuft = `document.getAnimations().filter(a => a.playState === 'running' && (() => { const z = a.effect.getComputedTiming(); return z.endTime > 200 || z.iterations === Infinity; })()).map(a => a.animationName || a.transitionProperty || 'Animation')`;
+  await t.js('sessionStorage.clear()');
+  await t.oeffne('/demo#/cockpit');
+  assert.deepEqual(await t.js(laeuft), []);
+  assert.equal(await t.text('[data-wert="score"]'), '38');
+  await t.oeffne('/demo#/exit-score');
+  assert.deepEqual(await t.js(laeuft), []);
+  await t.setzeZugang(false);
+  await t.leereSpeicher();
+  await t.oeffne('/');
+  assert.deepEqual(await t.js(laeuft), []);
+  assert.equal(await t.js(`getComputedStyle(document.querySelector('.formel-figur')).opacity`), '1');
+  await t.setzeZugang(true);
+}

@@ -126,6 +126,8 @@ export async function starte() {
     },
     async klick(selektor) {
       await warteAuf(selektor);
+      // Ein Mensch tippt erst, wenn er das Ziel sieht: kurz auf das Einblenden warten.
+      await warteBis(`!!${sichtbares(selektor)}`, 1500).catch(() => {});
       const ok = await js(`(() => { const e = ${sichtbares(selektor)}; if (!e) return false; e.scrollIntoView({ block: 'center' }); e.click(); return true; })()`);
       if (!ok) throw new Error(`Nicht sichtbar: ${selektor}`);
       await warte(30);

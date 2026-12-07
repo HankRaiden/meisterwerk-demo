@@ -99,11 +99,6 @@
 .lp-schritte > li:first-child .lp-nr { background: var(--akzent-flaeche); border-color: var(--akzent-flaeche); color: var(--auf-akzent); }
 .lp-schritte > li > div { display: grid; gap: var(--space-2); }
 .lp-schritte p { max-inline-size: 54ch; font-size: 17px; line-height: 1.5; color: var(--text-leise); }
-.lp-legende { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: 14px; color: var(--text-leise); }
-.lp-legende span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.lp-legende span::before { content: ""; width: 28px; height: 8px; }
-.lp-legende-belegt::before { background: var(--akzent-flaeche); }
-.lp-legende-gesagt::before { background: repeating-linear-gradient(135deg, var(--akzent-flaeche) 0 2px, transparent 2px 5px); }
 
 /* Bild der Demo */
 .lp-bildrahmen { position: relative; margin: clamp(32px, 5vw, 72px) 0 0; padding: clamp(10px, 1.6vw, 20px); border: 1px solid var(--linie); }

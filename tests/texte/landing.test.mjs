@@ -118,3 +118,7 @@ test('Bilder haben Maße und einen Text', () => {
 test('Die Rechtsseiten führen zurück zur Startseite', () => {
   for (const seite of ['impressum.html', 'datenschutz.html']) assert.match(lies(`web/${seite}`), /href="\/"/, seite);
 });
+
+test('Keine Legende ohne Balken, auf die sie sich bezieht', () => {
+  assert.equal(/lp-legende/.test(html), false);
+});
