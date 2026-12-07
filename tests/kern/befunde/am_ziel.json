@@ -1,0 +1,84 @@
+{
+ "messwerte": {
+  "prozess_dokumentation": {
+   "wert": 100,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "inhaber_unabhaengigkeit": {
+   "wert": 10,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "team_kompetenz": {
+   "wert": 100,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "wiederkehrende_umsaetze": {
+   "wert": 50,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "digitale_reife": {
+   "wert": 100,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "kerngebiet": {
+   "wert": 70,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  }
+ },
+ "kaeuferbrille": {
+  "klumpenrisiko_kunde": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "wissen_bei_einer_person": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "zulassung_an_einer_person": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "abschluesse_unsauber": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "privat_betrieblich_vermischt": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "offene_rechtsstreite": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "betriebsstaette_ungeklaert": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  }
+ }
+}

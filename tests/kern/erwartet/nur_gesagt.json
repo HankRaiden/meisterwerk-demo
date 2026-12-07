@@ -1,0 +1,274 @@
+{
+ "ergebnis": {
+  "score": 44,
+  "score_belegt": 0,
+  "stufe": "teilweise strukturiert",
+  "stufe_belegt": "nicht verkaufsbereit",
+  "luecken": [],
+  "messgroessen": [
+   {
+    "id": "prozess_dokumentation",
+    "name": "Abläufe aufgeschrieben",
+    "baustein": 2,
+    "gewicht": 25,
+    "einheit": "prozent",
+    "wert": 50,
+    "status": "eigenangabe",
+    "punkte": 12.5,
+    "fehlende_punkte": 12.5,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "inhaber_unabhaengigkeit",
+    "name": "Abwesenheit ohne Störung",
+    "baustein": 1,
+    "gewicht": 20,
+    "einheit": "arbeitstage",
+    "wert": 5,
+    "status": "eigenangabe",
+    "punkte": 10.0,
+    "fehlende_punkte": 10.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "team_kompetenz",
+    "name": "Team entscheidet selbst",
+    "baustein": 1,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 12.5,
+    "status": "eigenangabe",
+    "punkte": 1.875,
+    "fehlende_punkte": 13.125,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "wiederkehrende_umsaetze",
+    "name": "Umsatz aus Verträgen",
+    "baustein": 3,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 30,
+    "status": "eigenangabe",
+    "punkte": 9.0,
+    "fehlende_punkte": 6.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "digitale_reife",
+    "name": "Abläufe im System",
+    "baustein": 4,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 70,
+    "status": "eigenangabe",
+    "punkte": 10.5,
+    "fehlende_punkte": 4.5,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "kerngebiet",
+    "name": "Umsatz im Kerngebiet",
+    "baustein": 5,
+    "gewicht": 10,
+    "einheit": "prozent",
+    "wert": 15,
+    "status": "eigenangabe",
+    "punkte": 0.0,
+    "fehlende_punkte": 10.0,
+    "belege": [],
+    "notiz": ""
+   }
+  ]
+ },
+ "brille": {
+  "treffer": [],
+  "ungeklaert": [
+   "klumpenrisiko_kunde",
+   "wissen_bei_einer_person",
+   "zulassung_an_einer_person",
+   "abschluesse_unsauber",
+   "privat_betrieblich_vermischt",
+   "offene_rechtsstreite",
+   "betriebsstaette_ungeklaert"
+  ],
+  "entwarnt": []
+ },
+ "rang": [
+  {
+   "id": "i1_stellvertretung",
+   "punktgewinn": 6.0,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "p1_top5_checklisten",
+   "punktgewinn": 6.25,
+   "aufwand_mitte": 4.0
+  },
+  {
+   "id": "i3_probewoche",
+   "punktgewinn": 4.0,
+   "aufwand_mitte": 4.0
+  },
+  {
+   "id": "t1_entscheidungsrahmen",
+   "punktgewinn": 3.0,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "p4_checkliste_im_auftrag",
+   "punktgewinn": 2.5,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "p3_handbuch",
+   "punktgewinn": 2.5,
+   "aufwand_mitte": 4.0
+  },
+  {
+   "id": "w2_wartung_zu_jedem_auftrag",
+   "punktgewinn": 1.5,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "d3_nachfassen",
+   "punktgewinn": 1.5,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "t2_kalkulation_uebergeben",
+   "punktgewinn": 3.0,
+   "aufwand_mitte": 8.0
+  },
+  {
+   "id": "d4_kennzahlen",
+   "punktgewinn": 2.25,
+   "aufwand_mitte": 6.0
+  },
+  {
+   "id": "t3_projektverantwortliche",
+   "punktgewinn": 3.0,
+   "aufwand_mitte": 9.0
+  },
+  {
+   "id": "w3_rahmenvertraege",
+   "punktgewinn": 2.4,
+   "aufwand_mitte": 7.5
+  },
+  {
+   "id": "w4_verlaengerung",
+   "punktgewinn": 0.9,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "t4_wissensdatenbank",
+   "punktgewinn": 1.5,
+   "aufwand_mitte": 6.0
+  },
+  {
+   "id": "k3_randgeschaeft_abbauen",
+   "punktgewinn": 1.0,
+   "aufwand_mitte": 4.5
+  },
+  {
+   "id": "k1_ein_satz",
+   "punktgewinn": 1.0,
+   "aufwand_mitte": 1.5
+  },
+  {
+   "id": "k2_kernleistungen_zuerst",
+   "punktgewinn": 2.0,
+   "aufwand_mitte": 6.0
+  },
+  {
+   "id": "k4_referenzen_kerngebiet",
+   "punktgewinn": 1.0,
+   "aufwand_mitte": 3.0
+  },
+  {
+   "id": "w1_bestandskunden_wartung",
+   "punktgewinn": 1.2,
+   "aufwand_mitte": 6.0
+  },
+  {
+   "id": "d5_belege_digital",
+   "punktgewinn": 0.75,
+   "aufwand_mitte": 4.5
+  },
+  {
+   "id": "p2_restliche_prozesse",
+   "punktgewinn": 1.25,
+   "aufwand_mitte": 11.0
+  }
+ ],
+ "plan": {
+  "sofort": [],
+  "klaeren": [
+   [
+    "kaeuferbrille",
+    "klumpenrisiko_kunde"
+   ],
+   [
+    "kaeuferbrille",
+    "wissen_bei_einer_person"
+   ],
+   [
+    "kaeuferbrille",
+    "zulassung_an_einer_person"
+   ],
+   [
+    "kaeuferbrille",
+    "abschluesse_unsauber"
+   ],
+   [
+    "kaeuferbrille",
+    "privat_betrieblich_vermischt"
+   ],
+   [
+    "kaeuferbrille",
+    "offene_rechtsstreite"
+   ],
+   [
+    "kaeuferbrille",
+    "betriebsstaette_ungeklaert"
+   ]
+  ],
+  "tage_30": [
+   "i1_stellvertretung",
+   "p1_top5_checklisten",
+   "i3_probewoche",
+   "t1_entscheidungsrahmen"
+  ],
+  "tage_90": [
+   "p4_checkliste_im_auftrag",
+   "p3_handbuch",
+   "w2_wartung_zu_jedem_auftrag",
+   "d3_nachfassen",
+   "t2_kalkulation_uebergeben",
+   "d4_kennzahlen"
+  ],
+  "tage_180": [
+   "t3_projektverantwortliche",
+   "w3_rahmenvertraege",
+   "w4_verlaengerung",
+   "t4_wissensdatenbank",
+   "k3_randgeschaeft_abbauen",
+   "k1_ein_satz",
+   "k2_kernleistungen_zuerst",
+   "k4_referenzen_kerngebiet",
+   "w1_bestandskunden_wartung"
+  ],
+  "spaeter": [
+   "d5_belege_digital",
+   "p2_restliche_prozesse"
+  ],
+  "prognose_score": 90,
+  "prognose_vorsichtig": 67,
+  "hinweis": ""
+ }
+}

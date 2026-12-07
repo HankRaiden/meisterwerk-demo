@@ -1,0 +1,60 @@
+{
+ "messwerte": {
+  "prozess_dokumentation": {
+   "wert": 2,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "inhaber_unabhaengigkeit": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "team_kompetenz": {
+   "wert": 80,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  },
+  "wiederkehrende_umsaetze": {
+   "wert": 70,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "digitale_reife": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "kerngebiet": {
+   "wert": 90,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  }
+ },
+ "kaeuferbrille": {
+  "klumpenrisiko_kunde": {
+   "zutreffend": true,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "abschluesse_unsauber": {
+   "zutreffend": true,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  },
+  "offene_rechtsstreite": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  }
+ }
+}

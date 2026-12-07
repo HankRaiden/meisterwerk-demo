@@ -1,0 +1,174 @@
+{
+ "ergebnis": {
+  "score": 0,
+  "score_belegt": 0,
+  "stufe": "nicht verkaufsbereit",
+  "stufe_belegt": "nicht verkaufsbereit",
+  "luecken": [
+   "prozess_dokumentation",
+   "inhaber_unabhaengigkeit",
+   "team_kompetenz",
+   "wiederkehrende_umsaetze",
+   "digitale_reife",
+   "kerngebiet"
+  ],
+  "messgroessen": [
+   {
+    "id": "prozess_dokumentation",
+    "name": "Abläufe aufgeschrieben",
+    "baustein": 2,
+    "gewicht": 25,
+    "einheit": "prozent",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 25.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "inhaber_unabhaengigkeit",
+    "name": "Abwesenheit ohne Störung",
+    "baustein": 1,
+    "gewicht": 20,
+    "einheit": "arbeitstage",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 20.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "team_kompetenz",
+    "name": "Team entscheidet selbst",
+    "baustein": 1,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 15.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "wiederkehrende_umsaetze",
+    "name": "Umsatz aus Verträgen",
+    "baustein": 3,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 15.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "digitale_reife",
+    "name": "Abläufe im System",
+    "baustein": 4,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 15.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "kerngebiet",
+    "name": "Umsatz im Kerngebiet",
+    "baustein": 5,
+    "gewicht": 10,
+    "einheit": "prozent",
+    "wert": null,
+    "status": "unbekannt",
+    "punkte": 0.0,
+    "fehlende_punkte": 10.0,
+    "belege": [],
+    "notiz": ""
+   }
+  ]
+ },
+ "brille": {
+  "treffer": [],
+  "ungeklaert": [
+   "klumpenrisiko_kunde",
+   "wissen_bei_einer_person",
+   "zulassung_an_einer_person",
+   "abschluesse_unsauber",
+   "privat_betrieblich_vermischt",
+   "offene_rechtsstreite",
+   "betriebsstaette_ungeklaert"
+  ],
+  "entwarnt": []
+ },
+ "rang": [],
+ "plan": {
+  "sofort": [],
+  "klaeren": [
+   [
+    "messgroesse",
+    "prozess_dokumentation"
+   ],
+   [
+    "messgroesse",
+    "inhaber_unabhaengigkeit"
+   ],
+   [
+    "messgroesse",
+    "team_kompetenz"
+   ],
+   [
+    "messgroesse",
+    "wiederkehrende_umsaetze"
+   ],
+   [
+    "messgroesse",
+    "digitale_reife"
+   ],
+   [
+    "messgroesse",
+    "kerngebiet"
+   ],
+   [
+    "kaeuferbrille",
+    "klumpenrisiko_kunde"
+   ],
+   [
+    "kaeuferbrille",
+    "wissen_bei_einer_person"
+   ],
+   [
+    "kaeuferbrille",
+    "zulassung_an_einer_person"
+   ],
+   [
+    "kaeuferbrille",
+    "abschluesse_unsauber"
+   ],
+   [
+    "kaeuferbrille",
+    "privat_betrieblich_vermischt"
+   ],
+   [
+    "kaeuferbrille",
+    "offene_rechtsstreite"
+   ],
+   [
+    "kaeuferbrille",
+    "betriebsstaette_ungeklaert"
+   ]
+  ],
+  "tage_30": [],
+  "tage_90": [],
+  "tage_180": [],
+  "spaeter": [],
+  "prognose_score": 0,
+  "prognose_vorsichtig": 0,
+  "hinweis": "Für die bekannten Messgrößen gibt es keine offenen Maßnahmen. Zuerst die Lücken klären, dann neu rechnen."
+ }
+}

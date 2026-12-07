@@ -1,0 +1,104 @@
+{
+ "messwerte": {
+  "prozess_dokumentation": {
+   "wert": 33.33333333333333,
+   "status": "belegt",
+   "belege": [
+    {
+     "datei": "Abläufe-Handbuch",
+     "fundstelle": "4 von 12 Abläufen aufgeschrieben"
+    }
+   ],
+   "notiz": ""
+  },
+  "inhaber_unabhaengigkeit": {
+   "wert": 4,
+   "status": "belegt",
+   "belege": [
+    {
+     "datei": "Urlaubstest",
+     "fundstelle": "4 Arbeitstage ohne Störung"
+    }
+   ],
+   "notiz": ""
+  },
+  "team_kompetenz": {
+   "wert": 40,
+   "status": "belegt",
+   "belege": [
+    {
+     "datei": "Vertretung",
+     "fundstelle": "4 von 10 Aufgabenbereichen ohne Inhaber"
+    }
+   ],
+   "notiz": ""
+  },
+  "wiederkehrende_umsaetze": {
+   "wert": 14,
+   "status": "belegt",
+   "belege": [
+    {
+     "datei": "Verträge",
+     "fundstelle": "868.000 von 6.200.000 Euro"
+    }
+   ],
+   "notiz": ""
+  },
+  "digitale_reife": {
+   "wert": 41.66666666666667,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  },
+  "kerngebiet": {
+   "wert": 45,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  }
+ },
+ "kaeuferbrille": {
+  "klumpenrisiko_kunde": {
+   "zutreffend": false,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "wissen_bei_einer_person": {
+   "zutreffend": true,
+   "status": "belegt",
+   "belege": [],
+   "notiz": ""
+  },
+  "zulassung_an_einer_person": {
+   "zutreffend": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "abschluesse_unsauber": {
+   "zutreffend": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "privat_betrieblich_vermischt": {
+   "zutreffend": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "offene_rechtsstreite": {
+   "zutreffend": false,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  },
+  "betriebsstaette_ungeklaert": {
+   "zutreffend": false,
+   "status": "eigenangabe",
+   "belege": [],
+   "notiz": ""
+  }
+ }
+}

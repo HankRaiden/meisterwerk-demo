@@ -1,0 +1,114 @@
+{
+ "ergebnis": {
+  "score": 100,
+  "score_belegt": 100,
+  "stufe": "sehr gut strukturiert",
+  "stufe_belegt": "sehr gut strukturiert",
+  "luecken": [],
+  "messgroessen": [
+   {
+    "id": "prozess_dokumentation",
+    "name": "Abläufe aufgeschrieben",
+    "baustein": 2,
+    "gewicht": 25,
+    "einheit": "prozent",
+    "wert": 100,
+    "status": "belegt",
+    "punkte": 25.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "inhaber_unabhaengigkeit",
+    "name": "Abwesenheit ohne Störung",
+    "baustein": 1,
+    "gewicht": 20,
+    "einheit": "arbeitstage",
+    "wert": 10,
+    "status": "belegt",
+    "punkte": 20.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "team_kompetenz",
+    "name": "Team entscheidet selbst",
+    "baustein": 1,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 100,
+    "status": "belegt",
+    "punkte": 15.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "wiederkehrende_umsaetze",
+    "name": "Umsatz aus Verträgen",
+    "baustein": 3,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 50,
+    "status": "belegt",
+    "punkte": 15.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "digitale_reife",
+    "name": "Abläufe im System",
+    "baustein": 4,
+    "gewicht": 15,
+    "einheit": "prozent",
+    "wert": 100,
+    "status": "belegt",
+    "punkte": 15.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   },
+   {
+    "id": "kerngebiet",
+    "name": "Umsatz im Kerngebiet",
+    "baustein": 5,
+    "gewicht": 10,
+    "einheit": "prozent",
+    "wert": 70,
+    "status": "belegt",
+    "punkte": 10.0,
+    "fehlende_punkte": 0.0,
+    "belege": [],
+    "notiz": ""
+   }
+  ]
+ },
+ "brille": {
+  "treffer": [],
+  "ungeklaert": [],
+  "entwarnt": [
+   "klumpenrisiko_kunde",
+   "wissen_bei_einer_person",
+   "zulassung_an_einer_person",
+   "abschluesse_unsauber",
+   "privat_betrieblich_vermischt",
+   "offene_rechtsstreite",
+   "betriebsstaette_ungeklaert"
+  ]
+ },
+ "rang": [],
+ "plan": {
+  "sofort": [],
+  "klaeren": [],
+  "tage_30": [],
+  "tage_90": [],
+  "tage_180": [],
+  "spaeter": [],
+  "prognose_score": 100,
+  "prognose_vorsichtig": 100,
+  "hinweis": "Alle sechs Messgrößen sind am Ziel. Es gibt keine offenen Maßnahmen. Jetzt zählt, den Stand zu halten und zu belegen."
+ }
+}

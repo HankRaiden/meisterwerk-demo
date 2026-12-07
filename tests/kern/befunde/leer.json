@@ -1,0 +1,41 @@
+{
+ "messwerte": {
+  "prozess_dokumentation": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "inhaber_unabhaengigkeit": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "team_kompetenz": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "wiederkehrende_umsaetze": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "digitale_reife": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  },
+  "kerngebiet": {
+   "wert": null,
+   "status": "unbekannt",
+   "belege": [],
+   "notiz": ""
+  }
+ },
+ "kaeuferbrille": {}
+}
