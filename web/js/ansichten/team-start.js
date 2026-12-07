@@ -22,7 +22,7 @@ function zeichne(el, k) {
   const anzahl = faellig.filter(a => a.zustaendig === ich.kuerzel).length + allein.length + (abwesenheit ? 1 : 0);
 
   fuege(el, h('div', { class: 'seite' },
-    h('header', { class: 'seitenkopf' },
+    h('header', { class: 'seitenkopf', data: { tour: 'team' } },
       h('p', { class: 'vorzeile' }, 'Heute dran'),
       h('h1', null, anzahl === 0 ? 'Heute ist nichts offen.' : `Heute ${anzahl === 1 ? 'ist' : 'sind'} ${ZAHLWORT[anzahl] || `${anzahl} Punkte`} dran.`),
       h('p', { class: 'einleitung', data: { 'heute-rolle': true } }, `Sie sehen, was die ${ich.rolle} sieht: die eigenen Abläufe, die eigenen Vertretungen und wer gerade fehlt.`)),

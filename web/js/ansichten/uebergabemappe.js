@@ -73,7 +73,7 @@ function zeichne(el, k) {
     fuege(el, h('div', { class: 'seite' }, kopf,
       h('p', { class: 'mappe-stand' }, h('span', { class: 'kennzahl-zahl', data: { wert: 'mappe-belegt' } }, `${zahl(m.belegtAnzahl)} von ${zahl(m.gesamt)}`), h('span', { class: 'leise' }, 'Abschnitten belegt')),
       liste,
-      h('div', { class: 'knopfzeile' },
+      h('div', { class: 'knopfzeile', data: { tour: 'mappe' } },
         knopf('Übergabemappe erstellen', { data: { aktion: 'mappe-erstellen', fokus: 'mappe-erstellen' }, onclick: ereignis => {
           const fertig = () => { aufbau = null; fokusAufsDokument = true; k.speicher.aendere(z => { z.mappeErstellt = true; }); };
           if (ruhig()) { fertig(); return; }

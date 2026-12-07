@@ -80,7 +80,7 @@ export const aktionsplan = {
         h('h1', null),
         h('p', { class: 'einleitung' }, 'Die Reihenfolge ist gerechnet: Was bringt die meisten Punkte je Arbeitstag? Die Spanne zeigt vorn die halbe Wirkung aller Maßnahmen, hinten die volle. Haken Sie ab, was erledigt ist.')),
 
-      h('div', { class: 'streifen', data: { streifen: true }, role: 'group', 'aria-label': 'Stand, der mitläuft' },
+      h('div', { class: 'streifen', data: { streifen: true, tour: 'plan' }, role: 'group', 'aria-label': 'Stand, der mitläuft' },
         h('div', null, h('span', { class: 'streifen-name' }, 'Score'), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'score' } })),
         h('div', null, h('span', { class: 'streifen-name' }, 'belegt'), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'score-belegt' } })),
         h('div', { class: 'streifen-breit' }, h('span', { class: 'streifen-name', data: { 'abschlag-zusatz': true } }), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'abschlag-euro' } })),

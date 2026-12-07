@@ -120,7 +120,7 @@ export const cockpit = {
         kennzahl({ name: 'Bis zum Wunschtermin', wert: '', einheit: 'Monate', wertName: 'monate' })),
 
       h('div', { class: 'cockpit-raster' },
-        rahmen({ class: 'cockpit-formel', 'aria-labelledby': 'formel-titel' },
+        rahmen({ class: 'cockpit-formel', 'aria-labelledby': 'formel-titel', data: { tour: 'formel' } },
           h('div', { class: 'rahmen-kopf' },
             h('h2', { id: 'formel-titel' }, 'Die Formel in fünf Schritten'),
             h('p', { class: 'legende' }, h('span', { class: 'legende-belegt' }, 'belegt'), h('span', { class: 'legende-gesagt' }, 'nur gesagt'))),

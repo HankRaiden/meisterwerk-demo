@@ -53,7 +53,7 @@ function zeichne(el, k) {
       h('p', { class: 'vorzeile' }, 'Verkaufsreife · Käuferbrille'),
       h('h1', null, ueberschrift(brille)),
       h('p', { class: 'einleitung' }, 'Sieben Gründe, an denen ein Verkauf ganz scheitern kann, egal wie gut der Score ist. Sie zählen nicht in den Score und stehen deshalb für sich.')),
-    h('dl', { class: 'kennzahlen kennzahlen-drei', 'aria-label': 'Stand der Käuferbrille' },
+    h('dl', { class: 'kennzahlen kennzahlen-drei', 'aria-label': 'Stand der Käuferbrille', data: { tour: 'brille' } },
       h('div', { class: 'kennzahl' }, h('dt', { class: 'kennzahl-name' }, 'Treffen zu'),
         h('dd', { class: 'kennzahl-wert' }, h('span', { class: 'kennzahl-zahl', data: { wert: 'treffer' } }, zahl(brille.treffer.length)))),
       h('div', { class: 'kennzahl' }, h('dt', { class: 'kennzahl-name' }, 'Ungeklärt'),

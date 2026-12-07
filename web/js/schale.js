@@ -102,14 +102,15 @@ export function zeichneSchale(el, k) {
 
   // Menü am Handy: öffnet die Seitenleiste als Schublade.
   let zurueckZu = null;
+  const hinterDemMenue = () => [buehne, fuss, el.querySelector('[data-tourkarte]')].filter(Boolean);
   function schliesse() {
     if (!leiste.hasAttribute('data-offen')) return;
-    leiste.removeAttribute('data-offen'); schleier.hidden = true; buehne.inert = false; fuss.inert = false;
+    leiste.removeAttribute('data-offen'); schleier.hidden = true; for (const teil of hinterDemMenue()) teil.inert = false;
     if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus();
     zurueckZu = null;
   }
   const oeffne = ausloeser => {
-    zurueckZu = ausloeser; leiste.setAttribute('data-offen', ''); schleier.hidden = false; buehne.inert = true; fuss.inert = true;
+    zurueckZu = ausloeser; leiste.setAttribute('data-offen', ''); schleier.hidden = false; for (const teil of hinterDemMenue()) teil.inert = true;
     leiste.querySelector('.leiste-zu').focus();
   };
 

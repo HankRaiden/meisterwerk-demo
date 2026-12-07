@@ -757,3 +757,47 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 34px; 
   .fundament ul { grid-template-columns: minmax(0, 1fr); }
   .einordnung > div { grid-template-columns: minmax(0, 1fr); padding: var(--space-4) 0; }
 }
+
+/* ── Demo-Tour ──────────────────────────────────────────────────────── */
+.tourkarte {
+  position: fixed; right: 24px; bottom: 24px; z-index: 35; width: min(372px, 100% - 32px);
+  display: grid; gap: var(--space-3); padding-bottom: var(--space-3);
+  background: var(--color-text); color: var(--color-bg);
+  animation: tour-ein 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+.tourkarte[hidden] { display: none; }
+@keyframes tour-ein { from { opacity: 0; transform: translateY(10px); } }
+.tour-balken { display: block; height: 3px; background: color-mix(in srgb, var(--color-bg) 24%, transparent); }
+.tour-balken span { display: block; height: 100%; background: var(--color-bg); transform-origin: left center; transform: scaleX(var(--tour-anteil, 0)); transition: transform 0.2s ease-out; }
+.tour-inhalt { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) 0; }
+.tour-inhalt > * { margin: 0; }
+.tour-zaehler { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-bg) 74%, var(--color-text)); }
+.tour-titel { font-family: var(--font-heading); font-weight: 600; font-size: 22px; line-height: 1.15; letter-spacing: 0; color: inherit; }
+.tour-satz { font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.tour-knoepfe { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); }
+.tour-knoepfe > :first-child { margin-right: auto; }
+.tour-knopf {
+  min-height: 44px; padding: 0 var(--space-4); border: 1px solid transparent; border-radius: 0; background: none; color: inherit;
+  font-family: var(--font-heading); font-weight: 600; font-size: 16px; letter-spacing: 0.01em; cursor: pointer;
+  transition: background-color 0.14s ease-out, transform 0.06s ease-out;
+}
+.tour-knopf[hidden] { display: none; }
+.tour-knopf-leise { border-color: color-mix(in srgb, var(--color-bg) 36%, transparent); }
+.tour-knopf-haupt { background: var(--color-bg); color: var(--color-text); }
+@media (hover: hover) {
+  .tour-knopf-leise:hover { background: color-mix(in srgb, var(--color-bg) 14%, transparent); }
+  .tour-knopf-haupt:hover { background: color-mix(in srgb, var(--color-bg) 88%, var(--color-text)); }
+}
+.tour-knopf:active { transform: scale(0.97); }
+.tour-knopf:focus-visible { outline: 2px solid var(--color-bg); outline-offset: 2px; }
+[data-tour-aktiv] { outline: 2px solid var(--akzent-flaeche); outline-offset: 8px; }
+html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
+@media (max-width: 899.98px) {
+  .tourkarte { left: 8px; right: 8px; width: auto; bottom: calc(var(--fuss-hoehe) + env(safe-area-inset-bottom) + 8px); gap: var(--space-2); padding-bottom: var(--space-2); }
+  .tour-titel { font-size: 20px; }
+  .tour-satz { font-size: 14.5px; line-height: 1.45; }
+  .tour-knoepfe { padding: 0 var(--space-2); }
+  [data-tour-aktiv] { outline-offset: 4px; }
+  html[data-tour-laeuft] .seite { padding-bottom: 320px; }
+  html[data-tour-laeuft] .meldung { top: calc(var(--kopf-hoehe) + 12px); bottom: auto; }
+}

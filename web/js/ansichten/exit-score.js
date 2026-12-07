@@ -114,7 +114,7 @@ export const exitScore = {
         h('h1', null),
         h('p', { class: 'einleitung' }, 'Ein Käufer glaubt, was belegt ist. Darum stehen hier zwei Zahlen: was Sie über Ihr Unternehmen sagen, und was davon mit Unterlagen belegt ist.')),
 
-      h('section', { class: 'zweizahlen', 'aria-label': 'Exit-Score' },
+      h('section', { class: 'zweizahlen', 'aria-label': 'Exit-Score', data: { tour: 'score' } },
         h('div', { class: 'zweizahl' },
           h('span', { class: 'kennzahl-name' }, 'Gesagt'),
           h('span', { class: 'zweizahl-wert' }, h('span', { class: 'kennzahl-zahl', data: { wert: 'score' } }), h('span', { class: 'kennzahl-einheit' }, 'von 100')),

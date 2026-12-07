@@ -1,1 +1,94 @@
-[]
+[
+  {
+    "nr": 1,
+    "titel": "Die Formel in fünf Schritten",
+    "text": "Fünf Schritte zeigen, wie weit ein Unternehmen für den Verkauf vorbereitet ist. Gefüllt heißt belegt, schraffiert heißt nur gesagt. Diese Tour führt Sie in dreizehn kurzen Schritten durch die Software.",
+    "route": "cockpit",
+    "ziel": "formel"
+  },
+  {
+    "nr": 2,
+    "titel": "Schritt 1: die Testfrage",
+    "text": "Jeder Schritt beginnt mit einer einfachen Frage. Hier lautet sie: Können Sie zwei Wochen wegbleiben, ohne dass etwas liegen bleibt? Die ehrliche Antwort zeigt, wo die Arbeit beginnt.",
+    "route": "schritt/1",
+    "ziel": "testfrage"
+  },
+  {
+    "nr": 3,
+    "titel": "Vertretung und Urlaubstest",
+    "text": "Hier steht, wer wen vertritt und wo eine zweite Person fehlt. Der Urlaubstest macht aus einer Aussage einen Beleg. Probieren Sie es aus und planen Sie einen neuen Urlaubstest.",
+    "route": "schritt/1",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 4,
+    "titel": "Abläufe: einen Ablauf diktieren",
+    "text": "Was nur in Köpfen steckt, kann ein Käufer nicht prüfen. Hier diktiert jemand einen Ablauf, und die Software schreibt ihn auf. Drücken Sie „Ablauf diktieren“ und geben Sie den Entwurf frei.",
+    "route": "schritt/2",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 5,
+    "titel": "Verträge: was am 1. Januar sicher ist",
+    "text": "Ein Käufer rechnet mit dem Umsatz, der schon vertraglich feststeht. Hier sehen Sie, welcher Teil das ist und welche Stammkunden noch keinen Vertrag haben. Bieten Sie einem davon einen Vertrag an.",
+    "route": "schritt/3",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 6,
+    "titel": "Exit-Score: gesagt und belegt",
+    "text": "Der Exit-Score fasst sechs Messgrößen in einer Zahl von 0 bis 100 zusammen. Die zweite Zahl zeigt, wie viel davon belegt ist. Für einen Käufer zählt die zweite.",
+    "route": "exit-score",
+    "ziel": "score"
+  },
+  {
+    "nr": 7,
+    "titel": "Käuferbrille",
+    "text": "Die Käuferbrille prüft sieben Gründe, aus denen ein Käufer absagen kann, auch bei gutem Score. Jeder Punkt trifft zu, trifft nicht zu oder ist noch ungeklärt. Was offen bleibt, kostet im Preishebel einen Abschlag.",
+    "route": "kaeuferbrille",
+    "ziel": "brille"
+  },
+  {
+    "nr": 8,
+    "titel": "Aktionsplan: eine Maßnahme abhaken",
+    "text": "Der Plan ordnet die Maßnahmen nach Wirkung je Arbeitstag. Haken Sie unten eine Maßnahme ab. Score, Abschlag und Ihre Stunden bewegen sich mit.",
+    "route": "aktionsplan",
+    "ziel": "plan"
+  },
+  {
+    "nr": 9,
+    "titel": "Preishebel: was das in Euro heißt",
+    "text": "Der Preishebel rechnet mit Ihren Annahmen, was fehlende Struktur beim Preis kosten kann. Das ist ein Rechenbeispiel und keine Unternehmensbewertung. Jede Annahme können Sie ändern.",
+    "route": "preishebel",
+    "ziel": "preis"
+  },
+  {
+    "nr": 10,
+    "titel": "Fahrplan",
+    "text": "Der Fahrplan rechnet vom Wunschtermin zurück: Vorbereitung, Nachweis, Verkauf. So sehen Sie, wann Sie anfangen müssen. Auch die Dauern sind Annahmen, die Sie ändern können.",
+    "route": "fahrplan",
+    "ziel": "fahrplan"
+  },
+  {
+    "nr": 11,
+    "titel": "Drei Sichten: Team und Käufer",
+    "text": "So sieht Ihr Team dieselbe Software: nur, was heute zu tun ist. Vom Verkauf steht dort nichts. Die dritte Sicht zeigt einem Käufer nur, was belegt ist.",
+    "route": "heute",
+    "ziel": "team",
+    "sicht": "team"
+  },
+  {
+    "nr": 12,
+    "titel": "Übergabemappe auf Knopfdruck",
+    "text": "Alles Belegte steht in einer Mappe für den Käufer. Was noch nicht belegt ist, steht offen als Lücke darin. Drücken Sie „Übergabemappe erstellen“.",
+    "route": "uebergabemappe",
+    "ziel": "mappe"
+  },
+  {
+    "nr": 13,
+    "titel": "Mit Ihren Zahlen rechnen",
+    "text": "Jetzt sind Sie dran: drei kurze Blätter, und Sie sehen Ihren eigenen Stand. Ihre Zahlen bleiben in Ihrem Browser. Wenn Sie über Ihr Ergebnis sprechen wollen, führt „Kontakt“ zum Gespräch.",
+    "route": "meine-zahlen",
+    "ziel": "zahlen"
+  }
+]

@@ -87,7 +87,7 @@ export const fahrplan = {
         hilfe: k.lage.modus === 'eigen' ? 'Ihre Angabe bleibt auf diesem Gerät.' : 'Im Beispiel liegt der Termin zweieinhalb Jahre voraus. Wählen Sie Ihren eigenen.',
         beiAenderung: wert => k.speicher.aendere(z => { (eigen() ? z.eigen : z.beispiel).wunschtermin = wert; }) }),
 
-      h('section', { class: 'fahrplan-ergebnis', data: { strahl: true }, 'aria-live': 'polite', 'aria-label': 'Fahrplan' }),
+      h('section', { class: 'fahrplan-ergebnis', data: { strahl: true, tour: 'fahrplan' }, 'aria-live': 'polite', 'aria-label': 'Fahrplan' }),
 
       h('details', { class: 'annahmen', data: { id: 'annahmen' } },
         h('summary', null, 'Annahmen ändern'),

@@ -116,7 +116,7 @@ export const preishebel = {
           beiEingabe: wert => k.speicher.aendere(z => { quelle(z, eigen()).faktor = wert; }) }),
         h('p', { class: 'leise eingaben-hinweis', data: { herkunft: true } })),
 
-      h('section', { class: 'ergebnis', data: { ergebnis: true }, 'aria-live': 'polite', 'aria-label': 'Ergebnis' }),
+      h('section', { class: 'ergebnis', data: { ergebnis: true, tour: 'preis' }, 'aria-live': 'polite', 'aria-label': 'Ergebnis' }),
 
       h('details', { class: 'annahmen', data: { id: 'annahmen' } },
         h('summary', null, 'Annahmen ändern'),

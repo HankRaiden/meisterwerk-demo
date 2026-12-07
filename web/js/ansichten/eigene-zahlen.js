@@ -141,7 +141,7 @@ export const eigeneZahlen = {
         h('p', { class: 'vorzeile' }, 'Mit meinen Zahlen rechnen'),
         h('h1', null, 'Drei kurze Blätter. Danach rechnet die Demo mit Ihrem Unternehmen.'),
         h('p', { class: 'einleitung' }, 'Ihre Zahlen bleiben auf diesem Gerät. Nichts davon wird übertragen.')),
-      h('ol', { class: 'blaetter', 'aria-label': 'Fortschritt' }, BLAETTER.map((name, i) => h('li', { data: { blattschritt: i + 1 } },
+      h('ol', { class: 'blaetter', 'aria-label': 'Fortschritt', data: { tour: 'zahlen' } }, BLAETTER.map((name, i) => h('li', { data: { blattschritt: i + 1 } },
         h('span', { class: 'ziffern' }, `${i + 1}`), name))),
       h('div', { class: 'streifen streifen-vorschau', role: 'status' },
         h('div', null, h('span', { class: 'streifen-name' }, 'Gesagt bisher'), h('span', { class: 'streifen-zahl ziffern', data: { wert: 'score-vorschau' } })),

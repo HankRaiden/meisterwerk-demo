@@ -7,6 +7,7 @@ import { erlaubt, startroute } from './sichten.js';
 import { erzeugeRouter } from './router.js';
 import { zeichneSchale, aktualisiereSchale, erzeugeMelder } from './schale.js';
 import { h, leere, fuege } from './dom.js';
+import { erzeugeTour } from './tour.js';
 import { cockpit } from './ansichten/cockpit.js';
 import { schritt } from './ansichten/schritt.js';
 import { exitScore } from './ansichten/exit-score.js';
@@ -62,6 +63,9 @@ async function starte() {
     befehle: {},
   };
 
+  const tour = erzeugeTour(stamm.tour, { wurzel, speicher, geheZu: route => router.geheZu(route), route: () => k.route, melde: text => k.melde(text) });
+  k.befehle.tourStarten = () => tour.starte();
+
   wendeSchemaAn(k.zustand.schema);
   zeichneSchale(wurzel, k);
   k.melde = erzeugeMelder(wurzel);
@@ -80,6 +84,7 @@ async function starte() {
       const titel = haupt.querySelector('h1');
       if (titel) { titel.setAttribute('tabindex', '-1'); titel.focus({ preventScroll: true }); }
     }
+    tour.zeige();
   }
 
   let erstesMal = true;
@@ -99,6 +104,7 @@ async function starte() {
     else { leere(haupt); offen.ansicht.zeichne(haupt, k); }
     document.title = `${offen.ansicht.titel(k)} · Meisterwerk`;
     aktualisiereSchale(wurzel, k);
+    tour.zeige();
   });
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -106,6 +112,8 @@ async function starte() {
   });
 
   router.starte();
+  // Beim ersten Öffnen des Cockpits startet die Tour von selbst.
+  if (!k.zustand.tour.gesehen && k.route === 'cockpit') tour.starte();
   document.documentElement.dataset.bereit = 'ja';
 }
 

@@ -86,14 +86,14 @@ export const schritt = {
         h('h1', null, team ? s.werkzeug_name : s.satz),
         team ? h('p', { class: 'einleitung' }, s.team_zeile)
           : h('p', { class: 'einleitung', data: { 'kaeufer-will': true } }, s.kaeufer_will),
-        team || kaeufer ? null : h('p', { class: 'testfrage', data: { testfrage: true } }, h('span', { class: 'vorzeile' }, 'Die Testfrage'), h('span', null, s.testfrage))),
+        team || kaeufer ? null : h('p', { class: 'testfrage', data: { testfrage: true, tour: 'testfrage' } }, h('span', { class: 'vorzeile' }, 'Die Testfrage'), h('span', null, s.testfrage))),
 
       team ? null : rahmen({ 'aria-labelledby': 'stand-titel' },
         h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'stand-titel' }, 'Stand'),
           kaeufer ? null : h('p', { class: 'legende' }, h('span', { class: 'legende-belegt' }, 'belegt'), h('span', { class: 'legende-gesagt' }, 'nur gesagt'))),
         h('div', { class: 'stand', data: { stand: true } })),
 
-      werkzeug ? h('section', { class: 'werkzeug', 'aria-labelledby': 'werkzeug-titel' },
+      werkzeug ? h('section', { class: 'werkzeug', 'aria-labelledby': 'werkzeug-titel', data: { tour: 'werkzeug' } },
         h('div', { class: 'werkzeug-kopf' },
           h('p', { class: 'vorzeile' }, 'Das Werkzeug'),
           h('h2', { id: 'werkzeug-titel' }, s.werkzeug_name),
