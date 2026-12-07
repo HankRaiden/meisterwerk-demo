@@ -139,5 +139,14 @@
       "d_loslassen": "nein",
       "d_rat": "ja"
     }
+  },
+  "kurzprofil": {
+    "beispiel": {
+      "branche": "Technische Anlagen für Firmenkunden",
+      "region": "Süddeutschland",
+      "groesse": "40 bis 50 Mitarbeitende",
+      "satz": "",
+      "kontakt": ""
+    }
   }
 }

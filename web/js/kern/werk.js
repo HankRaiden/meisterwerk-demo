@@ -2,7 +2,9 @@
 // Wert je Modus (Beispiel, eigene Zahlen). null heißt: Stand des Beispiels
 // oder leer. Jede Lese-Funktion säubert, was sie findet; so schadet auch eine
 // verformte Datei nicht.
-export const WERK_IDS = ['notfall', 'danach'];
+import { bankblatt } from './alltag.js';
+
+export const WERK_IDS = ['notfall', 'danach', 'kurzprofil'];
 
 const GRENZE = 6000;   // Zeichen je Wert, als JSON gemessen
 const istObjekt = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -57,4 +59,38 @@ export function danachstand(daten, wert) {
   const geklaert = fragen.filter(f => f.antwort === 'ja').length;
   const teil = fragen.filter(f => f.antwort === 'teil').length;
   return { gesamt: fragen.length, geklaert, teil, offen: fragen.length - geklaert - teil, beantwortet: fragen.filter(f => f.antwort !== null).length, fragen };
+}
+
+// Kurzprofil ohne Namen: eine Seite für die erste Ansprache. Keine Euro, kein Name, kein Ort.
+export function kurzprofilVon(zustand, stamm, modus) {
+  const w = roh(zustand, stamm, modus, 'kurzprofil');
+  return { branche: text(w.branche, 80), region: text(w.region, 80), groesse: text(w.groesse, 80), satz: text(w.satz, 200), kontakt: text(w.kontakt, 80) };
+}
+
+const RECHTSFORM = [/\b(gmbh|ohg|gbr)\b/i, /(^|[^A-Za-zÄÖÜäöüß])(AG|KG|UG|e\.\s?K\.?)(?![A-Za-zÄÖÜäöüß])/];
+
+export function kurzprofil(stamm, zustand, lage, wert) {
+  const eigen = lage.modus === 'eigen';
+  const blatt = bankblatt(stamm, zustand, lage);
+  const name = eigen ? '' : zustand.beispiel.unternehmen.name;
+  const satz = wert.satz || (eigen ? '' : zustand.beispiel.marktstellung.satz);
+  const zeilen = [
+    { id: 'branche', name: 'Branche', wert: wert.branche },
+    { id: 'region', name: 'Region', wert: wert.region },
+    { id: 'groesse', name: 'Größe', wert: wert.groesse },
+    { id: 'satz', name: 'Wofür das Unternehmen steht', wert: satz },
+    { id: 'termin', name: 'Übergabe gewünscht', wert: lage.wunschtermin ? lage.wunschtermin.slice(0, 4) : '' },
+    { id: 'stand', name: 'Stand der Vorbereitung', wert: `${blatt.belegt} von 100 Punkten belegt` },
+    { id: 'unterlagen', name: 'Unterlagen für die Prüfung', wert: `${blatt.unterlagen.vorhanden} von ${blatt.unterlagen.gesamt} liegen bereit` },
+    { id: 'kontakt', name: 'Kontakt über', wert: wert.kontakt },
+  ];
+  const frei = [wert.branche, wert.region, wert.groesse, satz, wert.kontakt].join(' \n ');
+  const verraet = (name !== '' && frei.toLowerCase().includes(name.toLowerCase())) || RECHTSFORM.some(r => r.test(frei));
+  const pruefungen = [
+    { id: 'name', ok: !verraet, text: verraet ? 'Im Text steht der Name oder eine Rechtsform. Damit ist das Profil nicht mehr anonym.' : 'Kein Name und keine Rechtsform im Text.' },
+    { id: 'satz', ok: satz !== '', text: satz !== '' ? 'Ein Satz sagt, wofür das Unternehmen steht.' : 'Es fehlt der Satz, wofür das Unternehmen steht.' },
+    { id: 'kontakt', ok: wert.kontakt !== '', text: wert.kontakt !== '' ? 'Ein Kontakt ist genannt.' : 'Es fehlt, über wen ein Interessent Sie erreicht. Meist ist das ein Berater, nicht Sie selbst.' },
+    { id: 'stand', ok: blatt.belegt >= 50, text: blatt.belegt >= 50 ? 'Mehr als die Hälfte der Punkte ist belegt.' : `Heute sind ${blatt.belegt} von 100 Punkten belegt. Ein Interessent fragt nach Belegen.` },
+  ];
+  return { monat: lage.heute, zeilen, pruefungen };
 }

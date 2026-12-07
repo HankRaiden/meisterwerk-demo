@@ -2,8 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand } from '../../web/js/kern/werk.js';
+import { WERK_IDS, saubereWerk, notfallVon, notfallstand, danachVon, danachstand, kurzprofilVon, kurzprofil } from '../../web/js/kern/werk.js';
 import { erlaubt } from '../../web/js/sichten.js';
+import { leiteAb } from '../../web/js/kern/ableitung.js';
+
+const HEUTE = '2026-12';
 import { packeStand, leseStand } from '../../web/js/kern/sicherung.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 
@@ -95,4 +98,38 @@ test('Das Leben danach: geklärt zählt nur ein Ja; ohne Antwort bleibt die Frag
   assert.deepEqual([stand.geklaert, stand.teil, stand.offen, stand.beantwortet], [0, 0, 5, 0]);
   z.werk.danach.beispiel = { d_zeit: 'ja', d_familie: 'vielleicht', fremd: 'ja', d_geld: 7 };
   assert.deepEqual(danachVon(z, stamm, 'beispiel'), { d_zeit: 'ja', d_familie: null, d_geld: null, d_loslassen: null, d_rat: null });
+});
+
+test('Kurzprofil: eine Seite ohne Namen, ohne Ort und ohne Euro', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const p = kurzprofil(stamm, z, lage, kurzprofilVon(z, stamm, 'beispiel'));
+  assert.deepEqual(p.zeilen.map(x => x.id), ['branche', 'region', 'groesse', 'satz', 'termin', 'stand', 'unterlagen', 'kontakt']);
+  const wert = id => p.zeilen.find(x => x.id === id).wert;
+  assert.equal(wert('groesse'), '40 bis 50 Mitarbeitende');
+  assert.equal(wert('satz'), z.beispiel.marktstellung.satz, 'der Satz aus Schritt 5');
+  assert.equal(wert('termin'), '2029');
+  assert.equal(wert('stand'), '27 von 100 Punkten belegt');
+  assert.equal(wert('unterlagen'), '9 von 20 liegen bereit');
+  assert.equal(wert('kontakt'), '');
+  const alles = p.zeilen.map(x => `${x.name} ${x.wert}`).join(' ');
+  assert.doesNotMatch(alles, /Beispiel GmbH|€|Euro/);
+  assert.equal(p.monat, HEUTE);
+  assert.deepEqual(p.pruefungen.map(x => [x.id, x.ok]), [['name', true], ['satz', true], ['kontakt', false], ['stand', false]]);
+});
+
+test('Kurzprofil: warnt, wenn der Name oder eine Rechtsform im Text steht; mit eigenen Zahlen beginnt es leer', () => {
+  const z = startzustand(stamm);
+  z.werk.kurzprofil.beispiel = { branche: 'Anlagenbau, bekannt als beispiel gmbh', region: 'Süddeutschland', groesse: '45', satz: '', kontakt: 'Steuerberater' };
+  let p = kurzprofil(stamm, z, leiteAb(stamm, z, HEUTE), kurzprofilVon(z, stamm, 'beispiel'));
+  assert.deepEqual(p.pruefungen.slice(0, 3).map(x => x.ok), [false, true, true]);
+  const e = eigen(startzustand(stamm));
+  p = kurzprofil(stamm, e, leiteAb(stamm, e, HEUTE), kurzprofilVon(e, stamm, 'eigen'));
+  assert.deepEqual(p.zeilen.filter(x => ['branche', 'region', 'groesse', 'satz', 'kontakt'].includes(x.id)).map(x => x.wert), ['', '', '', '', '']);
+  assert.deepEqual(p.pruefungen.slice(0, 2).map(x => x.ok), [true, false]);
+  e.werk.kurzprofil.eigen = { branche: 'Elektro Müller KG', region: 'x'.repeat(300), satz: 7 };
+  const wert = kurzprofilVon(e, stamm, 'eigen');
+  assert.equal(wert.region.length, 80); assert.equal(wert.satz, '');
+  p = kurzprofil(stamm, e, leiteAb(stamm, e, HEUTE), wert);
+  assert.equal(p.pruefungen[0].ok, false, 'Rechtsform verrät meist den Namen');
 });

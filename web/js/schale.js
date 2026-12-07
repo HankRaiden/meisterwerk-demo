@@ -23,7 +23,7 @@ function gliederung(k) {
     { id: 'reife', titel: 'Verkaufsreife', eintraege: [
       { route: 'exit-score', name: 'Exit-Score' }, { route: 'kaeuferbrille', name: 'Käuferbrille' }, { route: 'preishebel', name: 'Preishebel' },
       { route: 'aktionsplan', name: 'Aktionsplan' }, { route: 'fahrplan', name: 'Fahrplan' }] },
-    { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }] },
+    { id: 'uebergabe', titel: 'Übergabe', eintraege: [{ route: 'uebergabemappe', name: 'Übergabemappe' }, { route: 'unterlagen', name: 'Unterlagen-Check' }, { route: 'bankblatt', name: 'Blatt für die Bank' }, { route: 'kurzprofil', name: 'Kurzprofil' }] },
     { id: 'betrieb', titel: 'Für den Betrieb', eintraege: [{ route: 'notfall', name: 'Notfallkoffer' }] },
     { id: 'ich', titel: 'Für Sie persönlich', eintraege: [{ route: 'danach', name: 'Das Leben danach' }] },
     { id: 'hilfe', titel: 'Hilfe', eintraege: [{ route: 'woerter', name: 'Was heißt das?' }, { route: 'sichern', name: 'Sichern und laden' }] },

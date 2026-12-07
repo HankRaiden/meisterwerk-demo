@@ -1005,3 +1005,21 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 
 /* Hinweis, der zur Seite gehört und nicht überlesen werden soll. */
 .merksatz { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-4); border-left: 2px solid var(--akzent-text); font-family: var(--font-heading); font-weight: 600; font-size: 17px; line-height: 1.35; }
+
+/* Kurzprofil: links Eingabe und Prüfung, rechts das Blatt. Am Tablet und Handy untereinander. */
+.profil { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-8); align-items: start; }
+.profil-eingabe { display: grid; gap: var(--space-4); }
+.feldstapel { display: grid; gap: var(--space-4); }
+.feldstapel .field { display: grid; gap: 6px; }
+.feldstapel .input { width: 100%; min-height: 48px; }
+.feldstapel textarea.input { min-height: 96px; padding-block: 10px; line-height: 1.4; }
+.profil-titel { margin: var(--space-2) 0 0; font-size: 22px; }
+.pruefliste { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pruefliste > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-2); align-items: start; font-size: 15px; line-height: 1.4; }
+.pruef-marke { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--akzent-text); font-size: 13px; font-weight: 600; color: var(--akzent-text); }
+.pruefliste > [data-ok="nein"] .pruef-marke { border-color: var(--warnung); color: var(--warnung); }
+.pruefliste > [data-ok="nein"] { color: var(--color-text); }
+.pruefliste > [data-ok="ja"] { color: var(--text-leise); }
+.blatt-tabelle > [data-leer] .blatt-wert { color: var(--text-leise); }
+@media (max-width: 1099.98px) { .profil { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); } }
+@media print { .profil { display: block; } .profil-eingabe { display: none; } }

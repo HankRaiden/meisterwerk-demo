@@ -78,7 +78,34 @@ async function lebenDanach(t) {
   await t.warteBis(`location.hash === '#/cockpit'`);
 }
 
+async function kurzprofil(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/kurzprofil');
+  await t.warteAuf('[data-kurzprofil]');
+  assert.equal(await t.js('document.title'), 'Kurzprofil · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/kurzprofil"]'), 'Kurzprofil');
+  assert.doesNotMatch(await t.text('[data-kurzprofil]'), /Beispiel GmbH|€/);
+  assert.match(await t.text('[data-kurzprofil]'), /40 bis 50 Mitarbeitende/);
+  assert.match(await t.text('[data-kurzprofil]'), /27 von 100 Punkten belegt/);
+  assert.equal(await t.js(`[...document.querySelectorAll('[data-profil-felder] input, [data-profil-felder] textarea')].every(f => f.labels.length === 1)`), true);
+  // Eine Eingabe steht sofort im Blatt; das Feld behält den Fokus.
+  await t.tippe('[data-eingabe="profil-region"]', 'Raum Stuttgart');
+  await t.verlasse('[data-eingabe="profil-region"]');
+  await t.warteBis(`/Raum Stuttgart/.test(document.querySelector('[data-kurzprofil]').textContent)`);
+  // Steht der Name im Text, warnt die Seite.
+  assert.equal(await t.js(`document.querySelector('[data-profil-pruefung="name"]').dataset.ok`), 'ja');
+  await t.tippe('[data-eingabe="profil-kontakt"]', 'Beispiel GmbH, Herr Mustermann');
+  await t.verlasse('[data-eingabe="profil-kontakt"]');
+  await t.warteBis(`document.querySelector('[data-profil-pruefung="name"]').dataset.ok === 'nein'`);
+  assert.match(await t.text('[data-profil-pruefung="name"]'), /Name|Rechtsform/);
+  await t.oeffne('/demo#/kurzprofil');
+  assert.equal(await t.js(`document.querySelector('[data-eingabe="profil-region"]').value`), 'Raum Stuttgart');
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  await schmal(t, 'kurzprofil');
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
+  await kurzprofil(t);
 }
