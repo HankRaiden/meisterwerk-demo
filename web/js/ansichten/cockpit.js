@@ -1,9 +1,10 @@
 // Cockpit des Inhabers: ein Satz zur Lage, der nächste Handgriff, vier Zahlen,
 // die fünf Schritte und was diese Woche ansteht.
-import { h, leere, setzeWert } from '../dom.js';
+import { h, leere, setzeWert, fuege } from '../dom.js';
 import { zahl, monat, punktzahl } from '../format.js';
 import { balken, setzeBalken, kennzahl, zaehle, verweis, rahmen, symbol } from '../bausteine.js';
 import { monatszahl } from '../kern/fahrplan.js';
+import { offeneMassnahmen, schrittZuMessgroesse, aufwandText, standwort } from './gemeinsam.js';
 
 const ZAHLWORT = ['Kein', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben'];
 
@@ -17,27 +18,6 @@ export function lagesatz(lage) {
   if (lage.modus === 'eigen') return `Sie sagen ${zahl(ergebnis.score)} von 100 Punkten. Belegt ist davon noch nichts. ${offen}`;
   return `Ein Käufer sähe heute ${zahl(ergebnis.score_belegt)} von 100 Punkten belegt. ${offen}`;
 }
-
-// Ein Wort zum Stand eines Schritts.
-export function standwort(punkte, gewicht) {
-  const anteil = gewicht > 0 ? punkte / gewicht : 0;
-  if (anteil >= 0.995) return 'steht';
-  if (anteil >= 0.67) return 'fast da';
-  if (anteil >= 0.34) return 'auf dem Weg';
-  return 'am Anfang';
-}
-
-// Alle eingeplanten Maßnahmen in Reihenfolge des Plans, ohne Erledigtes.
-export function offeneMassnahmen(lage) {
-  const { plan, erledigt } = lage;
-  return [...plan.tage_30, ...plan.tage_90, ...plan.tage_180, ...plan.spaeter].filter(r => !erledigt.includes(r.massnahme.id));
-}
-
-export function schrittZuMessgroesse(stamm, messgroesse) {
-  return stamm.schritte.find(s => s.messgroessen.includes(messgroesse));
-}
-
-const aufwand = ([von, bis]) => (von === bis ? `${zahl(von)} Tage` : `${zahl(von)} bis ${zahl(bis)} Tage`);
 
 function monateBisTermin(lage) {
   const ziel = monatszahl(lage.wunschtermin);
@@ -59,12 +39,12 @@ function fuelle(el, k) {
   if (naechste.length) {
     const erste = naechste[0];
     const schritt = schrittZuMessgroesse(stamm, erste.massnahme.messgroesse);
-    handgriff.append(
+    fuege(handgriff, 
       verweis(`Weiter mit Schritt ${schritt.nr}`, `schritt/${schritt.nr}`, 'primary', { data: { hauptknopf: true } }),
       verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'), verweis('Übergabemappe', 'uebergabemappe'),
       h('p', { class: 'handgriff-zeile' }, h('span', { class: 'vorzeile' }, 'Nächster Handgriff'), ` ${erste.massnahme.titel}`));
   } else {
-    handgriff.append(verweis('Übergabemappe erstellen', 'uebergabemappe', 'primary', { data: { hauptknopf: true } }),
+    fuege(handgriff, verweis('Übergabemappe erstellen', 'uebergabemappe', 'primary', { data: { hauptknopf: true } }),
       verweis('Aktionsplan', 'aktionsplan'), verweis('Preishebel', 'preishebel'),
       h('p', { class: 'handgriff-zeile' }, 'Alle Maßnahmen des Plans sind erledigt. Jetzt zählt, den Stand zu halten und zu belegen.'));
   }
@@ -97,9 +77,9 @@ function fuelle(el, k) {
   const woche = leere(el.querySelector('[data-woche]'));
   for (const r of naechste.slice(0, 3)) {
     const schritt = schrittZuMessgroesse(stamm, r.massnahme.messgroesse);
-    woche.append(h('li', null,
+    fuege(woche, h('li', null,
       h('a', { href: '#/aktionsplan', class: 'woche-titel' }, r.massnahme.titel),
-      h('span', { class: 'woche-meta' }, `Schritt ${schritt.nr} · ${aufwand(r.massnahme.aufwand_tage)} · +${punktzahl(r.punktgewinn)} Punkte`)));
+      h('span', { class: 'woche-meta' }, `Schritt ${schritt.nr} · ${aufwandText(r.massnahme.aufwand_tage)} · +${punktzahl(r.punktgewinn)} Punkte`)));
   }
   el.querySelector('[data-woche-leer]').hidden = naechste.length > 0;
 
@@ -127,7 +107,7 @@ export const cockpit = {
           h('span', { class: 'schritt-fuss' }, h('span', { data: { stand: true } }), h('span', { data: { punkte: true }, class: 'ziffern' }))),
         h('span', { class: 'schritt-pfeil', 'aria-hidden': 'true' }, symbol('pfeil', 18)))));
 
-    el.append(h('div', { class: 'seite cockpit' },
+    fuege(el, h('div', { class: 'seite cockpit' },
       h('header', { class: 'seitenkopf' },
         h('p', { class: 'vorzeile', data: { vorzeile: true } }),
         h('h1', { class: 'lage', data: { lage: true } }),

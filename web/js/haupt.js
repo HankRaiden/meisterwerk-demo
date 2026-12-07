@@ -6,14 +6,15 @@ import { leiteAb } from './kern/ableitung.js';
 import { erlaubt, startroute } from './sichten.js';
 import { erzeugeRouter } from './router.js';
 import { zeichneSchale, aktualisiereSchale, erzeugeMelder } from './schale.js';
-import { h, leere } from './dom.js';
+import { h, leere, fuege } from './dom.js';
 import { cockpit } from './ansichten/cockpit.js';
+import { schritt } from './ansichten/schritt.js';
 
-const NOCH_OFFEN = ['heute', 'schritt', 'exit-score', 'kaeuferbrille', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe',
+const NOCH_OFFEN = ['heute', 'exit-score', 'kaeuferbrille', 'preishebel', 'aktionsplan', 'fahrplan', 'uebergabemappe',
   'meine-zahlen', 'ergebnis', 'pakete', 'kontakt', 'einordnung'];
-const platzhalter = { titel: () => 'Folgt', zeichne(el) { el.append(h('div', { class: 'seite' }, h('h1', null, 'Dieser Bildschirm folgt.'))); } };
+const platzhalter = { titel: () => 'Folgt', zeichne(el) { fuege(el, h('div', { class: 'seite' }, h('h1', null, 'Dieser Bildschirm folgt.'))); } };
 
-const ANSICHTEN = { cockpit, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
+const ANSICHTEN = { cockpit, schritt, ...Object.fromEntries(NOCH_OFFEN.map(name => [name, platzhalter])) };
 
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 

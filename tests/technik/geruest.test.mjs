@@ -42,3 +42,11 @@ test('.gitignore hält Geheimes und Arbeitsordner draußen', () => {
   const g = lies('.gitignore');
   for (const zeile of ['.env*', '.vercel/', '.superpowers/', 'node_modules/']) assert.ok(g.includes(zeile), zeile);
 });
+
+test('Ansichten hängen Kinder nur über fuege() oder h() an, nie über append()', () => {
+  // el.append(null) schreibt das Wort "null" in die Seite.
+  for (const datei of dateien('web/js', ['.js'])) {
+    if (datei.endsWith('dom.js')) continue;
+    assert.equal(/\.append\(/.test(lies(datei)), false, datei);
+  }
+});

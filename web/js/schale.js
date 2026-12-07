@@ -1,8 +1,8 @@
 // Die Schale um alle Bildschirme: Seitenleiste, Kopfzeile, untere Leiste am
 // Handy. Der Bereich [data-app] ist die gezeigte Software; [data-demo] gehört
 // zur Demo und bleibt in jeder Sicht gleich.
-import { h, leere } from './dom.js';
-import { erlaubt } from './sichten.js';
+import { h, leere, fuege } from './dom.js';
+import { erlaubt, startroute } from './sichten.js';
 import { wortmarke, symbol, knopf } from './bausteine.js';
 import { zahl } from './format.js';
 
@@ -64,8 +64,10 @@ export function zeichneSchale(el, k) {
     h('div', { class: 'leiste-sicht', data: { demo: true } },
       h('span', { class: 'leiste-titel', id: 'sicht-titel' }, 'Wer schaut?'),
       h('div', { class: 'seg sicht-schalter', role: 'radiogroup', 'aria-labelledby': 'sicht-titel' },
-        SICHT_NAMEN.map(([wert, name]) => h('label', { class: 'seg-opt' },
-          h('input', { type: 'radio', name: 'sicht', value: wert, onchange: () => k.speicher.aendere(z => { z.sicht = wert; }) }), name)))),
+        SICHT_NAMEN.map(([wert, name]) => h('label', { class: 'seg-opt', data: { sicht: wert } },
+          h('input', { type: 'radio', name: 'sicht', value: wert, onchange: () => {
+            k.speicher.aendere(z => { z.sicht = wert; }); schliesse(); k.geheZu(startroute(wert));
+          } }), name)))),
     h('div', { data: { app: true }, class: 'leiste-app' },
       h('div', { class: 'leiste-firma', data: { firma: true } }),
       h('nav', { 'aria-label': 'Software', data: { gliederung: true } })),
@@ -96,16 +98,16 @@ export function zeichneSchale(el, k) {
   const schleier = h('div', { class: 'schleier', data: { aktion: 'leiste-zu' }, hidden: true });
   const meldung = h('div', { class: 'meldung', role: 'status', 'aria-live': 'polite', data: { meldung: true } });
 
-  el.append(leiste, schleier, buehne, fuss, meldung);
+  fuege(el, leiste, schleier, buehne, fuss, meldung);
 
   // Menü am Handy: öffnet die Seitenleiste als Schublade.
   let zurueckZu = null;
-  const schliesse = () => {
+  function schliesse() {
     if (!leiste.hasAttribute('data-offen')) return;
     leiste.removeAttribute('data-offen'); schleier.hidden = true; buehne.inert = false; fuss.inert = false;
     if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus();
     zurueckZu = null;
-  };
+  }
   const oeffne = ausloeser => {
     zurueckZu = ausloeser; leiste.setAttribute('data-offen', ''); schleier.hidden = false; buehne.inert = true; fuss.inert = true;
     leiste.querySelector('.leiste-zu').focus();
@@ -141,11 +143,11 @@ export function aktualisiereSchale(el, k) {
   const firma = leere(el.querySelector('[data-firma]'));
   const u = k.stamm.beispiel.unternehmen;
   const eigen = k.lage.modus === 'eigen';
-  firma.append(
+  fuege(firma, 
     h('strong', null, eigen ? 'Ihr Unternehmen' : u.name),
     h('span', null, eigen ? 'mit Ihren Zahlen gerechnet' : `${zahl(u.mitarbeitende)} Mitarbeitende · Beispiel`));
   if (erlaubt(z.sicht, 'meine-zahlen')) {
-    firma.append(z.eigen
+    fuege(firma, z.eigen
       ? knopf(eigen ? 'Beispiel zeigen' : 'Meine Zahlen zeigen', { data: { aktion: eigen ? 'beispiel-zeigen' : 'eigene-zeigen' }, class: 'btn-klein' })
       : h('a', { class: 'btn btn-secondary btn-klein', href: '#/meine-zahlen' }, 'Mit meinen Zahlen rechnen'));
   }
@@ -153,8 +155,8 @@ export function aktualisiereSchale(el, k) {
   // Gliederung der Software.
   const nav = leere(el.querySelector('[data-gliederung]'));
   for (const gruppe of gruppen) {
-    if (gruppe.titel) nav.append(h('span', { class: 'leiste-titel' }, gruppe.titel));
-    nav.append(h('ul', { class: 'leiste-liste' }, gruppe.eintraege.map(e => h('li', null,
+    if (gruppe.titel) fuege(nav, h('span', { class: 'leiste-titel' }, gruppe.titel));
+    fuege(nav, h('ul', { class: 'leiste-liste' }, gruppe.eintraege.map(e => h('li', null,
       h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null, data: { schritt: e.nr || null } },
         e.nr ? h('span', { class: 'leiste-nr', 'aria-hidden': 'true' }, e.nr) : null, h('span', null, e.name))))));
   }
@@ -167,15 +169,15 @@ export function aktualisiereSchale(el, k) {
   const krumen = leere(el.querySelector('[data-krumen]'));
   const name = ort.eintrag ? (ort.eintrag.nr && z.sicht !== 'team' ? `Schritt ${ort.eintrag.nr}` : ort.eintrag.name) : (DEMO_NAMEN[k.route] || '');
   const oben = ort.gruppe && ort.gruppe.titel ? ort.gruppe.titel : (ort.eintrag ? null : 'Demo');
-  if (oben) krumen.append(h('span', { class: 'krumen-gruppe' }, oben), h('span', { class: 'krumen-trenner', 'aria-hidden': 'true' }, '/'));
-  krumen.append(h('span', { class: 'krumen-ort', 'aria-current': 'page' }, name));
+  if (oben) fuege(krumen, h('span', { class: 'krumen-gruppe' }, oben), h('span', { class: 'krumen-trenner', 'aria-hidden': 'true' }, '/'));
+  fuege(krumen, h('span', { class: 'krumen-ort', 'aria-current': 'page' }, name));
 
   // Unterleiste am Handy: Geschwister des offenen Bildschirms.
   const unter = leere(el.querySelector('[data-unterleiste]'));
   const geschwister = ort.gruppe && ort.gruppe.id !== 'start' && ort.gruppe.eintraege.length > 1 ? ort.gruppe.eintraege : [];
   unter.hidden = !geschwister.length;
   for (const e of geschwister) {
-    unter.append(h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null },
+    fuege(unter, h('a', { href: `#/${e.route}`, 'aria-current': e.route === k.route ? 'page' : null },
       e.nr ? `${e.nr} · ${e.kurz}` : e.name));
   }
   const offen = unter.querySelector('[aria-current]');
@@ -185,15 +187,15 @@ export function aktualisiereSchale(el, k) {
   const fuss = leere(el.querySelector('[data-fussleiste]'));
   for (const ziel of fussziele(k)) {
     const aktiv = ziel.nur ? ziel.nur === k.route : (ort.gruppe && ort.gruppe.id === ziel.gruppe);
-    fuss.append(h('a', { href: `#/${ziel.route}`, 'aria-current': aktiv ? 'true' : null }, symbol(ziel.symbol), h('span', null, ziel.name)));
+    fuege(fuss, h('a', { href: `#/${ziel.route}`, 'aria-current': aktiv ? 'true' : null }, symbol(ziel.symbol), h('span', null, ziel.name)));
   }
-  fuss.append(h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
+  fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
     'aria-current': !ort.eintrag ? 'true' : null }, symbol('mehr'), h('span', null, 'Mehr')));
 
   // Hell/Dunkel.
   const dunkel = document.documentElement.dataset.schema === 'dunkel';
   const schalter = leere(el.querySelector('[data-aktion="schema"]'));
-  schalter.append(symbol(dunkel ? 'sonne' : 'mond'));
+  fuege(schalter, symbol(dunkel ? 'sonne' : 'mond'));
   schalter.setAttribute('aria-label', dunkel ? 'Helles Farbschema einschalten' : 'Dunkles Farbschema einschalten');
 }
 
