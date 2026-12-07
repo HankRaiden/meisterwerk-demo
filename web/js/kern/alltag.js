@@ -52,6 +52,23 @@ export function aufgabenstand(plan, aufgaben, erledigt, heute) {
   };
 }
 
+// Aushang fürs Team: die nächsten offenen, verteilten Aufgaben. Wer, was, bis wann.
+// Bewusst ohne Punkte und ohne Wirkung: Der Aushang hängt im Betrieb.
+export function aushang(stand, personen, anzahl = 6) {
+  const rolle = id => { const p = personen.find(x => x.id === id); return p ? p.rolle : ''; };
+  const offen = stand.zeilen.filter(z => !z.erledigt);
+  const verteilt = offen.filter(z => rolle(z.wer) !== '');
+  const sortiert = verteilt.map((z, i) => ({ z, i }))
+    .sort((a, b) => (a.z.bis || '9999-99').localeCompare(b.z.bis || '9999-99') || a.i - b.i).map(x => x.z);
+  return {
+    zeilen: sortiert.slice(0, anzahl).map(z => ({ id: z.id, was: z.titel, wer: rolle(z.wer), bis: z.bis, ueberfaellig: z.ueberfaellig })),
+    verteilt: verteilt.length,
+    weitere: Math.max(0, verteilt.length - anzahl),
+    ohne: offen.length - verteilt.length,
+    ueberfaellig: verteilt.filter(z => z.ueberfaellig).length,
+  };
+}
+
 // Verlauf: festgehaltene Stände, je Monat und Modus höchstens einer.
 export function istStand(e) {
   return e !== null && typeof e === 'object' && monatszahl(e.monat) !== null && (e.modus === 'beispiel' || e.modus === 'eigen')

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeStammFuerTests } from './beispiel.mjs';
-import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand, bankblatt, wochenstand } from '../../web/js/kern/alltag.js';
+import { ausfall, startAufgaben, aufgabenVon, aufgabenstand, verlaufVon, haltFest, verlaufsstand, unterlagenVon, unterlagenstand, bankblatt, wochenstand, aushang } from '../../web/js/kern/alltag.js';
 import { startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
 import { leiteAb } from '../../web/js/kern/ableitung.js';
 
@@ -257,4 +257,29 @@ test('Meine Woche im Speicher: Unsinn wird verworfen, Löschen der eigenen Zahle
   speicher.aendere(z => { z.alltag.woche.eigen = 55; });
   speicher.loescheEigeneZahlen();
   assert.equal(speicher.lies().alltag.woche.eigen, null);
+});
+
+test('Aushang fürs Team: offene, verteilte Aufgaben nach Termin; Rolle statt Kürzel; nichts vom Verkauf', () => {
+  const z = startzustand(stamm);
+  const lage = leiteAb(stamm, z, HEUTE);
+  const stand = aufgabenstand(lage.plan, aufgabenVon(z, 'beispiel', HEUTE), lage.erledigt, HEUTE);
+  const a = aushang(stand, z.beispiel.vertretung.personen);
+  assert.deepEqual(a.zeilen.map(x => x.id), ['d4_kennzahlen', 'p1_top5_checklisten', 'd5_belege_digital', 'i3_probewoche']);
+  assert.deepEqual(a.zeilen.map(x => x.wer), ['Buchhaltung', 'Projektleitung', 'Buchhaltung', 'Kaufmännische Leitung']);
+  assert.deepEqual(a.zeilen.map(x => x.bis), ['2026-11', '2027-01', '2027-01', '2027-02']);
+  assert.deepEqual([a.verteilt, a.weitere, a.ohne, a.ueberfaellig], [4, 0, 15, 1]);
+  assert.deepEqual(Object.keys(a.zeilen[0]).sort(), ['bis', 'id', 'ueberfaellig', 'wer', 'was'].sort(), 'keine Punkte, keine Wirkung');
+  // Kein Titel einer Maßnahme verrät den Verkauf: Der Aushang hängt im Betrieb.
+  for (const m of stamm.massnahmen) assert.doesNotMatch(m.titel, /verkauf|käufer|exit|übergabe|nachfolg|lebenswerk/i, m.titel);
+});
+
+test('Aushang fürs Team: Erledigtes und Unverteiltes fehlt; höchstens sechs Zeilen', () => {
+  const personen = [{ id: 'a', rolle: 'Meister' }, { id: 'b', rolle: 'Büro' }];
+  const zeile = (id, wer, bis, erledigt = false) => ({ id, titel: `Aufgabe ${id}`, wer, bis, erledigt, ueberfaellig: false });
+  const stand = { zeilen: [zeile('1', 'a', ''), zeile('2', 'b', '2027-03'), zeile('3', 'a', '2027-01', true), zeile('4', '', '2027-01'), zeile('5', 'weg', '2027-01'),
+    zeile('6', 'a', '2027-03'), zeile('7', 'b', '2027-02'), zeile('8', 'a', '2027-05'), zeile('9', 'a', '2027-06'), zeile('10', 'b', '2027-07')] };
+  const a = aushang(stand, personen);
+  assert.deepEqual(a.zeilen.map(x => x.id), ['7', '2', '6', '8', '9', '10'], 'nach Termin, bei Gleichstand in der Reihenfolge des Plans, ohne Termin zuletzt');
+  assert.deepEqual([a.verteilt, a.weitere, a.ohne], [7, 1, 2]);
+  assert.deepEqual(aushang({ zeilen: [] }, personen), { zeilen: [], verteilt: 0, weitere: 0, ohne: 0, ueberfaellig: 0 });
 });

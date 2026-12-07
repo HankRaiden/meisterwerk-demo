@@ -205,7 +205,7 @@ test('Persönliches bleibt im Browser: Die Kontaktanfrage nimmt nichts aus den W
 });
 
 test('Die Werkzeuge der zweiten Runde sieht nur der Inhaber', () => {
-  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer', 'vertragsrechner']) {
+  for (const route of ['notfall', 'danach', 'kurzprofil', 'teamfragen', 'freiheit', 'brief', 'rahmen', 'wunschkaeufer', 'vertragsrechner', 'aushang']) {
     assert.equal(erlaubt('inhaber', route), true, route);
     assert.equal(erlaubt('team', route), false, route);
     assert.equal(erlaubt('kaeufer', route), false, route);

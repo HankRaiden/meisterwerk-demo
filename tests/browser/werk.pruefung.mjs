@@ -319,6 +319,31 @@ async function vertragsrechner(t) {
   await t.leereSpeicher();
 }
 
+async function aushang(t) {
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/aushang');
+  await t.warteAuf('[data-aushang]');
+  assert.equal(await t.js('document.title'), 'Aushang fürs Team · Meisterwerk');
+  assert.equal(await t.text('[data-gliederung] a[href="#/aushang"]'), 'Aushang fürs Team');
+  assert.match(await t.text('main h1'), /4 Aufgaben hängen am Brett/);
+  assert.equal(await t.js(`document.querySelectorAll('[data-aushang] [data-aushang-zeile]').length`), 4);
+  assert.match(await t.text('[data-aushang-zeile="d4_kennzahlen"]'), /Kennzahlen-Übersicht auf einer Seite/);
+  assert.match(await t.text('[data-aushang-zeile="d4_kennzahlen"]'), /Buchhaltung/);
+  assert.doesNotMatch(await t.text('[data-aushang]'), /verkauf|käufer|exit|übergabe|nachfolg|punkt|score/i);
+  assert.match(await t.text('[data-aushang-hinweis]'), /15 Aufgaben .* noch niemanden/);
+  assert.equal(await t.gibtEs('[data-aktion="drucken"]'), true);
+  await imDruck(t, '[data-aushang]', ['.seitenkopf', '.knopfzeile', '[data-aushang-hinweis]']);
+  // Eine neu verteilte Aufgabe steht danach am Brett.
+  await t.klick('[data-aushang-hinweis] a[href="#/aktionsplan"]');
+  await t.warteAuf('[data-aufgabe-wer="i1_stellvertretung"]');
+  await t.js(`(() => { const f = document.querySelector('[data-aufgabe-wer="i1_stellvertretung"]'); f.value = 'kl'; f.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await t.oeffne('/demo#/aushang');
+  await t.warteAuf('[data-aushang-zeile="i1_stellvertretung"]');
+  assert.match(await t.text('main h1'), /5 Aufgaben hängen am Brett/);
+  await schmal(t, 'aushang');
+  await t.leereSpeicher();
+}
+
 export async function pruefe(t) {
   await notfallkoffer(t);
   await lebenDanach(t);
@@ -329,4 +354,5 @@ export async function pruefe(t) {
   await rahmen(t);
   await wunschkaeufer(t);
   await vertragsrechner(t);
+  await aushang(t);
 }

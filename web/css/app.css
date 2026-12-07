@@ -1104,3 +1104,18 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 /* Vertrags-Rechner: zwei Balken, heute und Ziel. */
 .vertrag-balken > li { grid-template-columns: 64px minmax(0, 1fr) 56px; }
 @media (max-width: 760px) { .vertrag-balken > li { grid-template-columns: 64px minmax(0, 1fr) 56px; } .vertrag-balken .strich-name { grid-column: auto; } }
+
+/* Aushang fürs Team: große Schrift, Kästchen zum Abhaken von Hand. */
+.aushang { max-width: 820px; }
+.aushang-liste { display: grid; margin: 0; padding: 0; list-style: none; }
+.aushang-liste > li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: var(--space-4); align-items: start; padding: var(--space-4) 0; border-bottom: 1px solid var(--linie-fein); break-inside: avoid; }
+.aushang-kasten { width: 24px; height: 24px; margin-top: 2px; border: 1.5px solid var(--color-text); }
+.aushang-was { display: grid; gap: 4px; }
+.aushang-was strong { font-size: 20px; line-height: 1.25; font-weight: 600; }
+.aushang-was span { font-size: 16px; color: var(--text-leise); }
+.aushang-bis { font-size: 16px; white-space: nowrap; padding-top: 3px; }
+.aushang-hinweis { margin: 0; max-inline-size: 68ch; font-size: 16px; line-height: 1.5; }
+@media (max-width: 520px) {
+  .aushang-liste > li { grid-template-columns: 26px minmax(0, 1fr); row-gap: 6px; }
+  .aushang-bis { grid-column: 2; padding-top: 0; }
+}
