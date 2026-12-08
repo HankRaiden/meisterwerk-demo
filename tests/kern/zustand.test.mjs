@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { WEB } from '../hilfe.mjs';
 import { ladeStamm, startzustand, erzeugeSpeicher, SCHLUESSEL } from '../../web/js/zustand.js';
+import { SCHLUESSEL as SCHEMA, ZUSTAND, merkeSchema } from '../../web/js/farbschema.js';
 
 // Spielt fetch für Dateien unter web/.
 const holen = async pfad => {
@@ -122,4 +123,35 @@ test('Löschen entfernt auch den Entwurf der eigenen Zahlen', () => {
   speicher.aendere(z => { z.entwurf = { blatt: 2, messwerte: { prozess_dokumentation: 50 } }; });
   speicher.loescheEigeneZahlen();
   assert.equal(speicher.lies().entwurf, null);
+});
+
+test('Ohne gespeicherten Stand gilt das Farbschema von der Landingpage', () => {
+  const mit = wahl => { const a = ablageMit(undefined); if (wahl !== undefined) a.speicher.set(SCHEMA, wahl); return erzeugeSpeicher(stamm, a).lies().schema; };
+  assert.equal(mit(undefined), 'auto');
+  assert.equal(mit('dunkel'), 'dunkel');
+  assert.equal(mit('hell'), 'hell');
+  assert.equal(mit('bunt'), 'auto', 'Unbekanntes zählt nicht');
+});
+
+test('Ein gespeicherter Stand geht der Wahl von der Landingpage vor', () => {
+  const a = ablageMit(JSON.stringify({ ...startzustand(stamm), schema: 'hell' }));
+  a.speicher.set(SCHEMA, 'dunkel');
+  assert.equal(erzeugeSpeicher(stamm, a).lies().schema, 'hell');
+});
+
+test('Die Landingpage merkt die Wahl und trägt sie in einen vorhandenen Stand ein', () => {
+  assert.equal(ZUSTAND, SCHLUESSEL, 'derselbe Schlüssel wie in der Demo');
+  const leer = ablageMit(undefined);
+  merkeSchema(leer, 'dunkel');
+  assert.equal(leer.speicher.get(SCHEMA), 'dunkel');
+  assert.equal(leer.speicher.has(SCHLUESSEL), false, 'kein halber Stand');
+  const voll = ablageMit(JSON.stringify(startzustand(stamm)));
+  merkeSchema(voll, 'dunkel');
+  assert.equal(erzeugeSpeicher(stamm, voll).lies().schema, 'dunkel');
+  assert.equal(erzeugeSpeicher(stamm, voll).lies().tour.gesehen, false, 'der Rest bleibt');
+  const kaputt = ablageMit('{nicht lesbar');
+  merkeSchema(kaputt, 'hell');
+  assert.equal(kaputt.speicher.get(SCHEMA), 'hell');
+  assert.doesNotThrow(() => merkeSchema(null, 'hell'));
+  assert.doesNotThrow(() => merkeSchema({ getItem() { throw new Error('gesperrt'); }, setItem() { throw new Error('gesperrt'); } }, 'hell'));
 });

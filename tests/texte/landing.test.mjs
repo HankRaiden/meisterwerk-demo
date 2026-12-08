@@ -101,7 +101,7 @@ test('Die Methode nennt Herkunft, Kennzahlen und Zahlen so, wie die Quellen sie 
     'Angaben des Anbieters', 'nicht unabhängig geprüft', 'nicht für den Exit-Score von Meisterwerk', '6.955']) assert.ok(methode.includes(teil), teil);
   const formel = json('web/daten/formel.json');
   for (const m of formel.messgroessen) assert.ok(methode.includes(m.ziel), m.ziel);
-  assert.equal((methode.match(/Schritt \d/g) || []).length, 6);
+  assert.equal((methode.match(/Schritt \d/g) || []).length, 5, 'jeder Schritt einmal');
   const stueck = /<section[^>]*id="methode"[\s\S]*?<\/section>/.exec(html)[0];
   assert.match(stueck, /href="https:\/\/valuebuilder\.com\/"/);
   assert.match(stueck, /href="https:\/\/www\.gierschgroup\.com\/News\/HowtoIncreasetheValueofyourBusinessby71"/);
@@ -261,4 +261,15 @@ test('Der Abschnitt zur Demo nennt drei Fragen des Inhabers und nur Werkzeuge, d
   }
   assert.equal(/garant|bestimmt|€|Euro/i.test(a), false);
   assert.match(a, /Diese Seiten sehen nur Sie\./);
+});
+
+test('Sechs Kennzahlen: Jeder Schritt steht einmal da, Schritt 1 trägt zwei Kennzahlen', () => {
+  const block = /<ul class="lp-kennzahlen">([\s\S]*?)<\/ul>/.exec(html)[1];
+  const schritte = [...block.matchAll(/class="lp-kz-schritt">([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(schritte, ['Schritt 1', 'Schritt 2', 'Schritt 3', 'Schritt 4', 'Schritt 5']);
+  assert.equal((block.match(/<li/g) || []).length, 5);
+  const kennzahlen = [...block.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
+  assert.deepEqual(kennzahlen, ['10 Arbeitstage Abwesenheit ohne Störung', '100 % der Aufgabenbereiche ohne Inhaber', '100 % der wichtigsten Abläufe aufgeschrieben',
+    '50 % des Umsatzes aus Verträgen', '100 % der wichtigsten Abläufe im System', '70 % des Umsatzes im Kerngebiet']);
+  assert.match(html, /Sechs Kennzahlen machen die Methode messbar\./);
 });

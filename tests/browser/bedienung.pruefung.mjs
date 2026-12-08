@@ -47,12 +47,13 @@ export async function pruefe(t) {
   await t.leereSpeicher();
   await t.oeffne('/');
   const halte = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await t.taste('Tab');
-    halte.push(await t.js(`(() => { const e = document.activeElement, s = getComputedStyle(e); return (e.id || e.textContent.trim().slice(0, 20)) + (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 ? '' : ' OHNE RAHMEN'); })()`));
+    halte.push(await t.js(`(() => { const e = document.activeElement, s = getComputedStyle(e); return (e.id || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 20)) + (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 ? '' : ' OHNE RAHMEN'); })()`));
   }
   assert.equal(halte.some(h => /OHNE RAHMEN/.test(h)), false, halte.join(' | '));
   assert.ok(halte.includes('email-oben'), halte.join(' | '));
+  assert.ok(halte.includes('Dunkles Farbschema einschalten'), halte.join(' | '));
   await t.setzeZugang(true);
   await t.oeffne('/demo#/cockpit');
   await t.klick('[data-aktion="tour-beenden"]');

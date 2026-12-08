@@ -4,11 +4,39 @@
 export const SCHLUESSEL = 'mw:zugang';
 export const OFFEN = 'mw:zugang:offen';
 
-export function gueltigeEmail(text) {
-  if (typeof text !== 'string') return false;
-  const adresse = text.trim();
-  return adresse.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(adresse);
+// Eine saubere Adresse: ein Name vor dem @, dahinter ein Haus mit Punkt und
+// einer Endung aus Buchstaben. Keine Leerzeichen, keine doppelten Punkte,
+// kein Komma. Dieselbe Regel steht in zugang-frueh.js; ein Test hält beide gleich.
+const NAME = /^[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*$/;
+const GLIED = /^[a-z0-9äöüß]([a-z0-9äöüß-]*[a-z0-9äöüß])?$/;
+const ENDUNG = /^[a-zäöüß]{2,24}$/;
+// Adressen, die niemandem gehören: unser Beispiel im Feld und die Namen, die für Beispiele und Tests reserviert sind.
+const BEISPIEL_ADRESSE = 'name@firma.de';
+const BEISPIEL_ENDUNGEN = ['test', 'example', 'invalid', 'localhost', 'local'];
+const BEISPIEL_HAEUSER = ['example.com', 'example.org', 'example.net'];
+
+// Sagt, was an einer Adresse fehlt: 'leer', 'unvollstaendig', 'beispiel' oder null, wenn sie sauber ist.
+export function emailMangel(text) {
+  if (typeof text !== 'string' || text.trim() === '') return 'leer';
+  const adresse = text.trim().toLowerCase();
+  const teile = adresse.split('@');
+  if (adresse.length > 254 || teile.length !== 2) return 'unvollstaendig';
+  const glieder = teile[1].split('.');
+  const endung = glieder[glieder.length - 1];
+  if (teile[0].length > 64 || !NAME.test(teile[0]) || glieder.length < 2 || !ENDUNG.test(endung)
+    || !glieder.every(glied => glied.length <= 63 && GLIED.test(glied))) return 'unvollstaendig';
+  if (adresse === BEISPIEL_ADRESSE || BEISPIEL_ENDUNGEN.includes(endung) || BEISPIEL_HAEUSER.includes(glieder.slice(-2).join('.'))) return 'beispiel';
+  return null;
 }
+
+export const gueltigeEmail = text => emailMangel(text) === null;
+
+// Der Satz am Feld zu jedem Mangel.
+export const EMAIL_MELDUNG = {
+  leer: 'Bitte geben Sie Ihre E-Mail-Adresse ein.',
+  unvollstaendig: 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de',
+  beispiel: 'Das ist eine Beispiel-Adresse. Bitte geben Sie Ihre eigene E-Mail-Adresse ein.',
+};
 
 function lies(ablage, schluessel) {
   try { const roh = ablage.getItem(schluessel); return roh ? JSON.parse(roh) : null; } catch { return null; }

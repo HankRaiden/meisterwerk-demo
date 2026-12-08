@@ -19,6 +19,7 @@
 }
 .lp-nav a:hover { color: var(--akzent-text); }
 .lp-kopf .btn { flex: none; }
+.lp-kopf-rechts { display: flex; align-items: center; gap: var(--space-3); flex: none; }
 
 /* Held */
 .lp-held { padding-block: clamp(28px, 6vw, 88px) var(--lp-raum); border-bottom: 1px solid var(--linie); }
@@ -169,6 +170,9 @@
 .lp-kennzahlen li { display: grid; gap: 2px; align-content: start; padding: var(--space-4) 0; border-bottom: 1px solid var(--linie); }
 .lp-kz-schritt { font-family: var(--font-heading); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--akzent-text); }
 .lp-kennzahlen li span + span { font-size: 17px; line-height: 1.4; font-weight: 500; }
+/* Schritt 1 hat zwei Kennzahlen: ein Feld über zwei Spalten, die Kennzahlen in der Flucht der Spalten. */
+.lp-kz-doppelt { grid-column: span 2; }
+.lp-kz-paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-6); }
 
 /* Die fünf Schritte */
 .lp-schritte { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-text); }
@@ -257,6 +261,8 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
   .lp-drei > li + li { border-top: 1px solid var(--linie); }
   .lp-fundament { grid-template-columns: minmax(0, 1fr); }
   .lp-zahlen, .lp-kennzahlen { grid-template-columns: minmax(0, 1fr); }
+  .lp-kz-doppelt { grid-column: auto; }
+  .lp-kz-paar { grid-template-columns: minmax(0, 1fr); }
   .lp-zahl, .lp-zahl + .lp-zahl { padding: var(--space-4) 0; border-left: 0; }
   .lp-zahl + .lp-zahl { border-top: 1px solid var(--linie); }
   .lp-schritte > li { grid-template-columns: 44px minmax(0, 1fr); padding: var(--space-4) 0; }
@@ -271,6 +277,11 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
   .lp-zugang .btn { width: 100%; }
   .lp-kopf .btn { padding-inline: var(--space-3); }
   .lp-kopf .marke { font-size: 15px; letter-spacing: 0.2em; }
+}
+/* Kleines Handy: Marke, Hell/Dunkel und „Demo starten“ passen in eine Zeile. */
+@media (max-width: 359.98px) {
+  .lp-kopf-zeile { gap: var(--space-2); }
+  .lp-kopf .marke { letter-spacing: 0.08em; }
 }
 @media print {
   .lp-kopf, .lp-zugang, .lp-zugang-offen, .lp-zweitweg { display: none; }

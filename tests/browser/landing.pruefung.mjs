@@ -43,6 +43,25 @@ export async function pruefe(t) {
   assert.equal(await t.js(`document.querySelector('${FELD}').getAttribute('aria-invalid')`), 'false');
   assert.equal(await t.js(`document.querySelector('${FELD}').value`), 'chef@firma.de');
 
+  // Ohne saubere Adresse öffnet sich die Demo nicht: Tippfehler und Beispiel-Adressen bleiben auf der Seite.
+  for (const [adresse, meldung] of [['chef@firma..de', /unvollständig/], ['chef@firma,de', /unvollständig/], ['name@firma.de', /eigene E-Mail-Adresse/], ['test@example.com', /eigene E-Mail-Adresse/]]) {
+    await t.tippe(FELD, adresse);
+    await t.klick(`${FORM} button[type="submit"]`);
+    await t.warte(250);
+    assert.match(await t.text(FEHLER), meldung, adresse);
+    assert.equal(await t.js('location.pathname'), '/', adresse);
+    assert.equal(await t.js(`localStorage.getItem('mw:zugang')`), null, adresse);
+    assert.equal(await t.js(`localStorage.getItem('mw:zugang:offen')`), null, adresse);
+    assert.equal(await t.js(`document.activeElement === document.querySelector('${FELD}')`), true, adresse);
+  }
+  // Auch eine früher gemerkte unsaubere Adresse öffnet die Demo nicht mehr.
+  await t.js(`localStorage.setItem('mw:zugang', JSON.stringify({ email: 'test@example.com', zeit: '2026-12-07T10:00:00.000Z' })); true`);
+  await t.oeffne('/demo#/cockpit', 1280, { bereit: false });
+  await t.warteBis(`location.pathname === '/' && location.hash === '#demo-starten'`);
+  await t.warteAuf('html[data-bereit]');
+  await t.js(`localStorage.removeItem('mw:zugang'); true`);
+  await t.tippe(FELD, 'chef@firma.de');
+
   // Absenden öffnet die Demo. Die Adresse ist gemerkt.
   await t.klick(`${FORM} button[type="submit"]`);
   await t.warteBis(`location.pathname === '/demo'`, 4000);
@@ -119,4 +138,99 @@ export async function pruefe(t) {
     assert.deepEqual(klein, [], 'Tippflächen unter 44 Pixel');
   }
   await t.setzeZugang(true);
+  await farbschema(t);
+  await kennzahlen(t);
+}
+
+// Sechs Kennzahlen in fünf Schritten: Schritt 1 steht einmal da und trägt seine zwei Kennzahlen.
+async function kennzahlen(t) {
+  const lage = () => t.js(`(() => { const r = e => { const x = e.getBoundingClientRect(); return { l: Math.round(x.left), r: Math.round(x.right), o: Math.round(x.top), u: Math.round(x.bottom) }; };
+    const li = [...document.querySelectorAll('.lp-kennzahlen > li')]; const paar = [...li[0].querySelectorAll('.lp-kz-paar > span')];
+    return { namen: li.map(e => e.querySelector('.lp-kz-schritt').textContent), li: li.map(r), paar: paar.map(r), liste: r(document.querySelector('.lp-kennzahlen')) }; })()`);
+  for (const breite of [1280, 820]) {
+    await t.oeffne('/', breite);
+    const m = await lage();
+    assert.deepEqual(m.namen, ['Schritt 1', 'Schritt 2', 'Schritt 3', 'Schritt 4', 'Schritt 5']);
+    assert.equal(m.paar.length, 2);
+    assert.ok(m.paar[0].o === m.paar[1].o && m.paar[1].l > m.paar[0].r, `Die zwei Kennzahlen von Schritt 1 stehen bei ${breite} nicht nebeneinander`);
+    // Die zweite Kennzahl steht in der Flucht der zweiten Spalte, und keine Zelle bleibt leer.
+    const zweiteSpalte = breite === 1280 ? m.li[3].l : m.li[2].l;
+    assert.equal(m.paar[1].l, zweiteSpalte, `Flucht bei ${breite}`);
+    assert.equal(m.li[4].r, m.liste.r, `Letzte Zeile ist bei ${breite} nicht voll`);
+    if (breite === 1280) assert.ok(m.li[1].o === m.li[0].o && m.li[2].o === m.li[3].o && m.li[3].o === m.li[4].o, 'Reihen: 1 und 2, dann 3, 4, 5');
+  }
+  await t.oeffne('/', 390);
+  const m = await lage();
+  assert.ok(m.paar[1].o >= m.paar[0].u && m.paar[1].l === m.paar[0].l, 'Am Handy stehen die zwei Kennzahlen untereinander');
+  assert.ok(m.li.every((z, i) => i === 0 || z.o >= m.li[i - 1].u), 'Am Handy steht jeder Schritt in einer eigenen Zeile');
+}
+
+// Hell und Dunkel: ein Knopf im Kopf. Die Wahl bleibt und gilt auch in der Demo.
+async function farbschema(t) {
+  const SCHALTER = '.lp-kopf button[data-schema-schalter]';
+  const schema = () => t.js(`document.documentElement.dataset.schema`);
+  const name = () => t.js(`document.querySelector('${SCHALTER}').getAttribute('aria-label')`);
+  const zeichen = () => t.js(`[...document.querySelectorAll('${SCHALTER} svg')].filter(e => e.checkVisibility()).map(e => e.dataset.symbol)`);
+  const grund = () => t.js(`getComputedStyle(document.body).backgroundColor`);
+  const gemerkt = () => t.js(`JSON.parse(localStorage.getItem('mw:zustand:v1')).schema`);
+
+  // Der Knopf steht rechts im Kopf, vor „Demo starten“, auf jedem Gerät, und ist groß genug.
+  await t.leereSpeicher();
+  for (const breite of [1280, 820, 390, 320]) {
+    await t.oeffne('/', breite);
+    assert.equal(await t.sichtbar(SCHALTER), true, `Knopf fehlt bei ${breite}`);
+    const m = await t.js(`(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const k = r('${SCHALTER}'), s = r('[data-kopf-start]'), z = r('.lp-kopf-zeile'), marke = r('.lp-kopf .marke');
+      return { breit: k.width, hoch: k.height, vorStart: k.right <= s.left, abstand: Math.round(s.left - k.right), inZeile: k.top >= z.top && k.bottom <= z.bottom, nachMarke: k.left >= marke.right + 8, randRechts: Math.round(innerWidth - s.right), randLinks: Math.round(marke.left), startBreite: Math.round(s.width), startHoehe: Math.round(s.height) }; })()`);
+    assert.ok(m.breit >= 44 && m.hoch >= 44, `Knopf bei ${breite}: ${m.breit}×${m.hoch}`);
+    assert.ok(m.vorStart && m.inZeile && m.nachMarke, `Lage bei ${breite}: ${JSON.stringify(m)}`);
+    assert.ok(m.randRechts >= 12 && m.randRechts === m.randLinks, `Ränder bei ${breite}: links ${m.randLinks}, rechts ${m.randRechts}`);
+    assert.ok(m.abstand >= 8 && m.abstand <= 16, `Abstand zu „Demo starten“ bei ${breite}: ${m.abstand}`);
+    assert.ok(m.startHoehe <= 48, `„Demo starten“ bricht bei ${breite} um (${m.startHoehe})`);
+    assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, `Überlauf bei ${breite}`);
+  }
+
+  // Ein Tipp schaltet um: Farbe, Symbol und Name des Knopfs.
+  await t.oeffne('/');
+  assert.equal(await schema(), 'hell');
+  assert.equal(await name(), 'Dunkles Farbschema einschalten');
+  assert.deepEqual(await zeichen(), ['mond']);
+  const hell = await grund();
+  await t.klick(SCHALTER);
+  assert.equal(await schema(), 'dunkel');
+  assert.equal(await name(), 'Helles Farbschema einschalten');
+  assert.deepEqual(await zeichen(), ['sonne']);
+  await t.warteBis(`getComputedStyle(document.body).backgroundColor !== ${JSON.stringify(hell)}`, 1500);   // blendet weich um
+
+  // Die Wahl bleibt beim nächsten Besuch und gilt in der Demo, im Impressum und im Datenschutz.
+  await t.oeffne('/');
+  assert.equal(await schema(), 'dunkel');
+  assert.deepEqual(await zeichen(), ['sonne']);
+  for (const seite of ['/impressum', '/datenschutz']) { await t.oeffne(seite, 1280, { bereit: false }); assert.equal(await schema(), 'dunkel', seite); }
+  await t.oeffne('/demo#/cockpit');
+  assert.equal(await schema(), 'dunkel');
+  await t.klick('[data-aktion="tour-beenden"]');
+  assert.equal(await gemerkt(), 'dunkel');
+
+  // Wer in der Demo umschaltet, sieht das auch auf der Landingpage. Und umgekehrt.
+  await t.klick('[data-aktion="schema"]');
+  assert.equal(await gemerkt(), 'hell');
+  await t.oeffne('/');
+  assert.equal(await schema(), 'hell');
+  assert.equal(await name(), 'Dunkles Farbschema einschalten');
+  await t.klick(SCHALTER);
+  assert.equal(await gemerkt(), 'dunkel');
+  await t.oeffne('/demo#/cockpit');
+  assert.equal(await schema(), 'dunkel');
+
+  // Ohne Wahl gilt das Gerät. Die eigene Wahl geht vor.
+  await t.leereSpeicher();
+  await t.geraetDunkel(true);
+  await t.oeffne('/');
+  assert.equal(await schema(), 'dunkel');
+  assert.equal(await name(), 'Helles Farbschema einschalten');
+  await t.klick(SCHALTER);
+  await t.oeffne('/');
+  assert.equal(await schema(), 'hell');
+  await t.geraetDunkel(false);
+  await t.leereSpeicher();
 }

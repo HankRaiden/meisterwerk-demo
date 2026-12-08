@@ -126,6 +126,11 @@ main:focus { outline: none; }
   .fussleiste a:active, .fussleiste button:active { background: var(--akzent-toenung); }
   .meldung { bottom: calc(var(--fuss-hoehe) + env(safe-area-inset-bottom) + 12px); }
 }
+/* Kleines Handy: Marke, große Schrift, Hell/Dunkel und Kontakt passen in eine Zeile. */
+@media (max-width: 359.98px) {
+  .kopf { gap: var(--space-2); }
+  .kopf-marke .marke { letter-spacing: 0.08em; }
+}
 
 /* ── Bausteine ──────────────────────────────────────────────────────── */
 .seite { display: flex; flex-direction: column; gap: var(--raum-10); width: min(100% - var(--rand) * 2, 1080px); margin-inline: auto; padding-block: var(--raum-10) var(--raum-16); }

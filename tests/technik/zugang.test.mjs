@@ -1,7 +1,8 @@
 // Zugang zur Demo mit E-Mail-Adresse (Spec 21.4) und die Verbindung zu Supabase.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, liesOffen, reicheNach, SCHLUESSEL, OFFEN } from '../../web/js/zugang.js';
+import vm from 'node:vm';
+import { gueltigeEmail, emailMangel, hatZugang, merkeZugang, merkeOffen, liesOffen, reicheNach, SCHLUESSEL, OFFEN } from '../../web/js/zugang.js';
 import { erzeugeVerbindung } from '../../web/js/verbindung.js';
 import { json, lies } from '../hilfe.mjs';
 
@@ -13,6 +14,36 @@ function ablage(start = {}) {
 test('E-Mail-Adressen: brauchbar oder nicht', () => {
   for (const gut of ['a@b.de', 'vorname.nachname@firma-gmbh.com', ' chef@firma.de ', 'x+y@sub.domain.org']) assert.equal(gueltigeEmail(gut), true, gut);
   for (const schlecht of ['', ' ', 'chef', 'chef@', '@firma.de', 'chef@firma', 'chef@@firma.de', 'chef @firma.de', 'chef@firma.d', `${'a'.repeat(250)}@b.de`, null, undefined, 42]) assert.equal(gueltigeEmail(schlecht), false, String(schlecht));
+});
+
+// Saubere Adressen, unsaubere und solche, die nur ein Beispiel sind.
+const SAUBER = ['a@b.de', 'vorname.nachname@firma-gmbh.com', ' chef@firma.de ', 'x+y@sub.domain.org', 'Max_Muster@Müller-Bau.de', 'm.meier@t-online.de', 'info@handwerk.berlin', 'buero2@1a-elektro.de'];
+const UNSAUBER = ['chef@firma..de', '.chef@firma.de', 'chef.@firma.de', 'ch..ef@firma.de', 'chef@-firma.de', 'chef@firma-.de', 'chef@firma.d3', 'chef@firma.de.', 'chef@firma,de',
+  'chef@fir ma.de', 'chef<x>@firma.de', '"chef"@firma.de', 'chef@firma.123', `${'a'.repeat(65)}@firma.de`, `chef@${'a'.repeat(64)}.de`, 'chef@firma_gmbh.de', 'mailto:chef@firma.de',
+  'chef@firma.de;x@y.de', 'chef@firma.de x', 'chef@.de', 'chef@firma.', 'chéf@firma.de', 'chef@firma.d'];
+const BEISPIEL = ['name@firma.de', 'Name@Firma.de', 'test@example.com', 'x@example.org', 'x@sub.example.net', 'x@firma.test', 'x@foo.invalid', 'x@host.localhost', 'x@a.example', 'x@drucker.local'];
+
+test('Saubere E-Mail-Adresse: Form stimmt, und es ist keine Beispiel-Adresse', () => {
+  for (const gut of SAUBER) { assert.equal(gueltigeEmail(gut), true, gut); assert.equal(emailMangel(gut), null, gut); }
+  for (const schlecht of UNSAUBER) { assert.equal(gueltigeEmail(schlecht), false, schlecht); assert.equal(emailMangel(schlecht), 'unvollstaendig', schlecht); }
+  for (const muster of BEISPIEL) { assert.equal(gueltigeEmail(muster), false, muster); assert.equal(emailMangel(muster), 'beispiel', muster); }
+  for (const leer of ['', '   ', null, undefined, 42]) assert.equal(emailMangel(leer), 'leer', String(leer));
+  assert.equal(emailMangel('chef@firma'), 'unvollstaendig');
+});
+
+test('Eine gemerkte unsaubere Adresse öffnet die Demo nicht, weder in der frühen noch in der gründlichen Prüfung', () => {
+  const frueh = lies('web/js/zugang-frueh.js');
+  const oeffnetFrueh = email => {
+    let ziel = null;
+    vm.runInNewContext(frueh, { window: { localStorage: ablage({ [SCHLUESSEL]: JSON.stringify({ email }) }), location: { search: '', replace: z => { ziel = z; } } } });
+    return ziel === null;
+  };
+  for (const email of [...SAUBER.map(s => s.trim()), ...UNSAUBER, ...BEISPIEL]) {
+    const erwartet = gueltigeEmail(email);
+    assert.equal(hatZugang(ablage({ [SCHLUESSEL]: JSON.stringify({ email }) })), erwartet, `gründlich: ${email}`);
+    assert.equal(oeffnetFrueh(email), erwartet, `früh: ${email}`);
+  }
+  assert.equal(oeffnetFrueh(42), false);
 });
 
 test('Ohne gemerkte Adresse gibt es keinen Zugang', () => {

@@ -1,13 +1,12 @@
 // Landingpage: Der Inhalt steht im HTML. Dieses Skript kümmert sich nur um
 // den Zugang zur Demo: E-Mail-Adresse prüfen, merken, senden, Demo öffnen.
-import { gueltigeEmail, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach, OHNE_SPEICHER } from './zugang.js';
+import { emailMangel, EMAIL_MELDUNG, hatZugang, merkeZugang, merkeOffen, vergissOffen, reicheNach, OHNE_SPEICHER } from './zugang.js';
 import { verbindung, geraetetyp } from './verbindung.js';
 import { kontaktformular } from './kontaktformular.js';
 import { leere, fuege } from './dom.js';
 import { belebeFormel } from './formelbild.js';
+import { merkeSchema } from './farbschema.js';
 
-const LEER = 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
-const UNVOLLSTAENDIG = 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de';
 const WARTEN_HOECHSTENS = 1200;   // So lange wartet der Klick höchstens auf die Datenbank.
 
 let ablage = null;
@@ -23,9 +22,11 @@ function zeigeFehler(formular, text) {
 
 function pruefe(formular, beimSenden) {
   const wert = formular.querySelector('input[name="email"]').value.trim();
-  const text = wert === '' ? (beimSenden ? LEER : '') : (gueltigeEmail(wert) ? '' : UNVOLLSTAENDIG);
+  // Ein leeres Feld mahnt erst beim Absenden. Alles andere sagt gleich, was fehlt.
+  const mangel = emailMangel(wert);
+  const text = mangel === null || (mangel === 'leer' && !beimSenden) ? '' : EMAIL_MELDUNG[mangel];
   zeigeFehler(formular, text);
-  return text === '' && wert !== '';
+  return mangel === null;
 }
 
 async function sende(formular) {
@@ -99,4 +100,23 @@ reicheNach(ablage, verbindung.sendeZugang);
 const platz = document.querySelector('[data-kontaktformular]');
 if (platz) fuege(leere(platz), kontaktformular({ herkunft: 'landingpage' }));
 belebeFormel(document.querySelector('.lp-held-figur'));
+// Hell und Dunkel: Der Knopf im Kopf schaltet um. Die Wahl bleibt und gilt auch in der Demo.
+const schalter = document.querySelector('[data-schema-schalter]');
+if (schalter) {
+  const wurzel = document.documentElement;
+  const benenne = () => {
+    const text = wurzel.dataset.schema === 'dunkel' ? 'Helles Farbschema einschalten' : 'Dunkles Farbschema einschalten';
+    schalter.setAttribute('aria-label', text);
+    schalter.setAttribute('title', text);
+  };
+  schalter.addEventListener('click', () => {
+    const wahl = wurzel.dataset.schema === 'dunkel' ? 'hell' : 'dunkel';
+    wurzel.dataset.schema = wahl;
+    merkeSchema(ablage, wahl);
+    benenne();
+  });
+  benenne();
+  schalter.hidden = false;
+}
+
 document.documentElement.dataset.bereit = 'ja';

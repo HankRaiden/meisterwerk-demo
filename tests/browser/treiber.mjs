@@ -15,7 +15,7 @@ const KANDIDATEN = [
 export const chromePfad = () => KANDIDATEN.find(p => p && existsSync(p)) || null;
 
 const warte = ms => new Promise(r => setTimeout(r, ms));
-const ZUGANG = `try { localStorage.setItem('mw:zugang', JSON.stringify({ email: 'test@example.com', zeit: '2026-12-07T10:00:00.000Z' })); } catch {}`;
+const ZUGANG = `try { localStorage.setItem('mw:zugang', JSON.stringify({ email: 'inhaber@beispielbetrieb.de', zeit: '2026-12-07T10:00:00.000Z' })); } catch {}`;
 
 export async function starte() {
   const chrome = chromePfad();

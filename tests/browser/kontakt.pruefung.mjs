@@ -29,7 +29,7 @@ export async function pruefe(t) {
   await t.tippe('main [name="telefon"]', 'abc'); await t.verlasse('main [name="telefon"]');
   assert.match(await t.text('main [data-fehler-fuer="telefon"]'), /Ziffern/);
   await t.tippe('main [name="telefon"]', '+49 30 1234567');
-  await t.tippe('main [name="email"]', 'test@example.com');
+  await t.tippe('main [name="email"]', 'test@beispielbetrieb.de');
   assert.equal(await t.js('document.querySelectorAll("main [data-fehler]").length'), 0);
 
   // Senden: ein Aufruf trotz Doppelklick, danach die Bestätigung im selben Bildschirm.
@@ -42,7 +42,7 @@ export async function pruefe(t) {
   const aufrufe = await t.js('window.__aufrufe');
   assert.equal(aufrufe.length, 1);
   assert.equal(aufrufe[0].adresse, 'https://test.supabase.co/rest/v1/rpc/kontakt_senden');
-  assert.deepEqual(aufrufe[0].koerper, { p_name: 'Test Person', p_email: 'test@example.com', p_unternehmen: '', p_telefon: '+49 30 1234567', p_branche: '', p_ergebnis: null, p_geraet: 'computer', p_herkunft: 'demo' });
+  assert.deepEqual(aufrufe[0].koerper, { p_name: 'Test Person', p_email: 'test@beispielbetrieb.de', p_unternehmen: '', p_telefon: '+49 30 1234567', p_branche: '', p_ergebnis: null, p_geraet: 'computer', p_herkunft: 'demo' });
   assert.match(await t.text('main [data-gesendet]'), /Ihre Anfrage ist angekommen/);
   assert.equal(await t.gibtEs('main form'), false);
   assert.equal(await t.js(`document.querySelector('main [data-gesendet]').contains(document.activeElement)`), true);
@@ -51,7 +51,7 @@ export async function pruefe(t) {
   await t.oeffne('/demo#/kontakt');
   await richteEin(t);
   await antworte(t, 'netz');
-  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@example.com'); await t.tippe('main [name="unternehmen"]', 'Muster GmbH');
+  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@beispielbetrieb.de'); await t.tippe('main [name="unternehmen"]', 'Muster GmbH');
   await t.klick('main [data-aktion="senden"]');
   await t.warteAuf('main [data-ausweg]:not([hidden])');
   assert.match(await t.text('main [data-ausweg]'), /info@felipe-holanda\.com/);
@@ -61,14 +61,14 @@ export async function pruefe(t) {
 
   // Ohne eingerichtete Datenbank: derselbe Ausweg, kein Aufruf.
   await t.oeffne('/demo#/kontakt');
-  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@example.com');
+  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@beispielbetrieb.de');
   await t.klick('main [data-aktion="senden"]');
   await t.warteAuf('main [data-ausweg]:not([hidden])');
 
   // Automatische Einträge: gefüllte Falle sendet nichts und zeigt trotzdem die Bestätigung.
   await t.oeffne('/demo#/kontakt');
   await richteEin(t); await antworte(t, 'gut');
-  await t.tippe('main [name="name"]', 'Bot'); await t.tippe('main [name="email"]', 'bot@example.com');
+  await t.tippe('main [name="name"]', 'Bot'); await t.tippe('main [name="email"]', 'bot@beispielbetrieb.de');
   await t.js(`document.querySelector('main [name="website"]').value = 'http://spam.example'`);
   await t.klick('main [data-aktion="senden"]');
   await t.warteAuf('main [data-gesendet]');
@@ -85,7 +85,7 @@ export async function pruefe(t) {
   await t.warteAuf('main [name="ergebnis"]');
   assert.equal(await t.js(`document.querySelector('main [name="ergebnis"]').checked`), false);
   await richteEin(t); await antworte(t, 'gut');
-  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@example.com');
+  await t.tippe('main [name="name"]', 'Test Person'); await t.tippe('main [name="email"]', 'test@beispielbetrieb.de');
   await t.klick('main [name="ergebnis"]');
   await t.klick('main [data-aktion="senden"]');
   await t.warteAuf('main [data-gesendet]');
@@ -104,7 +104,7 @@ export async function pruefe(t) {
   await t.warteAuf('#kontakt form [name="name"]');
   assert.equal(await t.gibtEs('#kontakt .lp-kontaktwege'), false, 'der Ausweg ohne Skript ist ersetzt');
   await richteEin(t); await antworte(t, 'gut');
-  await t.tippe('#kontakt [name="name"]', 'Test Person'); await t.tippe('#kontakt [name="email"]', 'test@example.com');
+  await t.tippe('#kontakt [name="name"]', 'Test Person'); await t.tippe('#kontakt [name="email"]', 'test@beispielbetrieb.de');
   await t.klick('#kontakt [data-aktion="senden"]');
   await t.warteAuf('#kontakt [data-gesendet]');
   assert.equal((await t.js('window.__aufrufe'))[0].koerper.p_herkunft, 'landingpage');

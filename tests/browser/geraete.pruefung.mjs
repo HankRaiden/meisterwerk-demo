@@ -18,6 +18,9 @@ async function gehe(t, route) {
 }
 
 async function messe(t, ort, breite, verstoesse) {
+  // Ist die Seite breiter als das Handy, verkleinert der Browser sie, und das Fenster wächst mit. Dann greift die Messung darunter nicht.
+  const fenster = await t.js('innerWidth');
+  if (fenster !== breite) verstoesse.push(`${breite} ${ort}: Seite ist ${fenster} breit, der Browser verkleinert sie`);
   for (const v of await t.js(UEBERLAUF)) verstoesse.push(`${breite} ${ort}: ${v}`);
   for (const v of await t.js(PLATZHALTER)) verstoesse.push(`${breite} ${ort}: Beispieltext abgeschnitten ${v}`);
   if (breite <= 430) for (const v of await t.js(TIPPFLAECHEN)) verstoesse.push(`${breite} ${ort}: Tippfläche ${v}`);

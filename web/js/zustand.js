@@ -5,6 +5,7 @@ import { saubereWerk, leereWerk } from './kern/werk.js';
 import { STANDARD as PREISHEBEL } from './kern/preishebel.js';
 import { STANDARD as FAHRPLAN } from './kern/fahrplan.js';
 import { istStand, gueltigeStunden } from './kern/alltag.js';
+import { gewaehltesSchema } from './farbschema.js';
 
 export const SCHLUESSEL = 'mw:zustand:v1';
 const VERSION = 1;
@@ -129,7 +130,11 @@ export function erzeugeSpeicher(stamm, ablage) {
     const gelesen = roh ? JSON.parse(roh) : null;
     if (gueltig(gelesen)) zustand = bereite(gelesen, stamm);
   } catch { /* gesperrt oder beschädigt: Startzustand */ }
-  if (!zustand) zustand = startzustand(stamm);
+  if (!zustand) {
+    zustand = startzustand(stamm);
+    // Wer auf der Landingpage Hell oder Dunkel gewählt hat, sieht die Demo genauso.
+    zustand.schema = gewaehltesSchema(ablage) || zustand.schema;
+  }
 
   const abonnenten = new Set();
   // Zählt hoch, wenn die Grundlage wechselt (zurückgesetzt, gelöscht). Offene Bildschirme zeichnen dann neu.
