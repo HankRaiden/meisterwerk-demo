@@ -35,7 +35,8 @@ export async function pruefe(t) {
   const probe = () => t.js(`['hand-heute', 'hand-mehr', 'hand-inhaber'].map(n => document.querySelector('[data-wert="' + n + '"]').textContent.replace(/\\s/g, ' '))`);
   assert.deepEqual(await probe(), ['45', '+9', '+3,6']);
   assert.match(await t.text('[data-engpass]'), /Leistung erbringen und dokumentieren.*3,2 Stunden mehr Schreibarbeit/s);
-  // Gezählt ist die Schreibarbeit, nicht die Arbeit beim Kunden. Das steht da.
+  // Die Probe sagt, wozu die Stunden führen und was sie zählt.
+  assert.match(await t.text('[data-wachstum]'), /braucht es dafür mehr Mitarbeiter/);
   assert.match(await t.text('[data-wachstum]'), /nur die Schreibarbeit, nicht die Arbeit beim Kunden/);
   assert.equal(await t.js(`document.querySelector('[data-stufe] input:checked').value`), '20');
   await t.klick('[data-stufe="30"]');

@@ -101,11 +101,9 @@ test('Prozesse und Systeme sind klar getrennt', () => {
   // Systeme heißt: wachsen können, ohne im gleichen Maß mehr Leute.
   assert.match(text(s), /wachsen/);
   assert.match(s.kaeufer_will, /mehr Aufträge/);
-  // Ehrlich für einen Handwerksbetrieb: Die Technik spart Schreibarbeit, nicht die Arbeit beim Kunden.
-  assert.match(s.kaeufer_will, /Schreibarbeit/);
-  assert.doesNotMatch(text(s), /ohne (neue |mehr )?Leute/);
-  // Die Testfrage folgt der ursprünglichen Formel: wachsen, ohne dass der Inhaber mehr arbeitet.
-  assert.equal(s.testfrage, 'Könnten Sie 20 % mehr Aufträge annehmen, ohne selbst mehr zu arbeiten?');
+  // Entscheidung des Auftraggebers vom 08.12.2026: Der Nutzen heißt „ohne mehr Mitarbeiter“.
+  assert.equal(s.kaeufer_will, 'Ein Käufer will mehr Aufträge annehmen können, ohne mehr Mitarbeiter einzustellen.');
+  assert.equal(s.testfrage, 'Könnten Sie 20 % mehr Aufträge annehmen, ohne mehr Mitarbeiter einzustellen?');
   assert.equal(s.werkzeug_name, 'Wachstumsprobe');
   // Jeder der beiden Schritte sagt in einem Satz, was er misst, und verweist auf den anderen.
   assert.match(p.abgrenzung, /Schritt 4/);
@@ -127,6 +125,6 @@ test('Wörterbuch erklärt „skalierbar“ und „standardisiert“', () => {
   const standard = woerter.find(w => w.id === 'standardisiert');
   assert.equal(skalierbar.route, 'schritt/4');
   assert.equal(standard.route, 'schritt/2');
-  assert.match(skalierbar.satz, /mehr Aufträge.*Schreibarbeit/i);
+  assert.match(skalierbar.satz, /mehr Aufträge.*ohne mehr Mitarbeiter/i);
   assert.match(standard.satz, /an einem Ort/);
 });

@@ -33,3 +33,31 @@ test('Kein geheimer Schlüssel im Repo', () => {
     assert.equal(/service_role|sb_secret_|SUPABASE_SERVICE/i.test(lies(datei)), false, datei);
   }
 });
+
+// Zweite Migration (Entscheidung vom 08.12.2026): Die Datenbank prüft die Adresse so streng wie der Browser.
+const pfad2 = 'supabase/migrations/0002_email_sauber.sql';
+const sql2 = gibtEs(pfad2) ? lies(pfad2) : '';
+
+test('Die Datenbank prüft die E-Mail-Adresse wie der Browser, mit derselben Wegwerf-Liste', async () => {
+  const { WEGWERF_HAEUSER } = await import('../../web/js/zugang.js');
+  assert.ok(sql2, 'Migration 0002 fehlt');
+  const k = sql2.toLowerCase();
+  assert.match(k, /create function public\.email_sauber\(p_email text\) returns boolean/);
+  // Die Hilfsfunktion ist von außen nicht aufrufbar.
+  assert.match(k, /revoke all on function public\.email_sauber\(text\) from public, anon, authenticated/);
+  assert.equal(/grant execute on function public\.email_sauber/.test(k), false);
+  // Beide Annahme-Funktionen nutzen sie und bleiben gesperrt wie zuvor.
+  assert.equal((k.match(/not public\.email_sauber\(v_email\)/g) || []).length, 2);
+  assert.equal((k.match(/create or replace function public\.(kontakt_senden|demo_zugang)\(/g) || []).length, 2);
+  assert.equal((k.match(/security definer/g) || []).length, 2);
+  assert.equal((k.match(/set search_path = ''/g) || []).length, 3);
+  assert.equal(/create policy|grant [^;]*(select|update|delete)/.test(k), false);
+  // Dieselbe Liste wie im Browser.
+  const liste = sql2.match(/v_wegwerf constant text\[\] := array\[([^\]]+)\]/);
+  assert.ok(liste, 'Wegwerf-Liste fehlt');
+  assert.deepEqual(liste[1].split(',').map(x => x.trim().replace(/^'|'$/g, '')), WEGWERF_HAEUSER);
+  // Dieselben Muster für Name, Haus und Beispiel-Adressen.
+  for (const teil of ["'^[a-z0-9_%+-]+(\\.[a-z0-9_%+-]+)*$'", "[a-zäöüß]{2,24}$'", "'name@firma.de'", "'test', 'example', 'invalid', 'localhost', 'local'", 'example\\.(com|org|net)$'])
+    assert.ok(sql2.includes(teil), teil);
+  for (const zahl of ['254', '64', '63']) assert.ok(sql2.includes(zahl), zahl);
+});

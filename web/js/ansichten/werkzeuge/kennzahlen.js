@@ -38,7 +38,7 @@ function zeichne(el, k) {
 
     h('div', { class: 'unterblock wachstum', data: { wachstum: true } },
       h('h3', { id: 'wachstum-titel' }, 'Was kosten mehr Aufträge?'),
-      h('p', { class: 'leise' }, 'Schreibarbeit von Hand wächst mit jedem Auftrag: Zettel, Abtippen, Nachtragen. Was digital läuft, wächst nicht mit. Wählen Sie, wie viele Aufträge dazukommen.'),
+      h('p', { class: 'leise' }, 'Schreibarbeit von Hand wächst mit jedem Auftrag: Zettel, Abtippen, Nachtragen. Irgendwann braucht es dafür mehr Mitarbeiter. Was digital läuft, wächst nicht mit. Wählen Sie, wie viele Aufträge dazukommen.'),
       h('div', { class: 'seg wachstum-wahl', role: 'radiogroup', 'aria-label': 'So viele Aufträge mehr' },
         STUFEN.map(s => h('label', { class: 'seg-opt', data: { stufe: s } },
           h('input', { type: 'radio', name: 'wachstum-stufe', value: s, checked: s === probe.mehrProzent, data: { fokus: `wachstum-${s}` },

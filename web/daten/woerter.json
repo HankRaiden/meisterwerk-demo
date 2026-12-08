@@ -14,7 +14,7 @@
     { "id": "meisterwerk_formel", "wort": "Meisterwerk-Formel", "satz": "Fünf Schritte, die ein Unternehmen verkaufsreif machen. In der Mitte steht die Unabhängigkeit vom Inhaber.", "route": "cockpit", "ort": "Cockpit" },
     { "id": "nur_gesagt", "wort": "Nur gesagt", "satz": "Sie sagen, dass es so ist, aber es gibt noch keinen Nachweis. Ein Käufer rechnet damit nicht.", "route": "exit-score", "ort": "Exit-Score" },
     { "id": "preishebel", "wort": "Preishebel", "satz": "Zeigt, wie stark offene Punkte auf den Preis drücken können und was jede Maßnahme daran ändert.", "route": "preishebel", "ort": "Preishebel" },
-    { "id": "skalierbar", "wort": "Skalierbar", "satz": "Mehr Aufträge bringen nicht im gleichen Maß mehr Schreibarbeit, weil die Technik die Routine erledigt.", "route": "schritt/4", "ort": "Schritt 4" },
+    { "id": "skalierbar", "wort": "Skalierbar", "satz": "Das Unternehmen schafft mehr Aufträge ohne mehr Mitarbeiter, weil die Technik die Routine erledigt.", "route": "schritt/4", "ort": "Schritt 4" },
     { "id": "stand_festhalten", "wort": "Stand festhalten", "satz": "Ein Klick im Monat merkt sich Ihre Punkte. So sehen Sie später, ob es vorangeht.", "route": "verlauf", "ort": "Verlauf" },
     { "id": "standardisiert", "wort": "Standardisiert", "satz": "Ein Ablauf wird immer gleich gemacht. Er steht aufgeschrieben und liegt an einem Ort.", "route": "schritt/2", "ort": "Schritt 2" },
     { "id": "uebergabemappe", "wort": "Übergabemappe", "satz": "Alles, was ein Käufer sehen will, an einem Ort: Zahlen, Abläufe und Verträge, je mit Beleg.", "route": "uebergabemappe", "ort": "Übergabemappe" },

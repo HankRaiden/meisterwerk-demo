@@ -15,7 +15,27 @@ const BEISPIEL_ADRESSE = 'name@firma.de';
 const BEISPIEL_ENDUNGEN = ['test', 'example', 'invalid', 'localhost', 'local'];
 const BEISPIEL_HAEUSER = ['example.com', 'example.org', 'example.net'];
 
-// Sagt, was an einer Adresse fehlt: 'leer', 'unvollstaendig', 'beispiel' oder null, wenn sie sauber ist.
+// Dienste für Wegwerf-Adressen: Postfächer, die nach Minuten verfallen. Unter so einer
+// Adresse erreichen wir niemanden. Große Anbieter und Weiterleitungen mit festem Postfach
+// stehen bewusst nicht hier. Dieselbe Liste steht in zugang-frueh.js; ein Test hält beide gleich.
+export const WEGWERF_HAEUSER = [
+  '10minutemail.com', '10minutemail.de', '10minutemail.net', '1secmail.com', '1secmail.net', '1secmail.org', '20minutemail.com',
+  'anonbox.net', 'burnermail.io', 'byom.de', 'crazymailing.com', 'discard.email', 'discardmail.com', 'discardmail.de',
+  'dispostable.com', 'dropmail.me', 'einrot.com', 'emailfake.com', 'emailondeck.com', 'emltmp.com', 'fakeinbox.com',
+  'fakemail.net', 'getnada.com', 'grr.la', 'guerrillamail.biz', 'guerrillamail.com', 'guerrillamail.de', 'guerrillamail.info',
+  'guerrillamail.net', 'guerrillamail.org', 'guerrillamailblock.com', 'harakirimail.com', 'inboxkitten.com', 'jetable.org', 'luxusmail.org',
+  'mail-temp.com', 'mailcatch.com', 'maildrop.cc', 'mailexpire.com', 'mailinator.com', 'mailinator.net', 'mailnesia.com',
+  'mailnull.com', 'mailsac.com', 'mintemail.com', 'minuteinbox.com', 'moakt.com', 'mohmal.com', 'muellmail.com',
+  'mvrht.net', 'mytemp.email', 'nada.email', 'pokemail.net', 'sharklasers.com', 'sofort-mail.de', 'spam4.me',
+  'spambog.com', 'spambog.de', 'spambog.ru', 'spamgourmet.com', 'spoofmail.de', 'temp-mail.de', 'temp-mail.io',
+  'temp-mail.org', 'tempail.com', 'tempinbox.com', 'tempmail.com', 'tempmail.net', 'tempmail.plus', 'tempmailo.com',
+  'tempr.email', 'throwawaymail.com', 'tmail.ws', 'tmpmail.net', 'tmpmail.org', 'trash-mail.com', 'trash-mail.de',
+  'trashmail.com', 'trashmail.de', 'trashmail.net', 'trbvm.com', 'wegwerfemail.de', 'wegwerfmail.de', 'wegwerfmail.net',
+  'wegwerfmail.org', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'zehnminutenmail.de',
+];
+const istWegwerf = haus => WEGWERF_HAEUSER.some(w => haus === w || haus.endsWith(`.${w}`));
+
+// Sagt, was an einer Adresse fehlt: 'leer', 'unvollstaendig', 'beispiel', 'wegwerf' oder null, wenn sie sauber ist.
 export function emailMangel(text) {
   if (typeof text !== 'string' || text.trim() === '') return 'leer';
   const adresse = text.trim().toLowerCase();
@@ -26,6 +46,7 @@ export function emailMangel(text) {
   if (teile[0].length > 64 || !NAME.test(teile[0]) || glieder.length < 2 || !ENDUNG.test(endung)
     || !glieder.every(glied => glied.length <= 63 && GLIED.test(glied))) return 'unvollstaendig';
   if (adresse === BEISPIEL_ADRESSE || BEISPIEL_ENDUNGEN.includes(endung) || BEISPIEL_HAEUSER.includes(glieder.slice(-2).join('.'))) return 'beispiel';
+  if (istWegwerf(teile[1])) return 'wegwerf';
   return null;
 }
 
@@ -36,6 +57,7 @@ export const EMAIL_MELDUNG = {
   leer: 'Bitte geben Sie Ihre E-Mail-Adresse ein.',
   unvollstaendig: 'Diese E-Mail-Adresse ist unvollständig. Ein Beispiel: name@firma.de',
   beispiel: 'Das ist eine Beispiel-Adresse. Bitte geben Sie Ihre eigene E-Mail-Adresse ein.',
+  wegwerf: 'Das ist eine Wegwerf-Adresse. Bitte geben Sie eine E-Mail-Adresse ein, unter der wir Sie erreichen.',
 };
 
 function lies(ablage, schluessel) {

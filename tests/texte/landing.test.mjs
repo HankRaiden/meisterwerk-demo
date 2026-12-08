@@ -284,8 +284,7 @@ test('Landingpage trennt Prozesse und Systeme in zwei Fragen', () => {
   assert.match(text, /Schritt 4 · Digitale, skalierbare Systeme/);
   assert.match(text, /an einem Ort/);
   assert.match(text, /mehr Aufträge/);
-  assert.match(text, /Schreibarbeit/);
-  assert.doesNotMatch(text, /Leute einzustellen/);
+  assert.match(text, /ohne mehr Mitarbeiter/);
   // Der Block steht im Abschnitt zur Formel, nach den fünf Schritten.
   assert.ok(html.indexOf('class="lp-unterschied"') > html.indexOf('id="schritt-5"'));
   assert.ok(html.indexOf('class="lp-unterschied"') < html.indexOf('id="methode"') || html.indexOf('id="methode"') === -1);

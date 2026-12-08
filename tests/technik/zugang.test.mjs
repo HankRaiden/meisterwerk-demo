@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { gueltigeEmail, emailMangel, hatZugang, merkeZugang, merkeOffen, liesOffen, reicheNach, SCHLUESSEL, OFFEN } from '../../web/js/zugang.js';
+import { WEGWERF_HAEUSER, EMAIL_MELDUNG, gueltigeEmail, emailMangel, hatZugang, merkeZugang, merkeOffen, liesOffen, reicheNach, SCHLUESSEL, OFFEN } from '../../web/js/zugang.js';
 import { erzeugeVerbindung } from '../../web/js/verbindung.js';
 import { json, lies } from '../hilfe.mjs';
 
@@ -23,6 +23,26 @@ const UNSAUBER = ['chef@firma..de', '.chef@firma.de', 'chef.@firma.de', 'ch..ef@
   'chef@firma.de;x@y.de', 'chef@firma.de x', 'chef@.de', 'chef@firma.', 'chéf@firma.de', 'chef@firma.d'];
 const BEISPIEL = ['name@firma.de', 'Name@Firma.de', 'test@example.com', 'x@example.org', 'x@sub.example.net', 'x@firma.test', 'x@foo.invalid', 'x@host.localhost', 'x@a.example', 'x@drucker.local'];
 
+// Entscheidung des Auftraggebers vom 08.12.2026: Adressen von Wegwerf-Diensten öffnen die Demo nicht.
+const WEGWERF = ['x@mailinator.com', 'x@post.mailinator.com', 'chef@yopmail.com', 'a@wegwerfmail.de', 'A@Trashmail.DE', 'b@10minutemail.com', 'c@guerrillamail.com', 'd@temp-mail.org'];
+const KEIN_WEGWERF = ['chef@mailinator-bau.de', 'x@meinyopmail.com', 'chef@gmx.de', 'chef@gmail.com', 'chef@web.de', 'chef@outlook.de', 'chef@icloud.com', 'chef@posteo.de', 'chef@mailbox.org'];
+
+test('Wegwerf-Adressen sind keine saubere Adresse', () => {
+  for (const weg of WEGWERF) { assert.equal(emailMangel(weg), 'wegwerf', weg); assert.equal(gueltigeEmail(weg), false, weg); }
+  for (const gut of KEIN_WEGWERF) assert.equal(emailMangel(gut), null, gut);
+  assert.match(EMAIL_MELDUNG.wegwerf, /Wegwerf-Adresse/);
+  assert.ok(WEGWERF_HAEUSER.length >= 60);
+  assert.deepEqual(WEGWERF_HAEUSER, [...new Set(WEGWERF_HAEUSER)].sort(), 'sortiert und ohne Doppelte');
+  for (const haus of WEGWERF_HAEUSER) assert.match(haus, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/, haus);
+  // Große Anbieter und Weiterleitungen mit festem Postfach stehen nicht auf der Liste.
+  for (const echt of ['gmail.com', 'gmx.de', 'web.de', 't-online.de', 'outlook.com', 'icloud.com', 'posteo.de', 'mailbox.org', 'proton.me', 'duck.com', 'simplelogin.com'])
+    assert.equal(WEGWERF_HAEUSER.includes(echt), false, echt);
+  // Die frühe Prüfung kennt dieselbe Liste.
+  const frueh = lies('web/js/zugang-frueh.js').match(/var WEGWERF = '([^']+)'\.split\(' '\)/);
+  assert.ok(frueh, 'Liste in zugang-frueh.js fehlt');
+  assert.deepEqual(frueh[1].split(' '), WEGWERF_HAEUSER);
+});
+
 test('Saubere E-Mail-Adresse: Form stimmt, und es ist keine Beispiel-Adresse', () => {
   for (const gut of SAUBER) { assert.equal(gueltigeEmail(gut), true, gut); assert.equal(emailMangel(gut), null, gut); }
   for (const schlecht of UNSAUBER) { assert.equal(gueltigeEmail(schlecht), false, schlecht); assert.equal(emailMangel(schlecht), 'unvollstaendig', schlecht); }
@@ -38,7 +58,7 @@ test('Eine gemerkte unsaubere Adresse öffnet die Demo nicht, weder in der früh
     vm.runInNewContext(frueh, { window: { localStorage: ablage({ [SCHLUESSEL]: JSON.stringify({ email }) }), location: { search: '', replace: z => { ziel = z; } } } });
     return ziel === null;
   };
-  for (const email of [...SAUBER.map(s => s.trim()), ...UNSAUBER, ...BEISPIEL]) {
+  for (const email of [...SAUBER.map(s => s.trim()), ...UNSAUBER, ...BEISPIEL, ...WEGWERF, ...KEIN_WEGWERF]) {
     const erwartet = gueltigeEmail(email);
     assert.equal(hatZugang(ablage({ [SCHLUESSEL]: JSON.stringify({ email }) })), erwartet, `gründlich: ${email}`);
     assert.equal(oeffnetFrueh(email), erwartet, `früh: ${email}`);

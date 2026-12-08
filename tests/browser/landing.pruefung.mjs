@@ -44,7 +44,7 @@ export async function pruefe(t) {
   assert.equal(await t.js(`document.querySelector('${FELD}').value`), 'chef@firma.de');
 
   // Ohne saubere Adresse öffnet sich die Demo nicht: Tippfehler und Beispiel-Adressen bleiben auf der Seite.
-  for (const [adresse, meldung] of [['chef@firma..de', /unvollständig/], ['chef@firma,de', /unvollständig/], ['name@firma.de', /eigene E-Mail-Adresse/], ['test@example.com', /eigene E-Mail-Adresse/]]) {
+  for (const [adresse, meldung] of [['chef@firma..de', /unvollständig/], ['chef@firma,de', /unvollständig/], ['name@firma.de', /eigene E-Mail-Adresse/], ['test@example.com', /eigene E-Mail-Adresse/], ['chef@mailinator.com', /Wegwerf-Adresse/]]) {
     await t.tippe(FELD, adresse);
     await t.klick(`${FORM} button[type="submit"]`);
     await t.warte(250);
