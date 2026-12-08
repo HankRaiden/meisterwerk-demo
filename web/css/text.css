@@ -25,3 +25,10 @@
 .text-inhalt a.btn { text-decoration: none; }
 .text-inhalt a.btn-primary { color: var(--auf-akzent); }
 .text-inhalt a.btn-secondary { color: var(--color-text); }
+
+/* Bestätigungsseite: Es ist immer genau ein Zustand zu sehen. */
+.text-inhalt section > * { margin-block: 0; }
+.text-inhalt section > * + * { margin-top: var(--space-4); }
+.text-inhalt button.btn { min-height: 52px; padding-inline: var(--space-6); font-size: 17px; }
+.text-inhalt button.btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+.text-meldung { color: var(--warnung); font-weight: 500; }

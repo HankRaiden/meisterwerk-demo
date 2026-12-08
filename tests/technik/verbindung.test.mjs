@@ -36,3 +36,27 @@ test('Ohne Einrichtung geht nichts hinaus', async () => {
   assert.deepEqual(await verbindung.meldeStart({ geraet: 'computer' }), { ok: false, grund: 'aus' });
   assert.deepEqual(aufrufe, []);
 });
+
+test('Bestätigen: Der Schlüssel geht an die Datenbank, und ihre Antwort kommt zurück', async () => {
+  const aufrufe = [];
+  const schluessel = 'ab'.repeat(32);
+  const mit = (status, wert) => erzeugeVerbindung({ konfig, holen: async (adresse, optionen) => { aufrufe.push({ adresse, daten: JSON.parse(optionen.body) }); return { ok: status < 300, status, json: async () => wert }; } });
+  assert.deepEqual(await mit(200, 'bestaetigt').bestaetige(schluessel), { ok: true, wert: 'bestaetigt' });
+  assert.deepEqual(aufrufe, [{ adresse: 'https://test.supabase.co/rest/v1/rpc/demo_bestaetigen', daten: { p_schluessel: schluessel } }]);
+  assert.deepEqual(await mit(200, 'unbekannt').bestaetige(schluessel), { ok: true, wert: 'unbekannt' });
+  assert.deepEqual(await mit(503).bestaetige(schluessel), { ok: false, grund: 'netz' });
+  assert.deepEqual(await erzeugeVerbindung({ konfig, holen: haengt([]), frist: 40 }).bestaetige(schluessel), { ok: false, grund: 'netz' });
+  // Ohne Einrichtung geht nichts hinaus.
+  assert.deepEqual(await erzeugeVerbindung({ konfig: { url: '', schluessel: '' }, holen: async () => { throw new Error('darf nicht'); } }).bestaetige(schluessel), { ok: false, grund: 'aus' });
+  // Die anderen Aufrufe geben weiter nur „angenommen“ zurück.
+  assert.deepEqual(await mit(200, 'egal').meldeStart({ geraet: 'computer' }), { ok: true });
+});
+
+test('Bestätigen: Der Schlüssel steht hinter der Raute oder als t in der Adresse, sonst gibt es keinen', async () => {
+  const { schluesselAus } = await import('../../web/js/bestaetigen.js');
+  const s = 'c0'.repeat(32);
+  assert.equal(schluesselAus({ hash: `#${s}`, search: '' }), s);
+  assert.equal(schluesselAus({ hash: '', search: `?t=${s}` }), s);
+  assert.equal(schluesselAus({ hash: `#${s.toUpperCase()}`, search: '' }), s, 'Großschreibung aus einem Mail-Programm');
+  for (const ort of [{ hash: '', search: '' }, { hash: '#kurz', search: '' }, { hash: `#${s}x`, search: '' }, { hash: `#${'g'.repeat(64)}`, search: '' }, { hash: '', search: '?t=<script>' }]) assert.equal(schluesselAus(ort), null, JSON.stringify(ort));
+});

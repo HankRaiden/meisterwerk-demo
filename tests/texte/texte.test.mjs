@@ -131,3 +131,23 @@ test('Jeder interne Verweis hat ein Ziel', () => {
     }
   }
 });
+
+test('Bestätigungsseite: drei Zustände in einfachen Worten, ohne Werbung, nicht für Suchmaschinen', () => {
+  const roh = seite('bestaetigen.html');
+  assert.match(roh, /<meta name="robots" content="noindex">/);
+  assert.match(roh, /<title>E-Mail-Adresse bestätigen · Meisterwerk<\/title>/);
+  assert.match(roh, /<script type="module" src="\/js\/bestaetigen\.js"><\/script>/);
+  const text = ohneMarkup(roh);
+  for (const teil of ['Bitte bestätigen Sie Ihre E-Mail-Adresse.', 'E-Mail-Adresse bestätigen', 'Danke. Ihre E-Mail-Adresse ist bestätigt.', 'Dieser Link gilt nicht.',
+    'Das hat gerade nicht geklappt.', 'jederzeit widerrufen', 'Diese Seite braucht JavaScript.']) assert.ok(text.includes(teil), teil);
+  // Jeder Zustand ist zu Beginn verborgen; das Skript zeigt genau einen.
+  assert.equal((roh.match(/<section data-zustand="(frage|danke|unbekannt)" hidden>/g) || []).length, 3);
+  assert.equal(/Angebot|Paket|Exit-Score|kostenlos|garantier/i.test(text), false);
+  assert.equal(lies('web/sitemap.xml').includes('bestaetigen'), false);
+});
+
+test('Datenschutz nennt die Bestätigungs-Mail', () => {
+  const datenschutz = ohneMarkup(seite('datenschutz.html'));
+  for (const teil of ['eine E-Mail mit der Bitte, Ihre Adresse zu bestätigen', 'Diese E-Mail enthält keine Werbung', 'Erst nach Ihrer Bestätigung schreibe ich Ihnen',
+    'den Zeitpunkt Ihrer Bestätigung', 'So kann ich Ihre Einwilligung belegen', 'Ohne Ihre Bestätigung schreibe ich Ihnen nicht']) assert.ok(datenschutz.includes(teil), teil);
+});
