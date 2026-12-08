@@ -55,6 +55,9 @@
 .lp-einwilligung { max-inline-size: 58ch; font-size: 13px; line-height: 1.45; color: var(--text-leise); }
 .lp-falle { display: none; }
 .lp-zugang-offen { display: grid; gap: var(--space-2); justify-items: start; }
+/* Formular oder direkter Weg: Das entscheidet sich vor dem ersten Zeichnen (landing-frueh.js),
+   landing.js bestätigt es. Ohne Skript bleibt das Formular stehen. */
+html[data-zugang="offen"] form[data-zugang], html:not([data-zugang="offen"]) [data-zugang-offen] { display: none; }
 .lp-zugang-offen .btn { min-height: 52px; min-width: 168px; padding-inline: var(--space-6); font-size: 17px; }
 
 /* Formel-Figur: eine Werkzeichnung, die sich aufbaut. Erst die Achsen, dann die Mitte,

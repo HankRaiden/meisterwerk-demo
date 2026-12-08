@@ -140,6 +140,7 @@ export async function pruefe(t) {
   await t.setzeZugang(true);
   await farbschema(t);
   await kennzahlen(t);
+  await fruehesBild(t);
 }
 
 // Sechs Kennzahlen in fünf Schritten: Schritt 1 steht einmal da und trägt seine zwei Kennzahlen.
@@ -233,4 +234,26 @@ async function farbschema(t) {
   assert.equal(await schema(), 'hell');
   await t.geraetDunkel(false);
   await t.leereSpeicher();
+}
+
+// Wer schon Zugang hat, sieht den direkten Weg von Anfang an, nicht erst wenn landing.js gelaufen ist.
+// Sonst rutscht am Handy alles unter dem Formular 180 Pixel nach oben. Hier läuft landing.js gar nicht:
+// Was zu sehen ist, entscheiden allein das frühe Skript und das Stylesheet.
+async function fruehesBild(t) {
+  const sicht = `(() => { const da = e => e.getClientRects().length > 0; return { formulare: [...document.querySelectorAll('form[data-zugang]')].map(da), direkt: [...document.querySelectorAll('[data-zugang-offen]')].map(da) }; })()`;
+  await t.cdp('Network.setBlockedURLs', { urls: ['*/js/landing.js'] });
+  try {
+    await t.setzeZugang(true);
+    await t.oeffne('/', 390, { bereit: false });
+    await t.warteAuf('[data-zugang-offen]');
+    assert.deepEqual(await t.js(sicht), { formulare: [false, false], direkt: [true, true] }, 'mit Zugang: direkter Weg statt Formular');
+    await t.setzeZugang(false); await t.leereSpeicher();
+    await t.oeffne('/', 390, { bereit: false });
+    await t.warteAuf('form[data-zugang]');
+    assert.deepEqual(await t.js(sicht), { formulare: [true, true], direkt: [false, false] }, 'ohne Zugang: Formular');
+  } finally {
+    await t.cdp('Network.setBlockedURLs', { urls: [] });
+    await t.setzeZugang(true);
+    t.leereFehler();
+  }
 }

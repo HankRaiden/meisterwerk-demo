@@ -71,6 +71,8 @@ function richteFormularEin(formular) {
 // Wer schon Zugang hat, bekommt den direkten Weg statt des Formulars.
 function zeigeStand() {
   const offen = hatZugang(ablage);
+  // Das frühe Skript hat nur grob geschaut; hier gilt die gründliche Prüfung.
+  if (offen) document.documentElement.dataset.zugang = 'offen'; else delete document.documentElement.dataset.zugang;
   for (const formular of document.querySelectorAll('form[data-zugang]')) formular.hidden = offen;
   for (const block of document.querySelectorAll('[data-zugang-offen]')) block.hidden = !offen;
   const kopf = document.querySelector('[data-kopf-start]');
