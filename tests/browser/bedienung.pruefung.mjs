@@ -100,4 +100,32 @@ export async function pruefe(t) {
   assert.deepEqual(await t.js(laeuft), []);
   assert.equal(await t.js(`getComputedStyle(document.querySelector('.formel-figur')).opacity`), '1');
   await t.setzeZugang(true);
+
+  // Die Sicht lässt sich mit den Pfeiltasten durchgehen: Der Fokus bleibt im Schalter, auch wenn die Seite wechselt.
+  await t.bewegung(false);
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/cockpit');
+  const sicht = () => t.js(`JSON.stringify([document.querySelector('.sicht-schalter input:checked').value, document.activeElement.closest('.sicht-schalter') ? document.activeElement.value : document.activeElement.tagName])`);
+  await t.js(`document.querySelector('.sicht-schalter input:checked').focus()`);
+  for (const erwartet of ['team', 'kaeufer', 'inhaber']) {
+    await t.taste('ArrowRight');
+    await t.warteBis(`document.querySelector('.sicht-schalter input:checked').value === '${erwartet}' && !!document.querySelector('main h1')`);
+    await t.warte(150);
+    assert.equal(await sicht(), JSON.stringify([erwartet, erwartet]));
+  }
+  // Ein Wechsel der Seite über einen Verweis setzt den Fokus weiter auf die Überschrift.
+  await t.js(`document.querySelector('main a[href="#/aktionsplan"]').focus()`);
+  await t.klick('main a[href="#/aktionsplan"]');
+  await t.warteBis(`location.hash === '#/aktionsplan' && document.activeElement === document.querySelector('main h1')`);
+
+  // Menü am Handy: Vorleseprogramme erfahren, ob es offen ist und dass es ein Dialog ist.
+  await t.oeffne('/demo#/cockpit', 390);
+  const menue = () => t.js(`JSON.stringify([document.querySelector('.fussleiste [data-aktion="mehr"]').getAttribute('aria-expanded'), document.getElementById('leiste').getAttribute('role'), document.getElementById('leiste').getAttribute('aria-modal')])`);
+  assert.equal(await menue(), JSON.stringify(['false', null, null]));
+  await t.klick('.fussleiste [data-aktion="mehr"]');
+  await t.warteBis(`document.getElementById('leiste').hasAttribute('data-offen')`);
+  assert.equal(await menue(), JSON.stringify(['true', 'dialog', 'true']));
+  await t.klick('.leiste-zu');
+  await t.warteBis(`!document.getElementById('leiste').hasAttribute('data-offen')`);
+  assert.equal(await menue(), JSON.stringify(['false', null, null]));
 }

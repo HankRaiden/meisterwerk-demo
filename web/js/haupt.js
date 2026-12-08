@@ -123,7 +123,10 @@ async function starte() {
     if (!erstesMal) {
       window.scrollTo(0, 0);
       const titel = haupt.querySelector('h1');
-      if (titel) { titel.setAttribute('tabindex', '-1'); titel.focus({ preventScroll: true }); }
+      // Wer die Sicht mit den Pfeiltasten durchgeht, bleibt im Schalter. Sonst geht der Fokus zur Überschrift.
+      // k.sichtGewechselt gilt, bis der Fokus den Schalter verlässt (schale.js).
+      const imSichtSchalter = k.sichtGewechselt && document.activeElement instanceof Element && document.activeElement.closest('.sicht-schalter');
+      if (titel && !imSichtSchalter) { titel.setAttribute('tabindex', '-1'); titel.focus({ preventScroll: true }); }
     }
     tour.zeige();
   }

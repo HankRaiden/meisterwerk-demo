@@ -79,7 +79,7 @@ export function zeichneSchale(el, k) {
       h('div', { class: 'seg sicht-schalter', role: 'radiogroup', 'aria-labelledby': 'sicht-titel' },
         SICHT_NAMEN.map(([wert, name]) => h('label', { class: 'seg-opt', data: { sicht: wert } },
           h('input', { type: 'radio', name: 'sicht', value: wert, onchange: () => {
-            k.speicher.aendere(z => { z.sicht = wert; }); schliesse(); k.geheZu(startroute(wert));
+            k.sichtGewechselt = true; k.speicher.aendere(z => { z.sicht = wert; }); schliesse(); k.geheZu(startroute(wert));
           } }), name)))),
     h('div', { data: { app: true }, class: 'leiste-app' },
       h('div', { class: 'leiste-firma', data: { firma: true } }),
@@ -117,17 +117,25 @@ export function zeichneSchale(el, k) {
 
   fuege(el, leiste, schleier, buehne, fuss, meldung);
 
+  // Nach einem Wechsel der Sicht bleibt der Fokus im Schalter, bis er ihn verlässt (haupt.js).
+  leiste.querySelector('.sicht-schalter').addEventListener('focusout', () => { k.sichtGewechselt = false; });
+
   // Menü am Handy: öffnet die Seitenleiste als Schublade.
   let zurueckZu = null;
   const hinterDemMenue = () => [buehne, fuss, el.querySelector('[data-tourkarte]')].filter(Boolean);
   function schliesse() {
     if (!leiste.hasAttribute('data-offen')) return;
     leiste.removeAttribute('data-offen'); schleier.hidden = true; for (const teil of hinterDemMenue()) teil.inert = false;
+    // Für Vorleseprogramme: Das Menü ist zu und wieder die gewöhnliche Navigation.
+    leiste.removeAttribute('role'); leiste.removeAttribute('aria-modal');
+    for (const knopf of el.querySelectorAll('[data-aktion="mehr"]')) knopf.setAttribute('aria-expanded', 'false');
     if (zurueckZu && zurueckZu.isConnected) zurueckZu.focus();
     zurueckZu = null;
   }
   const oeffne = ausloeser => {
     zurueckZu = ausloeser; leiste.setAttribute('data-offen', ''); schleier.hidden = false; for (const teil of hinterDemMenue()) teil.inert = true;
+    leiste.setAttribute('role', 'dialog'); leiste.setAttribute('aria-modal', 'true');
+    for (const knopf of el.querySelectorAll('[data-aktion="mehr"]')) knopf.setAttribute('aria-expanded', 'true');
     leiste.querySelector('.leiste-zu').focus();
   };
 
@@ -237,7 +245,7 @@ export function aktualisiereSchale(el, k) {
     const aktiv = ziel.nur ? ziel.nur === k.route : (reiter(ort.gruppe) === ziel.gruppe);
     fuege(fuss, h('a', { href: `#/${ziel.route}`, 'aria-current': aktiv ? 'true' : null }, symbol(ziel.symbol), h('span', null, ziel.name)));
   }
-  fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste',
+  fuege(fuss, h('button', { type: 'button', data: { aktion: 'mehr' }, 'aria-controls': 'leiste', 'aria-expanded': el.querySelector('#leiste').hasAttribute('data-offen') ? 'true' : 'false',
     'aria-current': !ort.eintrag ? 'true' : null }, symbol('mehr'), h('span', null, 'Mehr')));
 
   // „Was heißt das?“ nur dort, wo die Wörter erlaubt sind.
