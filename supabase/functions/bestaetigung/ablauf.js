@@ -18,6 +18,20 @@ export function einstellung(umgebung) {
   };
 }
 
+// Merkmale der Anmeldedaten fürs Protokoll. Das Passwort selbst kommt nie hinein.
+export function befund(e) {
+  const art = !e.benutzer ? 'fehlt' : !e.benutzer.includes('@') ? 'ohne @' : /@mailbox\.org$/i.test(e.benutzer) ? 'mailbox.org-Adresse' : 'Adresse einer eigenen Domain';
+  return {
+    host: e.host,
+    port: e.port,
+    benutzerArt: art,
+    benutzerGleichAbsender: !!e.benutzer && e.benutzer.toLowerCase() === e.von.toLowerCase(),
+    absenderGesetzt: !!e.von && e.von !== e.benutzer,
+    passwortLaenge: e.passwort.length,
+    passwortRandLeerzeichen: /^\s|\s$/.test(e.passwort),
+  };
+}
+
 export const eingerichtet = e => !!(e.benutzer && e.passwort && adresseSauber(e.von));
 
 export async function laufe({ umgebung, db, oeffne, jetzt = () => new Date(), kennung = () => crypto.randomUUID() }) {
@@ -57,6 +71,6 @@ export async function laufe({ umgebung, db, oeffne, jetzt = () => new Date(), ke
     await db.zurueck(z.id, !!(r && r.dauerhaft)).catch(() => {});
     fehler += 1;
   }
-  if (!lauf.verbunden) return { ok: false, grund: lauf.grund, code: lauf.code };
+  if (!lauf.verbunden) return { ok: false, grund: lauf.grund, code: lauf.code, ...(lauf.antwort ? { antwort: lauf.antwort } : {}) };
   return { ok: true, gesendet, fehler, ...(lauf.grund ? { abbruch: lauf.grund } : {}) };
 }

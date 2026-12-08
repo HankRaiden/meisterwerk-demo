@@ -113,7 +113,8 @@ export async function sendeAlle(leitung, { gruss = 'localhost', benutzer, passwo
     } else {
       return { verbunden, grund: 'anmeldung', code: 0, ergebnisse };
     }
-    if (a.code !== 235) return { verbunden, grund: 'anmeldung', code: a.code, ergebnisse };
+    // Die Antwort des Servers enthält keine Zugangsdaten und nennt oft die Ursache.
+    if (a.code !== 235) return { verbunden, grund: 'anmeldung', code: a.code, antwort: a.text.replace(/\s+/g, ' ').trim().slice(0, 160), ergebnisse };
     verbunden = true;
 
     const zurueck = async (schritt, code, dauerhaft) => { await sage('RSET'); return { ok: false, schritt, code, dauerhaft }; };

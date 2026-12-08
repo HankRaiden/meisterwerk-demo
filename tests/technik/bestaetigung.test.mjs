@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BETREFF, mailText, baueNachricht, sendeAlle, adresseSauber, kopfwort, b64 } from '../../supabase/functions/bestaetigung/post.js';
-import { laufe, einstellung } from '../../supabase/functions/bestaetigung/ablauf.js';
+import { laufe, einstellung, befund } from '../../supabase/functions/bestaetigung/ablauf.js';
 
 const SCHLUESSEL = 'a'.repeat(64);
 
@@ -92,8 +92,9 @@ test('SMTP: Anmeldung, zwei Nachrichten, eine abgelehnte Adresse', async () => {
 
 test('SMTP: falsches Passwort, nur LOGIN, kein Weg, und ein Server, der schweigt', async () => {
   const n = [{ von: 'ab@firma-beispiel.de', an: 'x@y-beispiel.de', inhalt: 'a' }];
-  const falsch = uebungsserver({ anmeldung: '535 falsch' });
-  assert.deepEqual(await sendeAlle(falsch, { benutzer: 'u', passwort: 'p', nachrichten: n, frist: 500 }), { verbunden: false, grund: 'anmeldung', code: 535, ergebnisse: [] });
+  const falsch = uebungsserver({ anmeldung: '535 5.7.8 Error: authentication failed' });
+  // Die Antwort des Servers kommt mit, damit sich die Ursache erkennen lässt.
+  assert.deepEqual(await sendeAlle(falsch, { benutzer: 'u', passwort: 'p', nachrichten: n, frist: 500 }), { verbunden: false, grund: 'anmeldung', code: 535, antwort: '535 5.7.8 Error: authentication failed', ergebnisse: [] });
   assert.equal(falsch.zu, true);
   assert.equal(falsch.gesagt.some(z => z.startsWith('MAIL FROM')), false);
 
@@ -159,7 +160,7 @@ test('Scheitert Leitung oder Anmeldung, bleibt jede Adresse offen, ohne Fehlvers
   assert.deepEqual(await laufe({ umgebung: umgebung(VOLL), db: d, oeffne: async () => { throw new Error('kein Netz'); } }), { ok: false, grund: 'postausgang' });
   assert.deepEqual(d.merk.zurueck, [['1', false], ['2', false]]);
   d = db(zeilen);
-  assert.deepEqual(await laufe({ umgebung: umgebung(VOLL), db: d, oeffne: async () => uebungsserver({ anmeldung: '535 falsch' }) }), { ok: false, grund: 'anmeldung', code: 535 });
+  assert.deepEqual(await laufe({ umgebung: umgebung(VOLL), db: d, oeffne: async () => uebungsserver({ anmeldung: '535 falsch' }) }), { ok: false, grund: 'anmeldung', code: 535, antwort: '535 falsch' });
   assert.deepEqual(d.merk.zurueck, [['1', false], ['2', false]]);
   // Die Leitung reißt nach der ersten Nachricht ab: die zweite bleibt offen.
   d = db(zeilen);
@@ -168,4 +169,13 @@ test('Scheitert Leitung oder Anmeldung, bleibt jede Adresse offen, ohne Fehlvers
   assert.deepEqual(d.merk.zurueck, [['2', false]]);
   // Die Datenbank antwortet nicht: kein Versand.
   assert.deepEqual(await laufe({ umgebung: umgebung(VOLL), db: { offen: async () => { throw new Error('zu'); }, zurueck: async () => {} }, oeffne: async () => { throw new Error('darf nicht'); } }), { ok: false, grund: 'datenbank' });
+});
+
+test('Befund: nur unbedenkliche Merkmale der Anmeldedaten, nie das Passwort selbst', () => {
+  const b = befund(einstellung(umgebung({ SMTP_BENUTZER: 'name@mailbox.org', SMTP_PASSWORT: ' geheim123', MAIL_ABSENDER: 'kontakt@firma-beispiel.de' })));
+  assert.deepEqual(b, { host: 'smtp.mailbox.org', port: 465, benutzerArt: 'mailbox.org-Adresse', benutzerGleichAbsender: false, absenderGesetzt: true, passwortLaenge: 10, passwortRandLeerzeichen: true });
+  assert.equal(JSON.stringify(b).includes('geheim'), false);
+  assert.equal(befund(einstellung(umgebung({ SMTP_BENUTZER: 'kontakt@firma-beispiel.de', SMTP_PASSWORT: 'x' }))).benutzerArt, 'Adresse einer eigenen Domain');
+  assert.equal(befund(einstellung(umgebung({ SMTP_BENUTZER: 'name', SMTP_PASSWORT: 'x' }))).benutzerArt, 'ohne @');
+  assert.equal(befund(einstellung(umgebung({}))).benutzerArt, 'fehlt');
 });

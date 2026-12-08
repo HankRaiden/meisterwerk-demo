@@ -6,7 +6,7 @@
 //   SMTP_PASSWORT  Passwort des Postfachs
 //   SMTP_HOST      nur, wenn es nicht smtp.mailbox.org ist
 //   MAIL_ABSENDER  nur, wenn der Absender vom Anmeldenamen abweicht
-import { laufe, einstellung, eingerichtet } from './ablauf.js';
+import { laufe, einstellung, eingerichtet, befund } from './ablauf.js';
 
 const umgebung = (name: string) => Deno.env.get(name);
 const kopf = { 'Content-Type': 'application/json' };
@@ -71,10 +71,42 @@ async function probe() {
   return { ok: false, grund: 'nicht-eingerichtet', datenbank, postausgang };
 }
 
+// Fehlersuche ohne Anmeldung: schreibt Merkmale der Zugangsdaten und die
+// Anmeldewege des Servers ins Protokoll. Nach außen geht nur „ok“.
+async function diagnose() {
+  const e = einstellung(umgebung);
+  const ergebnis: Record<string, unknown> = { diagnose: befund(e) };
+  try {
+    const leitung = await oeffne(e.host, e.port);
+    let puffer = '';
+    const warte = async (fertig: (p: string) => boolean) => {
+      const ende = Date.now() + 8000;
+      while (!fertig(puffer) && Date.now() < ende) {
+        const stueck = await Promise.race([leitung.lies(), new Promise<null>(f => setTimeout(() => f(null), 8000))]);
+        if (stueck === null) break;
+        puffer += stueck;
+      }
+    };
+    await warte(p => /^\d{3} /m.test(p));
+    ergebnis.gruss = puffer.slice(0, 3);
+    puffer = '';
+    await leitung.schreibe('EHLO meisterwerk\r\n');
+    await warte(p => /^250 /m.test(p));
+    ergebnis.anmeldewege = (puffer.split('\r\n').find(z => /^250[ -]AUTH /i.test(z)) || '').slice(9);
+    try { await leitung.schreibe('QUIT\r\n'); } catch { /* egal */ }
+    leitung.schliesse();
+  } catch {
+    ergebnis.leitung = 'nicht erreichbar';
+  }
+  console.log(JSON.stringify(ergebnis));
+  return { ok: true, diagnose: 'im Protokoll' };
+}
+
 Deno.serve(async (anfrage: Request) => {
   if (anfrage.method !== 'POST') return new Response(JSON.stringify({ ok: false, grund: 'methode' }), { status: 405, headers: kopf });
-  let wunsch: { probe?: boolean } = {};
+  let wunsch: { probe?: boolean; diagnose?: boolean } = {};
   try { wunsch = await anfrage.json(); } catch { /* leerer Aufruf */ }
+  if (wunsch && wunsch.diagnose === true) return new Response(JSON.stringify(await diagnose()), { headers: kopf });
   const ergebnis = wunsch && wunsch.probe === true && !eingerichtet(einstellung(umgebung))
     ? await probe()
     : await laufe({ umgebung, db, oeffne });
