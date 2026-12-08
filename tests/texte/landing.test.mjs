@@ -31,6 +31,9 @@ test('Der Kopf sagt sofort, was die Demo zeigt und was zu tun ist', () => {
   assert.ok(vorspann.indexOf('kein Angebot') < vorspann.indexOf('nicht verkaufsreif') && vorspann.indexOf('nicht verkaufsreif') < vorspann.indexOf('Meisterwerk-Formel'));
   assert.ok(vorspann.length <= 190, `${vorspann.length} Zeichen`);
   assert.ok(vorspann.split(/(?<=[.!?])\s+/).every(satz => satz.split(' ').length <= 12), 'kurze Sätze');
+  // Jeder Satz steht in einem eigenen Teil, damit er auf einer neuen Zeile beginnt.
+  const teile = [.../class="lp-vorspann"[^>]*>([\s\S]*?)<\/p>/.exec(held)[1].matchAll(/<span>([^<]*)<\/span>/g)].map(m => m[1].trim());
+  assert.deepEqual(teile, vorspann.split(/(?<=[.!?])\s+/));
   // Entscheidung vom 8. Dezember 2026: Im Kopf steht nur das Nötigste. Titel, Vorspann, ein Feld, ein Knopf, die Einwilligung.
   const spalte = held.slice(held.indexOf('lp-held-text'), held.indexOf('lp-held-figur')).replace(/<noscript>[\s\S]*?<\/noscript>/, '');
   for (const weg of ['data-methode', 'data-aufruf', 'data-nutzen', 'lp-zweitweg', 'data-zugang-hinweis', '<ul', 'Built to Sell']) assert.equal(spalte.includes(weg), false, weg);

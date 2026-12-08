@@ -30,7 +30,9 @@
 .lp-held-text > * { min-width: 0; }
 .lp-held h1 { font-size: clamp(38px, 1.5rem + 2.9vw, 64px); line-height: 1; letter-spacing: -0.015em; }
 .lp-held h1 span { display: block; text-wrap: balance; }
-.lp-vorspann { max-inline-size: 52ch; font-size: clamp(17px, 1rem + 0.35vw, 20px); line-height: 1.5; }
+.lp-vorspann { max-inline-size: 60ch; font-size: clamp(17px, 1rem + 0.35vw, 20px); line-height: 1.5; }
+/* Jeder Satz beginnt auf einer eigenen Zeile. Bricht er um, rücken die Folgezeilen ein: Vorn steht nur ein Satzanfang. */
+.lp-vorspann > span { display: block; text-wrap: pretty; padding-inline-start: 0.75em; text-indent: -0.75em; }
 .lp-zweitweg { font-size: 15px; color: var(--text-leise); }
 .lp-einwilligung a { text-underline-offset: 3px; }
 

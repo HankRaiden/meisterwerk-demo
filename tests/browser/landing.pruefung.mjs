@@ -25,6 +25,33 @@ export async function pruefe(t) {
   const erstesBild = await t.js(`['h1', '${FORM} button[type="submit"]', '${FORM} [data-einwilligung]'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().bottom + scrollY))`);
   assert.ok(erstesBild.every(unten => unten <= 900), `Kopf reicht über das erste Bild: ${erstesBild}`);
 
+  // Vorspann (Wunsch vom 8. Dezember 2026): Jeder der drei Sätze beginnt auf einer eigenen Zeile.
+  for (const breite of [1440, 1280, 1024, 768, 390, 360]) {
+    await t.oeffne('/', breite);
+    const saetze = await t.js(`(() => {
+      const p = document.querySelector('.lp-vorspann');
+      const links = Math.round(p.getBoundingClientRect().left);
+      return [...p.querySelectorAll(':scope > span')].map(s => {
+        const r = document.createRange(); r.selectNodeContents(s);
+        const teile = [...r.getClientRects()].filter(x => x.width > 0);
+        const erste = Math.round(teile[0].top);
+        const folge = teile.filter(x => Math.round(x.top) > erste).map(x => Math.round(x.left) - links);
+        return { satz: s.textContent.trim(), einzug: folge.length ? Math.min(...folge) : null, linksBuendig: Math.abs(Math.round(teile[0].left) - links) <= 1, oben: Math.round(teile[0].top), zeilen: new Set(teile.map(x => Math.round(x.top))).size };
+      });
+    })()`);
+    assert.deepEqual(saetze.map(s => s.satz), ['Viele Inhaber bekommen kein Angebot oder nur ein niedriges.', 'Der Grund: Ihr Unternehmen ist nicht verkaufsreif.', 'Die Meisterwerk-Formel ändert das, in fünf Schritten.'], `${breite}`);
+    assert.ok(saetze.every(s => s.linksBuendig), `${breite}: Ein Satz beginnt mitten in der Zeile`);
+    assert.ok(saetze[0].oben < saetze[1].oben && saetze[1].oben < saetze[2].oben, `${breite}: Sätze stehen nicht untereinander`);
+    // Am Rechner passt jeder Satz in genau eine Zeile.
+    if (breite >= 1280) assert.ok(saetze.every(s => s.zeilen === 1), `${breite}: Zeilen je Satz ${saetze.map(s => s.zeilen)}`);
+    // Bricht ein Satz um (Tablet, Handy), rücken seine Folgezeilen ein: Vorn steht nur ein Satzanfang. Das kostet keine Höhe.
+    const umbrochen = saetze.filter(s => s.einzug !== null);
+    if (breite < 1024) assert.ok(umbrochen.length > 0, `${breite}: Kein Satz bricht um, die Prüfung greift nicht`);
+    assert.ok(umbrochen.every(s => s.einzug >= 8), `${breite}: Einzug der Folgezeilen ${umbrochen.map(s => s.einzug)}`);
+    assert.equal(await t.js(`document.documentElement.scrollWidth <= innerWidth`), true, `${breite}: seitlich verschiebbar`);
+  }
+  await t.oeffne('/', 1280);
+
   // Alle Abschnitte sind da.
   for (const id of ['problem', 'formel', 'bekommen', 'ohne-verkauf', 'pakete', 'einordnung', 'kontakt']) assert.equal(await t.gibtEs(`section#${id}`), true, id);
   assert.equal(await t.js(`document.querySelectorAll('#formel [data-schritt]').length`), 5);
