@@ -39,9 +39,11 @@ test('Keine Garantiesprache in Daten, Ansichten und Seiten', () => {
 
 test('Impressum vollständig', () => {
   const impressum = ohneMarkup(seite('impressum.html'));
-  for (const teil of ['Holanda Group', 'Felipe Medeiros Holanda', 'Chemnitzer Str. 76G', '12621 Berlin', '+49 30 75670336', 'info@felipe-holanda.com', '33/438/01218']) {
+  for (const teil of ['Holanda Group', 'Felipe Medeiros Holanda', 'Chemnitzer Str. 76G', '12621 Berlin', '+49 30 75670336', 'info@felipe-holanda.com', 'Verantwortlich für den Inhalt']) {
     assert.ok(impressum.includes(teil), teil);
   }
+  // Entscheidung vom 8. Dezember 2026: Die Steuernummer steht nicht öffentlich. Pflicht wäre nur eine USt-IdNr.
+  assert.equal(/Steuernummer|\d{2}\/\d{3}\/\d{5}/.test(impressum), false);
 });
 
 test('Datenschutz nennt, was die Demo tut', () => {
@@ -72,6 +74,7 @@ test('Datenschutz nach der Prüfung vom 8. Dezember 2026', () => {
   // Jede Verarbeitung nennt ihre Rechtsgrundlage, auch die Zählung und die Post.
   assert.match(abschnitt('Zählung der Demo-Starts'), /Art\. 6 Abs\. 1 Buchstabe f DSGVO/);
   assert.match(abschnitt('Wenn Sie mir schreiben oder anrufen'), /Art\. 6 Abs\. 1 Buchstabe [bf] DSGVO/);
+  assert.match(abschnitt('Wenn Sie mir schreiben oder anrufen'), /E-Mail-Anbieter in Deutschland/);
   // Das Widerspruchsrecht steht getrennt von den anderen Rechten (Art. 21 Abs. 4 DSGVO).
   assert.match(abschnitt('Ihr Widerspruchsrecht'), /Art\. 21 DSGVO/);
   assert.match(abschnitt('Ihr Widerspruchsrecht'), /Werbung/);
