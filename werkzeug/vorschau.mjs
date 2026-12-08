@@ -33,7 +33,7 @@ try {
   await t.js(`(() => {
     const blatt = [...document.styleSheets].find(b => b.href && b.href.endsWith('/css/landing.css'));
     for (const regel of [
-      '.lp-nav, .lp-kopf .btn, .lp-zugang, .lp-zugang-offen, .lp-zweitweg { display: none !important; }',
+      '.lp-nav, .lp-kopf .btn, .lp-zugang, .lp-zugang-offen, .lp-zweitweg, .lp-nutzen { display: none !important; }',
       '.lp-held { display: grid; align-items: center; height: 569px; padding-block: 0; }',
       '.lp-held h1 { font-size: 72px; }',
       '.lp-vorspann { font-size: 21px; }',
