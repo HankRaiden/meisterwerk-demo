@@ -30,17 +30,23 @@ test('Der Kopf sagt sofort, was die Demo zeigt und was zu tun ist', () => {
   for (const teil of ['kein Angebot', 'nicht verkaufsreif', 'Meisterwerk-Formel', 'fünf Schritten']) assert.ok(vorspann.includes(teil), teil);
   assert.ok(vorspann.indexOf('kein Angebot') < vorspann.indexOf('nicht verkaufsreif') && vorspann.indexOf('nicht verkaufsreif') < vorspann.indexOf('Meisterwerk-Formel'));
   assert.ok(vorspann.length <= 190, `${vorspann.length} Zeichen`);
-  const methode = klar(/data-methode[^>]*>([\s\S]*?)<\/p>/.exec(held)[1]);
-  assert.match(methode, /Built to Sell/); assert.match(methode, /John Warrillow/); assert.match(methode, /Software/);
   assert.ok(vorspann.split(/(?<=[.!?])\s+/).every(satz => satz.split(' ').length <= 12), 'kurze Sätze');
-  const aufruf = klar(/data-aufruf[^>]*>([\s\S]*?)<\/p>/.exec(held)[1]);
-  assert.match(aufruf, /Demo/);
-  assert.match(aufruf, /E-Mail-Adresse genügt/);
-  const nutzen = /data-nutzen[\s\S]*?<\/ul>/.exec(held)[0].match(/<li[^>]*>[\s\S]*?<\/li>/g).map(klar);
-  assert.equal(nutzen.length, 3);
-  for (const punkt of nutzen) assert.ok(punkt.length <= 40, punkt);
-  // Reihenfolge im Kopf: Nutzen, dann der Weg dorthin, dann der Aufruf mit Knopf.
-  assert.ok(held.indexOf('<h1') < held.indexOf('lp-vorspann') && held.indexOf('lp-vorspann') < held.indexOf('data-aufruf') && held.indexOf('data-aufruf') < held.indexOf('type="submit"'));
+  // Entscheidung vom 8. Dezember 2026: Im Kopf steht nur das Nötigste. Titel, Vorspann, ein Feld, ein Knopf, die Einwilligung.
+  const spalte = held.slice(held.indexOf('lp-held-text'), held.indexOf('lp-held-figur')).replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+  for (const weg of ['data-methode', 'data-aufruf', 'data-nutzen', 'lp-zweitweg', 'data-zugang-hinweis', '<ul', 'Built to Sell']) assert.equal(spalte.includes(weg), false, weg);
+  assert.equal(klar(/<label for="email-oben">([\s\S]*?)<\/label>/.exec(spalte)[1]), 'Ihre E-Mail-Adresse öffnet die Demo');
+  assert.equal(klar(/data-einwilligung[^>]*>([\s\S]*?)<\/p>/.exec(spalte)[1]),
+    'Mit dem Klick willigen Sie ein, dass wir Sie per E-Mail zur Demo und zu Meisterwerk ansprechen dürfen. Sie können das jederzeit widerrufen. Datenschutz');
+  // Sichtbar sind für einen neuen Besucher höchstens sechs Textstücke.
+  const sichtbar = spalte.replace(/<div class="lp-falle"[\s\S]*?<\/div>/, '').replace(/<div class="lp-zugang-offen"[\s\S]*?<\/div>/, '').replace(/<p class="feldfehler"[^>]*><\/p>/, '');
+  const woerter = klar(sichtbar.slice(sichtbar.indexOf('>') + 1)).split(' ').length;
+  assert.ok(woerter <= 75, `${woerter} Wörter im Kopf`);
+  // Reihenfolge im Kopf: Titel, Vorspann, Feld, Knopf, Einwilligung.
+  const stelle = teil => held.indexOf(teil);
+  assert.ok(stelle('<h1') < stelle('lp-vorspann') && stelle('lp-vorspann') < stelle('for="email-oben"') && stelle('for="email-oben"') < stelle('type="submit"') && stelle('type="submit"') < stelle('data-einwilligung'));
+  // Die Methode bleibt genannt, weiter unten in ihrem eigenen Abschnitt.
+  const methode = /<section[^>]*id="methode"[\s\S]*?<\/section>/.exec(html)[0];
+  assert.match(methode, /Built to Sell/); assert.match(methode, /John Warrillow/);
 });
 
 test('Die Formel steht in fünf Schritten da, im Wortlaut der Demo', () => {
@@ -184,9 +190,10 @@ test('Der Abschnitt zur Demo sagt, was den Besucher erwartet', () => {
   assert.match(abschnitt('kontakt'), /Im ersten Gespräch klären wir, wo Sie stehen und welcher Schritt zuerst kommt\./);
 });
 
-test('Beide Formulare zur Demo beschriften das Feld gleich', () => {
+test('Die Formulare zur Demo beschriften das Feld: oben mit dem Grund, unten knapp', () => {
+  // Oben ersetzt die Beschriftung jeden weiteren Satz im Kopf. Unten steht das Formular unter seiner eigenen Überschrift.
   const schilder = [...html.matchAll(/<label for="email-(?:oben|unten)">([^<]*)<\/label>/g)].map(m => m[1]);
-  assert.deepEqual(schilder, ['E-Mail-Adresse', 'E-Mail-Adresse']);
+  assert.deepEqual(schilder, ['Ihre E-Mail-Adresse öffnet die Demo', 'E-Mail-Adresse']);
 });
 
 test('Die drei Pakete sind gerahmt wie in der Demo: mit Passmarken an den Ecken', () => {

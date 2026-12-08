@@ -15,9 +15,14 @@ export async function pruefe(t) {
   assert.equal(await t.text('h1'), 'Verkaufen Sie Ihr Unternehmen zu einem fairen Preis. Und mit Stolz.');
   assert.match(await t.text('[data-claim]'), /Vom Lebenswerk zum Meisterwerk/);
   await t.warteBis(`document.activeElement === document.querySelector('${FELD}')`);
-  assert.equal(await t.sichtbar('[data-zugang-hinweis]'), true, 'Hinweis, warum man hier gelandet ist');
-  // Nutzen, Aufruf und Knopf stehen am Rechner im ersten Bild.
-  const erstesBild = await t.js(`['h1', '[data-aufruf]', '${FORM} button[type="submit"]', '[data-nutzen]'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().bottom + scrollY))`);
+  // Warum man hier gelandet ist, sagt die Beschriftung des Feldes.
+  assert.equal(await t.text(`${FORM} label[for="email-oben"]`), 'Ihre E-Mail-Adresse öffnet die Demo');
+  assert.equal(await t.sichtbar(`${FORM} label[for="email-oben"]`), true);
+  // Im Kopf steht nur das Nötigste: Titel, Vorspann, Feld, Knopf, Einwilligung.
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('.lp-held-text > *')].filter(e => e.getClientRects().length).map(e => e.tagName + (e.className ? '.' + e.className.split(' ')[0] : ''))`), ['P.vorzeile', 'H1', 'P.lp-vorspann', 'FORM.lp-zugang']);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('${FORM} > *')].filter(e => e.getClientRects().length).map(e => e.className.split(' ')[0])`), ['field', 'lp-einwilligung']);
+  // Titel, Knopf und Einwilligung stehen am Rechner im ersten Bild.
+  const erstesBild = await t.js(`['h1', '${FORM} button[type="submit"]', '${FORM} [data-einwilligung]'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().bottom + scrollY))`);
   assert.ok(erstesBild.every(unten => unten <= 900), `Kopf reicht über das erste Bild: ${erstesBild}`);
 
   // Alle Abschnitte sind da.
@@ -87,7 +92,7 @@ export async function pruefe(t) {
   assert.equal(await t.sichtbar(FORM), false);
   assert.equal(await t.sichtbar('[data-zugang-offen]'), true);
   assert.equal(await t.js(`document.querySelector('[data-zugang-offen] a.btn-primary').getAttribute('href')`), '/demo');
-  assert.equal(await t.sichtbar('[data-zugang-hinweis]'), false);
+  assert.deepEqual(await t.js(`[...document.querySelectorAll('.lp-held-text > *')].filter(e => e.getClientRects().length).map(e => e.tagName + (e.className ? '.' + e.className.split(' ')[0] : ''))`), ['P.vorzeile', 'H1', 'P.lp-vorspann', 'DIV.lp-zugang-offen']);
 
   // Mit Bewegung: Der Übergang dauert höchstens 1,2 Sekunden.
   await t.js(`sessionStorage.clear()`);
@@ -131,7 +136,7 @@ export async function pruefe(t) {
     assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true, `Überlauf bei ${breite}`);
     const knopf = await t.js(`(() => { const r = document.querySelector('${FORM} button[type="submit"]').getBoundingClientRect(); return { unten: r.bottom, hoehe: r.height }; })()`);
     assert.ok(knopf.unten <= 844, `„Demo starten“ liegt bei ${breite} unter dem ersten Bild (${Math.round(knopf.unten)})`);
-    assert.equal(await t.sichtbar('[data-aufruf]'), true);
+    assert.equal(await t.sichtbar(`${FORM} label[for="email-oben"]`), true);
     assert.ok(knopf.hoehe >= 44);
     assert.equal(await t.js(`parseFloat(getComputedStyle(document.querySelector('${FELD}')).fontSize) >= 16`), true);
     const klein = await t.js(`[...document.querySelectorAll('a.btn, button, .lp-nav a, .lp-fuss a')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim())`);

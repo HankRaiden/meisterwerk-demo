@@ -27,9 +27,9 @@ export async function pruefe(t) {
       await t.oeffne('/', b); await groesse(b, h); await t.warte(150);
       const knopf = await t.js(kasten('#demo-starten button[type="submit"]'));
       assert.ok(knopf && knopf.unten <= h, `${b} × ${h}: Knopf endet bei ${knopf && Math.round(knopf.unten)}`);
-      // Die Zeile zur Methode bleibt im Kopf, am Handy unter dem Formular.
-      const methode = await t.js(kasten('[data-methode]'));
-      assert.ok(methode && methode.oben >= knopf.unten, 'Methode steht am Handy unter dem Knopf');
+      // Auch die Einwilligung steht noch im ersten Bildschirm.
+      const einwilligung = await t.js(kasten('#demo-starten [data-einwilligung]'));
+      assert.ok(einwilligung && einwilligung.unten <= h, `${b} × ${h}: Einwilligung endet bei ${einwilligung && Math.round(einwilligung.unten)}`);
     }
     // Tablet hoch: Die Formel-Figur steht neben dem Text, nicht darunter.
     for (const b of [768, 820]) {

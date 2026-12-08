@@ -62,8 +62,19 @@ async function figur(t) {
   assert.equal(await t.js(`document.querySelector('[data-figur-knopf]').hidden`), false);
   await t.bewegung(true);
 
-  // Handy: Die Grafik liegt unter dem Formular. Sie baut sich erst auf, wenn sie in den Blick kommt.
+  // Handy: Der Kopf ist kurz, die Grafik beginnt schon im ersten Bildschirm und baut sich von selbst auf.
   await t.oeffne('/', 390);
+  await t.warteBis(`!document.querySelector('${HELD}').hasAttribute('data-wartet')`);
+  // Beim Aufbau ragt kein Feld seitlich aus dem Bildschirm, auch nicht für einen Augenblick.
+  let rechts = 0;
+  for (let i = 0; i < 30; i++) { rechts = Math.max(rechts, await t.js(`Math.max(...[...document.querySelectorAll('${HELD} .ff-teil')].map(e => e.getBoundingClientRect().right))`)); await t.warte(80); }
+  assert.ok(rechts <= 390, `ein Feld ragt beim Aufbau bis ${Math.round(rechts)} von 390`);
+  assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+  // Kleiner Bildschirm: Die Grafik liegt unter dem Formular. Sie baut sich erst auf, wenn sie in den Blick kommt.
+  await t.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 520, deviceScaleFactor: 1, mobile: true });
+  await t.cdp('Page.reload');
+  await t.warte(400);
+  await t.warteAuf('html[data-bereit]');
   assert.equal(await t.js(`document.querySelector('${HELD}').hasAttribute('data-wartet')`), true);
   await t.js(`document.querySelector('${HELD}').scrollIntoView({ block: 'center' })`);
   await t.warteBis(`!document.querySelector('${HELD}').hasAttribute('data-wartet')`);

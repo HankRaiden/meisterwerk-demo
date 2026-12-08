@@ -81,20 +81,18 @@ function zeigeStand() {
 }
 
 // Der Sprung zum Formular setzt den Fokus ins Feld.
-function folgeAnker(vonAussen) {
+function folgeAnker() {
   const formular = /^#demo-starten(-unten)?$/.test(window.location.hash) ? document.querySelector(window.location.hash) : null;
   if (!formular || formular.hidden) return;
-  const hinweis = formular.querySelector('[data-zugang-hinweis]');
-  if (hinweis && vonAussen) hinweis.hidden = false;
   formular.querySelector('input[name="email"]').focus();
 }
 
 for (const formular of document.querySelectorAll('form[data-zugang]')) richteFormularEin(formular);
 zeigeStand();
 // Erst nach dem Laden: Der Browser springt selbst zum Anker und nähme den Fokus sonst wieder weg.
-const nachDemLaden = () => window.requestAnimationFrame(() => folgeAnker(true));
+const nachDemLaden = () => window.requestAnimationFrame(() => folgeAnker());
 if (document.readyState === 'complete') nachDemLaden(); else window.addEventListener('load', nachDemLaden, { once: true });
-window.addEventListener('hashchange', () => folgeAnker(false));
+window.addEventListener('hashchange', () => folgeAnker());
 window.addEventListener('pageshow', ereignis => { if (ereignis.persisted) zeigeStand(); });
 reicheNach(ablage, verbindung.sendeZugang);
 

@@ -27,31 +27,23 @@
 .lp-held { padding-block: clamp(28px, 6vw, 88px) var(--lp-raum); border-bottom: 1px solid var(--linie); }
 .lp-held-raster { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 33vw, 440px); gap: clamp(32px, 5vw, 64px); align-items: center; }
 .lp-held-text { display: grid; gap: var(--space-6); justify-items: start; }
-.lp-held-text > .lp-zweitweg { margin-top: calc(var(--space-2) * -1); }
 .lp-held-text > * { min-width: 0; }
 .lp-held h1 { font-size: clamp(38px, 1.5rem + 2.9vw, 64px); line-height: 1; letter-spacing: -0.015em; }
 .lp-held h1 span { display: block; text-wrap: balance; }
 .lp-vorspann { max-inline-size: 52ch; font-size: clamp(17px, 1rem + 0.35vw, 20px); line-height: 1.5; }
-.lp-methode-zeile { max-inline-size: 52ch; padding-left: var(--space-3); border-left: 2px solid var(--akzent-flaeche); font-size: 15px; line-height: 1.45; font-weight: 500; }
 .lp-zweitweg { font-size: 15px; color: var(--text-leise); }
-.lp-zweitweg a, .lp-einwilligung a { text-underline-offset: 3px; }
-.lp-zweitweg a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.lp-einwilligung a { text-underline-offset: 3px; }
 
 /* Zugang */
 .lp-zugang { display: grid; gap: var(--space-2); width: min(100%, 520px); }
 .lp-zugang .field { display: grid; gap: 6px; }
+/* Im Kopf ist die Beschriftung der einzige Satz zum Feld. Sie darf nicht leise sein. */
+.lp-held .lp-zugang .field > label { font-size: 16px; font-weight: 500; color: var(--text); }
 .lp-zugang-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
 .lp-zugang .input { width: 100%; min-height: 52px; padding-inline: var(--space-4); }
 .lp-zugang .btn { min-height: 52px; min-width: 168px; padding-inline: var(--space-6); font-size: 17px; }
 .lp-zugang .btn[aria-busy="true"] { cursor: progress; }
 .lp-zugang .input[aria-invalid="true"] { border-color: var(--warnung); }
-.lp-aufruf { font-family: var(--font-heading); font-weight: 600; font-size: clamp(20px, 1rem + 0.5vw, 24px); line-height: 1.2; }
-.lp-nutzen { display: grid; gap: var(--space-2); font-size: 15px; }
-.lp-nutzen p { color: var(--text-leise); }
-.lp-nutzen ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
-.lp-nutzen li { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 500; }
-.lp-nutzen li::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--akzent-flaeche); }
-.lp-zugang-hinweis { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--akzent-flaeche); background: var(--akzent-toenung); font-size: 15px; }
 .lp-einwilligung { max-inline-size: 58ch; font-size: 13px; line-height: 1.45; color: var(--text-leise); }
 .lp-falle { display: none; }
 .lp-zugang-offen { display: grid; gap: var(--space-2); justify-items: start; }
@@ -84,10 +76,12 @@ html[data-zugang="offen"] form[data-zugang], html:not([data-zugang="offen"]) [da
 /* Die fünf Teile. Nach rechts steigt der Wert: Die rechten Felder sind kräftiger getönt. */
 .ff-teil { cursor: pointer; text-decoration: none; outline-offset: 3px; animation: ff-andocken 0.7s var(--kurve) both; }
 .ff-teil-1 { transform-box: fill-box; transform-origin: center; animation-name: ff-mitte; animation-delay: 0.5s; }
-.ff-teil-2 { --von-x: 26px; --von-y: 26px; animation-delay: 0.95s; }
-.ff-teil-3 { --von-x: 26px; --von-y: -26px; animation-delay: 1.15s; }
-.ff-teil-4 { --von-x: -26px; --von-y: 26px; animation-delay: 1.35s; }
-.ff-teil-5 { --von-x: -26px; --von-y: -26px; animation-delay: 1.55s; }
+/* --ff-weg: so weit fliegen die Felder heran. Am Handy kürzer, damit keines über den Rand ragt. */
+.formel-figur { --ff-weg: 26px; }
+.ff-teil-2 { --von-x: var(--ff-weg); --von-y: var(--ff-weg); animation-delay: 0.95s; }
+.ff-teil-3 { --von-x: var(--ff-weg); --von-y: calc(var(--ff-weg) * -1); animation-delay: 1.15s; }
+.ff-teil-4 { --von-x: calc(var(--ff-weg) * -1); --von-y: var(--ff-weg); animation-delay: 1.35s; }
+.ff-teil-5 { --von-x: calc(var(--ff-weg) * -1); --von-y: calc(var(--ff-weg) * -1); animation-delay: 1.55s; }
 .ff-form { transition: fill 0.3s ease-out, stroke 0.3s ease-out; }
 .ff-teil .ff-form { fill: color-mix(in srgb, var(--akzent-flaeche) 9%, var(--color-bg)); }
 .ff-teil-2 .ff-form, .ff-teil-3 .ff-form { fill: color-mix(in srgb, var(--akzent-flaeche) 22%, var(--color-bg)); }
@@ -267,11 +261,7 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
 }
 @media (max-width: 699.98px) {
   .lp-held-text { gap: var(--space-4); }
-  /* Am Handy kommt der Knopf zur Demo vor der Herkunft der Methode: Er soll ohne Rollen zu sehen sein. */
-  .lp-held-text > .vorzeile, .lp-held-text > h1, .lp-vorspann { order: -3; }
-  .lp-zugang, .lp-zugang-offen { order: -2; }
-  .lp-methode-zeile { order: -1; }
-  .lp-nutzen ul { display: grid; }
+  .formel-figur { --ff-weg: 12px; }
   .lp-drei { grid-template-columns: minmax(0, 1fr); }
   .lp-drei > li, .lp-drei > li + li { padding: var(--space-4) 0; border-left: 0; }
   .lp-drei > li + li { border-top: 1px solid var(--linie); }
@@ -290,7 +280,6 @@ html[data-schema="dunkel"] .nur-hell, html:not([data-schema="dunkel"]) .nur-dunk
   .lp-held { padding-top: 20px; }
   .lp-held-text { gap: var(--space-3); }
   .lp-vorspann { font-size: 16px; }
-  .lp-aufruf { font-size: 19px; }
   .lp-zugang-zeile { grid-template-columns: minmax(0, 1fr); }
   .lp-zugang .btn { width: 100%; }
   .lp-kopf .btn { padding-inline: var(--space-3); }
