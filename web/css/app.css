@@ -431,7 +431,7 @@ main:focus { outline: none; }
 
 .skala { grid-column: 1 / -1; position: relative; padding-block: 26px 4px; }
 .skala-spur { display: flex; gap: 2px; }
-.skala-stufe { flex: var(--breite) 1 0; min-width: 0; display: grid; gap: 6px; }
+.skala-stufe { flex: var(--breite) 1 0; min-width: 0; display: grid; align-content: start; gap: 6px; }
 .skala-stufe::before { content: ""; height: 6px; background: color-mix(in srgb, var(--color-text) 14%, transparent); }
 .skala-stufe span { font-size: 12px; line-height: 1.25; color: var(--text-leise); }
 .skala-marke { position: absolute; top: 0; left: calc(var(--stelle, 0) * 100%); width: 0; height: 38px; border-left: 2px solid var(--color-text); transition: left 0.5s var(--kurve); }
@@ -440,13 +440,14 @@ main:focus { outline: none; }
 .skala-belegt span { left: auto; right: 7px; color: var(--akzent-text); }
 
 .messliste { margin: 0; padding: 0; list-style: none; }
-.messzeile { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 5fr); align-items: center; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; }
+/* Die Zahl bricht nie um: Ihre Spalte fasst die längste Zahl („4 Arbeitstage“), in jeder Zeile gleich breit. */
+.messzeile { display: grid; grid-template-columns: minmax(0, 4fr) minmax(124px, 2fr) minmax(0, 3fr) minmax(0, 5fr); align-items: center; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; }
 .messzeile + .messzeile { border-top: 1px solid var(--linie-fein); }
 .mess-name { display: grid; gap: 1px; }
 .mess-name a { font-weight: 500; color: var(--color-text); text-decoration-color: var(--linie); }
 .mess-name a:hover { text-decoration-color: currentColor; }
 .mess-name span, .mess-beleg span:last-child, .mess-balken span:last-child { font-size: 13px; }
-.mess-wert { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.1; }
+.mess-wert { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.1; white-space: nowrap; }
 .mess-balken { display: grid; gap: 4px; }
 .mess-beleg { display: grid; gap: 4px; justify-items: start; }
 
@@ -1176,3 +1177,11 @@ html[data-schrift="gross"] .leiste-gruppe > summary { font-size: 19px; }
   .kopf, .unterleiste { position: static; }
   main, .unterleiste:not([hidden]) ~ main { --klebt-oben: 0px; }
 }
+
+/* Schmale Felder: Ein langes Wort trennt mit Strich, statt mitten im Wort zu brechen.
+   Nur dort, wo es eng wird: am Handy und bei großer Schrift. */
+@media (max-width: 599.98px) {
+  .kennzahl-name, .kennzahl-zusatz, .kennzahl-text, .blatt-tabelle span, .schrittwechsel span, .ablauf-name, .strich-name { hyphens: auto; hyphenate-limit-chars: 8 3 3; }
+  .kennzahlen-drei .kennzahl-text { font-size: 20px; }
+}
+html[data-schrift="gross"] :is(.kennzahl-name, .kennzahl-zusatz, .kennzahl-text, .blatt-tabelle span, .schrittwechsel span, .ablauf-name, .strich-name, .stunden-titel, .zeile .leise) { hyphens: auto; hyphenate-limit-chars: 8 3 3; }

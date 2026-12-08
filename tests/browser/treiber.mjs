@@ -77,6 +77,8 @@ export async function starte() {
 
   async function js(ausdruck) {
     const antwort = await cdp('Runtime.evaluate', { expression: ausdruck, awaitPromise: true, returnByValue: true });
+    // Wechselt die Seite genau während der Abfrage, kommt keine Antwort der Seite, sondern ein Fehler des Browsers.
+    if (!antwort.result) throw Object.assign(new Error(`Seite wechselt gerade: ${antwort.error?.message || 'keine Antwort'}`), { seitenwechsel: true });
     if (antwort.result.exceptionDetails) {
       const d = antwort.result.exceptionDetails;
       throw new Error(`Fehler in der Seite: ${d.exception?.description || d.text}\n  bei: ${ausdruck.slice(0, 200)}`);
@@ -94,7 +96,8 @@ export async function starte() {
   // Wartet, bis ein Ausdruck wahr wird. Für Zahlen, die kurz hochzählen.
   async function warteBis(ausdruck, ms = 5000) {
     const ende = Date.now() + ms;
-    while (Date.now() < ende) { if (await js(ausdruck)) return; await warte(40); }
+    // Ein Seitenwechsel mitten in der Abfrage heißt nur: noch nicht so weit.
+    while (Date.now() < ende) { if (await js(ausdruck).catch(f => { if (f.seitenwechsel) return false; throw f; })) return; await warte(40); }
     throw new Error(`Wurde nicht wahr: ${ausdruck.slice(0, 200)}`);
   }
 

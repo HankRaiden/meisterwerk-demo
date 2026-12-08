@@ -1,7 +1,7 @@
 // Jede Breite, jeder Bildschirm: nichts rollt seitlich, nichts ragt hinaus;
 // am Handy sind Tippflächen groß genug und die Hauptzahl bleibt beim Bedienen sichtbar.
 import assert from 'node:assert/strict';
-import { UEBERLAUF, TIPPFLAECHEN, ABGESCHNITTEN, KLEINE_SCHRIFT } from './hilfe-messen.mjs';
+import { UEBERLAUF, TIPPFLAECHEN, ABGESCHNITTEN, KLEINE_SCHRIFT, WORTBRUCH } from './hilfe-messen.mjs';
 
 const BREITEN = [320, 360, 390, 430, 600, 768, 1024, 1180, 1440];
 
@@ -26,6 +26,7 @@ async function messe(t, ort, breite, verstoesse, finger = breite < 900) {
   for (const v of await t.js(PLATZHALTER)) verstoesse.push(`${breite} ${ort}: Beispieltext abgeschnitten ${v}`);
   for (const v of await t.js(ABGESCHNITTEN)) verstoesse.push(`${breite} ${ort}: Wort abgeschnitten ${v}`);
   for (const v of await t.js(KLEINE_SCHRIFT)) verstoesse.push(`${breite} ${ort}: Schrift zu klein ${v}`);
+  for (const v of await t.js(WORTBRUCH)) verstoesse.push(`${breite} ${ort}: Wort bricht mitten im Wort ${v}`);
   if (finger) for (const v of await t.js(TIPPFLAECHEN)) verstoesse.push(`${breite} ${ort}: Tippfläche ${v}`);
 }
 
@@ -79,6 +80,13 @@ export async function pruefe(t) {
   }
   assert.deepEqual([...new Set(quer.map(v => v.replace(/^\d+ \S+: /, '')))].slice(0, 40), []);
 
+  // Exit-Score am Tablet quer: Die Zahl steht in einer Zeile, und Zahl und Balken beginnen in jeder Zeile an derselben Stelle.
+  await t.oeffne('/demo#/exit-score', 1024);
+  const spalten = await t.js(`(() => { const links = wahl => [...new Set([...document.querySelectorAll(wahl)].map(e => Math.round(e.getBoundingClientRect().left)))];
+    return { zahl: links('.mess-wert'), balken: links('.mess-balken'), hoch: [...document.querySelectorAll('.mess-wert')].map(e => Math.round(e.getBoundingClientRect().height)) }; })()`);
+  assert.ok(spalten.hoch.length === 6 && spalten.hoch.every(h => h < 34), `Zahl in einer Zeile: ${spalten.hoch}`);
+  assert.ok(spalten.zahl.length === 1 && spalten.balken.length === 1, `Spalten im Exit-Score: ${JSON.stringify(spalten)}`);
+
   // Die große Tippfläche verändert den Abstand im Text nicht: Titel und Zeile darunter bleiben beieinander.
   await t.oeffne('/demo#/cockpit', 390);
   const luecken = await t.js(`[...document.querySelectorAll('.woche-titel')].map(a => { const b = document.createRange(); b.selectNodeContents(a); const zeilen = [...b.getClientRects()]; return Math.round(a.nextElementSibling.getBoundingClientRect().top - Math.max(...zeilen.map(z => z.bottom))); })`);
@@ -111,6 +119,9 @@ export async function pruefe(t) {
     return r.height > 0 && r.top >= kopf - 1 && r.bottom <= unten + 1; })()`);
   for (const breite of [320, 390, 430]) {
     await t.oeffne('/demo#/exit-score', breite);
+    // Die Namen der vier Stufen beginnen auf einer Linie, auch wenn einer drei Zeilen braucht.
+    const stufen = await t.js(`[...document.querySelectorAll('.skala-stufe span')].map(e => Math.round(e.getBoundingClientRect().top))`);
+    assert.ok(stufen.length === 4 && new Set(stufen).size === 1, `Stufen der Skala bei ${breite}: ${stufen}`);
     await t.js(`(() => { const r = [...document.querySelectorAll('[data-regler]')].pop(); r.scrollIntoView({ block: 'center' }); r.focus(); r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await t.warte(120);
     assert.equal(await imBild('[data-wert="score-probe"]'), true, `Score beim Regler nicht sichtbar (${breite})`);

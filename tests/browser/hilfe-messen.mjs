@@ -48,6 +48,29 @@ export const KLEINE_SCHRIFT = `(() => {
   return [...liste].slice(0, 8);
 })()`;
 
+// Kein Wort bricht mitten im Wort ohne Trennstrich um („eingetrage / n“).
+// Wörter mit eigenem Trennzeichen und Felder mit Silbentrennung zählen nicht.
+export const WORTBRUCH = `(() => {
+  const sichtbar = ${SICHTBAR};
+  const liste = new Set();
+  const bereich = document.createRange();
+  const lauf = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let k = lauf.nextNode(); k; k = lauf.nextNode()) {
+    const e = k.parentElement;
+    if (!e || !k.textContent.trim() || !sichtbar(e) || !e.checkVisibility()) continue;
+    if (e.closest('.sr-only, [data-falle], svg, select, textarea, input, [aria-hidden="true"]')) continue;
+    if (getComputedStyle(e).hyphens === 'auto') continue;
+    const muster = /[^\\s]+/g;
+    for (let m = muster.exec(k.textContent); m; m = muster.exec(k.textContent)) {
+      if (m[0].length < 4 || /[-–\\/·@.\\u00AD]/.test(m[0].slice(1, -1))) continue;
+      bereich.setStart(k, m.index); bereich.setEnd(k, m.index + m[0].length);
+      const zeilen = new Set([...bereich.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top)));
+      if (zeilen.size > 1) liste.add('„' + m[0] + '“ in ' + e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]);
+    }
+  }
+  return [...liste].slice(0, 8);
+})()`;
+
 // Tippflächen mindestens 44 × 44, Schrift in Eingaben mindestens 16 px.
 // Ausgenommen: Verweise im Fließtext (WCAG 2.5.8) und Kästchen, deren Beschriftung die Fläche trägt.
 export const TIPPFLAECHEN = `(() => {
