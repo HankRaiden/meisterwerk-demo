@@ -12,7 +12,7 @@ export const kontakt = {
       h('header', { class: 'seitenkopf' },
         h('p', { class: 'vorzeile' }, 'Kontakt'),
         h('h1', null, 'Sprechen wir über Ihr Unternehmen.'),
-        h('p', { class: 'einleitung' }, 'Wir bauen die Software für Ihr Unternehmen und führen sie mit Ihrem Team ein. Im ersten Gespräch klären wir, wo Sie stehen und welcher Schritt zuerst kommt.')),
+        h('p', { class: 'einleitung' }, 'Wir stellen die Software bereit. Mit ihr und der Meisterwerk-Formel machen wir Ihr Unternehmen verkaufsfertig. Im ersten Gespräch klären wir, wo Sie stehen und welcher Schritt zuerst kommt.')),
       kontaktformular({ herkunft: 'demo', ergebnis: () => ergebnisFuerKontakt(k.zustand, k.lage, k.stamm) })));
   },
 

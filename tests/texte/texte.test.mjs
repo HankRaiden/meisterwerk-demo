@@ -55,6 +55,50 @@ test('Datenschutz nennt, was die Demo tut', () => {
   assert.equal(/\.entwurf/.test(lies('web/css/text.css')), false);
 });
 
+test('Datenschutz nach der Prüfung vom 8. Dezember 2026', () => {
+  const html = seite('datenschutz.html');
+  const text = ohneMarkup(html);
+  const abschnitt = titel => { const teil = html.split(`<h2>${titel}</h2>`)[1]; assert.ok(teil, `Abschnitt fehlt: ${titel}`); return ohneMarkup(teil.split('<h2>')[0]); };
+  // Vercel: Im Tarif „Hobby“ gibt es keinen Vertrag zur Auftragsverarbeitung. Die Erklärung behauptet keinen.
+  assert.equal(/Auftragsverarbeit|Art\. 28|Standardvertragsklauseln/.test(abschnitt('Aufruf der Seiten')), false);
+  assert.match(abschnitt('Aufruf der Seiten'), /Art\. 45 DSGVO/);
+  assert.match(abschnitt('Aufruf der Seiten'), /so lange .* nötig/);
+  // Zugang: Die Kopplung steht offen da, mit dem Weg ohne Einwilligung und dem Fall der fremden Adresse.
+  const zugang = abschnitt('Zugang zur Demo mit Ihrer E-Mail-Adresse');
+  for (const teil of ['nur mit dieser Einwilligung', 'ohne Einwilligung', 'jemand anderes', 'Felipe Medeiros Holanda', '§ 7 Abs. 2 Nr. 2 UWG']) assert.ok(zugang.includes(teil), teil);
+  // Supabase: Vertrag, weitere Dienstleister, Verbindungsdaten.
+  const ort = abschnitt('Wo die Angaben liegen');
+  for (const teil of ['Art. 28 DSGVO', 'Amazon Web Services', 'Cloudflare', 'IP-Adresse', 'Standardvertragsklauseln']) assert.ok(ort.includes(teil), teil);
+  // Jede Verarbeitung nennt ihre Rechtsgrundlage, auch die Zählung und die Post.
+  assert.match(abschnitt('Zählung der Demo-Starts'), /Art\. 6 Abs\. 1 Buchstabe f DSGVO/);
+  assert.match(abschnitt('Wenn Sie mir schreiben oder anrufen'), /Art\. 6 Abs\. 1 Buchstabe [bf] DSGVO/);
+  // Das Widerspruchsrecht steht getrennt von den anderen Rechten (Art. 21 Abs. 4 DSGVO).
+  assert.match(abschnitt('Ihr Widerspruchsrecht'), /Art\. 21 DSGVO/);
+  assert.match(abschnitt('Ihr Widerspruchsrecht'), /Werbung/);
+  assert.equal(/Art\. 21/.test(abschnitt('Ihre Rechte')), false);
+  assert.match(abschnitt('Wer verantwortlich ist'), /Datenschutzbeauftragten/);
+  // Was im Browser liegt, ist vollständig genannt.
+  for (const teil of ['Schriftgröße', 'Hell oder Dunkel', 'Sicht', '§ 25 Abs. 2 Nr. 2 TDDDG']) assert.ok(abschnitt('Was auf Ihrem Gerät gespeichert wird').includes(teil), teil);
+  // Keine Zusage, die sich nicht halten lässt.
+  assert.equal(/kann von außen niemand|keiner Person zuordnen/.test(text), false);
+});
+
+test('Was wir tun und was nicht: Umsetzungspartner, keine Käufersuche, keine Vertragsprüfung', () => {
+  const stellen = { 'index.html': ohneMarkup(seite('index.html')), 'einordnung.js': lies('web/js/ansichten/einordnung.js'), 'kontakt.js': lies('web/js/ansichten/kontakt.js') };
+  for (const [name, t] of Object.entries(stellen)) {
+    assert.equal(/Wir bauen die Software/.test(t), false, name);
+    assert.match(t, /Wir stellen die Software bereit\. Mit ihr und der Meisterwerk-Formel machen wir Ihr Unternehmen verkaufsfertig\./, name);
+  }
+  for (const name of ['index.html', 'einordnung.js']) {
+    const t = stellen[name];
+    assert.match(t, /Wir sind Ihr Umsetzungspartner/, name);
+    assert.match(t, /Das Ziel: Ihr Unternehmen wird für Käufer attraktiver/, name);
+    assert.match(t, /Wir suchen keinen Käufer\./, name);
+    assert.match(t, /prüfen keine Verträge mit Käufern oder Banken/, name);
+    assert.equal(/garantier|sicher einen Käufer finden|versprechen/i.test(t.split('Wir sind Ihr Umsetzungspartner')[1].slice(0, 500)), false, name);
+  }
+});
+
 test('Rechtsseiten kommen ohne eingebettete Skripte und Stile aus', () => {
   for (const name of ['impressum.html', 'datenschutz.html']) {
     const html = seite(name);
