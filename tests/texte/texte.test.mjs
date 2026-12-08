@@ -42,8 +42,8 @@ test('Impressum vollständig', () => {
   for (const teil of ['Holanda Group', 'Felipe Medeiros Holanda', 'Chemnitzer Str. 76G', '12621 Berlin', '+49 30 75670336', 'info@felipe-holanda.com', 'Verantwortlich für den Inhalt']) {
     assert.ok(impressum.includes(teil), teil);
   }
-  // Entscheidung vom 8. Dezember 2026: Die Steuernummer steht nicht öffentlich. Pflicht wäre nur eine USt-IdNr.
-  assert.equal(/Steuernummer|\d{2}\/\d{3}\/\d{5}/.test(impressum), false);
+  // Entscheidung vom 8. Dezember 2026 (abends): Die Steuernummer steht im Impressum. Pflicht wäre nur eine USt-IdNr.
+  assert.match(impressum, /Steuernummer\s*\d{2}\/\d{3}\/\d{5}/);
 });
 
 test('Datenschutz nennt, was die Demo tut', () => {
