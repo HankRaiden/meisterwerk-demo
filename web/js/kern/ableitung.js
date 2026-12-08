@@ -62,7 +62,7 @@ export function messwerteAusBeispiel(beispiel) {
     wiederkehrende_umsaetze: eintrag(anteil(vertragssumme, unternehmen.jahresumsatz), status('wiederkehrende_umsaetze'),
       'Verträge', `${euro(vertragssumme)} von ${euro(unternehmen.jahresumsatz)} Euro Jahresumsatz aus Verträgen`),
     digitale_reife: eintrag(anteil(imSystem, alle.length), status('digitale_reife'),
-      'Kennzahlen', `${imSystem} von ${alle.length} Abläufen laufen im System`),
+      'Wachstumsprobe', `${imSystem} von ${alle.length} Abläufen laufen digital`),
     kerngebiet: eintrag(anteil(kernumsatz, leistungsumsatz), status('kerngebiet'),
       'Marktstellung', `${euro(kernumsatz)} von ${euro(leistungsumsatz)} Euro Umsatz im Kerngebiet`),
   };

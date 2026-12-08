@@ -62,7 +62,7 @@
     },
     {
       "id": "digitale_reife",
-      "name": "Abläufe im System",
+      "name": "Abläufe digital",
       "baustein": 4,
       "gewicht": 15,
       "einheit": "prozent",
@@ -70,8 +70,8 @@
       "voll_bei": 100,
       "min": 0,
       "max": 100,
-      "frage": "Wie viel Prozent Ihrer wichtigsten Abläufe laufen im System, ohne Zettel und ohne Nachtragen von Hand?",
-      "ziel": "100 % der wichtigsten Abläufe im System"
+      "frage": "Wie viel Prozent Ihrer wichtigsten Abläufe laufen digital, ohne Papier und ohne Abtippen?",
+      "ziel": "100 % der wichtigsten Abläufe digital"
     },
     {
       "id": "kerngebiet",

@@ -18,9 +18,10 @@
     "kurz": "Prozesse",
     "wirkung": "Intern",
     "feld": "unten-rechts",
-    "kaeufer_will": "Ein Käufer will die wichtigsten Abläufe nachlesen können, statt sie in Köpfen zu suchen.",
+    "kaeufer_will": "Ein Käufer will die wichtigsten Abläufe an einem Ort nachlesen können, statt sie in Köpfen zu suchen.",
+    "abgrenzung": "Hier geht es darum, wie gearbeitet wird: aufgeschrieben, an einem Ort, für alle gleich. Was die Technik selbst erledigt, misst Schritt 4.",
     "team_zeile": "Die wichtigsten Abläufe zum Nachlesen, mit Zuständigen und Prüftermin.",
-    "testfrage": "Könnte ein Neuer Ihre wichtigsten Abläufe nachlesen?",
+    "testfrage": "Könnte ein Neuer Ihre wichtigsten Abläufe an einem Ort nachlesen?",
     "werkzeug": "ablaeufe",
     "werkzeug_name": "Abläufe-Handbuch",
     "messgroessen": ["prozess_dokumentation"]
@@ -40,15 +41,16 @@
   },
   {
     "nr": 4,
-    "satz": "Es steht im System.",
+    "satz": "Es kann wachsen.",
     "kurz": "Systeme",
     "wirkung": "Intern",
     "feld": "unten-links",
-    "kaeufer_will": "Ein Käufer will Aufträge, Kunden und Zahlen an einem Ort finden und prüfen können.",
+    "kaeufer_will": "Ein Käufer will mehr Aufträge annehmen können, ohne im gleichen Maß Leute einzustellen.",
+    "abgrenzung": "Hier geht es darum, wer die Routine erledigt: Menschen oder die Technik. Wie gearbeitet wird und wo es steht, misst Schritt 2.",
     "team_zeile": "",
-    "testfrage": "Finden Sie Aufträge, Kunden und Zahlen ohne Zettel und ohne Nachfragen?",
+    "testfrage": "Könnten Sie 20 % mehr Aufträge annehmen, ohne neue Leute einzustellen?",
     "werkzeug": "kennzahlen",
-    "werkzeug_name": "Kennzahlen",
+    "werkzeug_name": "Wachstumsprobe",
     "messgroessen": ["digitale_reife"]
   },
   {

@@ -60,7 +60,7 @@ export function mappe(stamm, zustand, lage) {
     ['Umsatz im Monat', k.umsatz, euro], ['Auftragseingang im Monat', k.auftragseingang, euro],
     ['Offene Rechnungen', k.offene_rechnungen, euro], ['Auslastung', k.auslastung, n => prozent(n)],
   ].filter(([, werte]) => letzter(werte) !== null).map(([name, werte, format]) => zeile(name, format(letzter(werte)), { zusatz: stand }))
-    : [zeile('Kennzahlen', OFFEN, { zusatz: 'Die Kennzahlen kommen noch nicht durchgehend aus dem System.', offen: true })];
+    : [zeile('Kennzahlen', OFFEN, { zusatz: 'Die Kennzahlen kommen noch nicht auf Knopfdruck.', offen: true })];
   if (!kennzahlen.length) kennzahlen.push(zeile('Kennzahlen', OFFEN, { offen: true }));
 
   const offenePunkte = [

@@ -64,6 +64,14 @@ function zeichneHandgriff(el, k, schritt) {
     h('p', null, h('a', { class: 'btn btn-secondary', href: '#/aktionsplan' }, 'Im Aktionsplan abhaken')));
 }
 
+// Voller Name des Bausteins, ein Satz zur Abgrenzung und der Weg zum anderen Schritt nach innen.
+function abgrenzung(k, s) {
+  const anderer = s.nr === 2 ? 4 : 2;
+  return h('p', { class: 'abgrenzung', data: { abgrenzung: true } },
+    h('span', { class: 'vorzeile' }, k.stamm.formel.bausteine.find(b => b.nr === s.nr).name), ` ${s.abgrenzung} `,
+    erlaubt(k.zustand.sicht, `schritt/${anderer}`) ? h('a', { href: `#/schritt/${anderer}` }, `Zu Schritt ${anderer}`) : null);
+}
+
 export const schritt = {
   titel(k) {
     const s = finde(k);
@@ -89,7 +97,9 @@ export const schritt = {
         h('h1', null, team ? s.werkzeug_name : s.satz),
         team ? h('p', { class: 'einleitung' }, s.team_zeile)
           : h('p', { class: 'einleitung', data: { 'kaeufer-will': true } }, s.kaeufer_will),
-        team || kaeufer ? null : h('p', { class: 'testfrage', data: { testfrage: true, tour: 'testfrage' } }, h('span', { class: 'vorzeile' }, 'Die Testfrage'), h('span', null, s.testfrage))),
+        team || kaeufer ? null : h('p', { class: 'testfrage', data: { testfrage: true, tour: 'testfrage' } }, h('span', { class: 'vorzeile' }, 'Die Testfrage'), h('span', null, s.testfrage)),
+        // Prozesse und Systeme wirken beide nach innen. Jeder der beiden Schritte sagt, was er misst und was der andere.
+        team || !s.abgrenzung ? null : abgrenzung(k, s)),
 
       team ? null : rahmen({ 'aria-labelledby': 'stand-titel' },
         h('div', { class: 'rahmen-kopf' }, h('h2', { id: 'stand-titel' }, 'Stand'),

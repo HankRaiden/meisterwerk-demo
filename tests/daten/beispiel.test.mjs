@@ -74,3 +74,11 @@ test('Käuferbrille des Beispiels: sechs feste Punkte, der siebte wird abgeleite
   assert.equal(Object.values(brille).filter(p => p.zutreffend === null).length, 3);
   assert.equal(Object.values(brille).filter(p => p.zutreffend === false).length, 3);
 });
+
+test('Jeder Ablauf nennt seine Handarbeit pro Woche; was digital läuft, hat keine', () => {
+  for (const a of ablaeufe.ablaeufe) {
+    assert.ok(Number.isFinite(a.handarbeit_std) && a.handarbeit_std >= 0 && a.handarbeit_std <= 40, `${a.id}: ${a.handarbeit_std}`);
+    if (a.im_system === 'ja') assert.equal(a.handarbeit_std, 0, a.id);
+  }
+  assert.equal(summe(ablaeufe.ablaeufe, 'handarbeit_std'), 44);
+});

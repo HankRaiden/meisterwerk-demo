@@ -12,7 +12,7 @@ const WEG = {
   ablaeufe: ['#/schritt/2', 'Schreiben Sie den ersten Ablauf auf.', 'Zu Schritt 2'],
   vertretung: ['#/schritt/1', 'Werten Sie einen Urlaubstest aus.', 'Zu Schritt 1'],
   vertraege: ['#/schritt/3', 'Erfassen Sie die laufenden Verträge.', 'Zu Schritt 3'],
-  kennzahlen: ['#/schritt/4', 'Die Kennzahlen müssen durchgehend aus dem System kommen.', 'Zu Schritt 4'],
+  kennzahlen: ['#/schritt/4', 'Die Kennzahlen müssen auf Knopfdruck kommen. Dafür laufen die Abläufe digital.', 'Zu Schritt 4'],
   offene_punkte: ['#/kaeuferbrille', 'In der Käuferbrille sind Punkte offen. Sie stehen ehrlich in der Mappe.', 'Zur Käuferbrille'],
 };
 const AUFBAU_MS = 1100;

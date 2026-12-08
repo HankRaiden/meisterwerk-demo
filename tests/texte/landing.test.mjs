@@ -270,6 +270,21 @@ test('Sechs Kennzahlen: Jeder Schritt steht einmal da, Schritt 1 trägt zwei Ken
   assert.equal((block.match(/<li/g) || []).length, 5);
   const kennzahlen = [...block.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]);
   assert.deepEqual(kennzahlen, ['10 Arbeitstage Abwesenheit ohne Störung', '100 % der Aufgabenbereiche ohne Inhaber', '100 % der wichtigsten Abläufe aufgeschrieben',
-    '50 % des Umsatzes aus Verträgen', '100 % der wichtigsten Abläufe im System', '70 % des Umsatzes im Kerngebiet']);
+    '50 % des Umsatzes aus Verträgen', '100 % der wichtigsten Abläufe digital', '70 % des Umsatzes im Kerngebiet']);
   assert.match(html, /Sechs Kennzahlen machen die Methode messbar\./);
+});
+
+test('Landingpage trennt Prozesse und Systeme in zwei Fragen', () => {
+  const html = lies('web/index.html');
+  assert.doesNotMatch(html, /Es steht im System|Abläufe im System|Zahlen an einem Ort finden/);
+  const block = html.match(/<div class="lp-unterschied"[\s\S]*?<\/div>\s*<\/div>/);
+  assert.ok(block, 'Block mit dem Unterschied fehlt');
+  const text = block[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(text, /Schritt 2 · Standardisierte Prozesse/);
+  assert.match(text, /Schritt 4 · Digitale, skalierbare Systeme/);
+  assert.match(text, /an einem Ort/);
+  assert.match(text, /mehr Aufträge/);
+  // Der Block steht im Abschnitt zur Formel, nach den fünf Schritten.
+  assert.ok(html.indexOf('class="lp-unterschied"') > html.indexOf('id="schritt-5"'));
+  assert.ok(html.indexOf('class="lp-unterschied"') < html.indexOf('id="methode"') || html.indexOf('id="methode"') === -1);
 });

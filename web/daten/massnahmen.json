@@ -51,8 +51,8 @@
    "beschreibung": "Bestehende Verträge auf eine einheitliche Vorlage umstellen: Laufzeit, Verlängerung, Preisanpassung, Übertragbarkeit auf einen neuen Eigentümer.",
    "ki_hebel": null},
 
-  {"id": "d1_ein_system", "titel": "Ein System für Kunden, Angebote, Aufträge und Rechnungen", "messgroesse": "digitale_reife", "wirkung": 30, "aufwand_tage": [10, 20], "entlastung_std": 1.5,
-   "beschreibung": "Eine Stelle, an der jeder Vorgang von der Anfrage bis zur Rechnung steht. Die Daten bleiben im Unternehmen und lassen sich vollständig weitergeben.",
+  {"id": "d1_ein_system", "titel": "Von der Anfrage bis zur Rechnung digital, ohne Abtippen", "messgroesse": "digitale_reife", "wirkung": 30, "aufwand_tage": [10, 20], "entlastung_std": 1.5,
+   "beschreibung": "Aus dem Angebot wird der Auftrag, aus dem Auftrag die Rechnung. Niemand tippt etwas zweimal. Die Daten bleiben im Unternehmen und lassen sich vollständig weitergeben.",
    "ki_hebel": null},
   {"id": "d2_mobile_auftragsmappe", "titel": "Mobile Auftragsmappe für das Team vor Ort", "messgroesse": "digitale_reife", "wirkung": 20, "aufwand_tage": [6, 12], "entlastung_std": 1,
    "beschreibung": "Zeiten, Fotos, Material und Unterschrift des Kunden werden vor Ort erfasst, nicht abends auf Zetteln.",

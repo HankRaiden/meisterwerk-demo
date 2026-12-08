@@ -25,7 +25,7 @@ test('Die Mappe enthält nur Belegtes', () => {
   const schritte = m.abschnitte.find(a => a.id === 'schritte');
   assert.equal(schritte.zeilen.length, 6);
   const offen = schritte.zeilen.filter(z => z.offen);
-  assert.deepEqual(offen.map(z => z.name), ['Abläufe im System', 'Umsatz im Kerngebiet']);
+  assert.deepEqual(offen.map(z => z.name), ['Abläufe digital', 'Umsatz im Kerngebiet']);
   for (const zeile of offen) { assert.equal(zeile.wert, 'noch nicht belegt'); assert.equal(zeile.beleg, ''); }
   assert.doesNotMatch(text(schritte), /41,7|45\s%/);
   const belegt = schritte.zeilen.find(z => z.name === 'Abläufe aufgeschrieben');

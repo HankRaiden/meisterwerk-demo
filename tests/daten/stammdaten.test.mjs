@@ -72,7 +72,7 @@ test('Käuferbrille: sieben Punkte, kein Meister', () => {
 
 test('Fünf Schritte mit festem Wortlaut', () => {
   assert.deepEqual(schritte.map(s => s.satz), ['Es läuft auch mal ohne Sie.', 'Es steht aufgeschrieben.',
-    'Das Geld kommt wieder.', 'Es steht im System.', 'Jeder weiß, wofür Sie stehen.']);
+    'Das Geld kommt wieder.', 'Es kann wachsen.', 'Jeder weiß, wofür Sie stehen.']);
   assert.deepEqual(schritte.map(s => s.nr), [1, 2, 3, 4, 5]);
   assert.deepEqual(schritte.map(s => s.werkzeug), ['vertretung', 'ablaeufe', 'vertraege', 'kennzahlen', 'marktstellung']);
   assert.deepEqual(schritte.map(s => s.messgroessen), [['inhaber_unabhaengigkeit', 'team_kompetenz'],
@@ -86,4 +86,42 @@ test('Kein Handwerkswortlaut', () => {
     const fund = text.match(/\bBetrieb(e|es|s)?\b|Handwerk|Monteur|Baustelle|Meisterschule|Handwerksrolle/);
     assert.equal(fund, null, `${datei}: ${fund && fund[0]}`);
   }
+});
+
+// Die beiden Schritte nach innen sind zwei verschiedene Dinge (ursprüngliche Formel):
+// Schritt 2, unten rechts: Standardisierte Prozesse. Wie gearbeitet wird, aufgeschrieben und an einem Ort.
+// Schritt 4, unten links: Digitale, skalierbare Systeme. Die Technik erledigt die Routine, der Betrieb kann wachsen.
+test('Prozesse und Systeme sind klar getrennt', () => {
+  const [p, s] = [2, 4].map(nr => schritte.find(x => x.nr === nr));
+  assert.deepEqual([p.kurz, p.feld, s.kurz, s.feld], ['Prozesse', 'unten-rechts', 'Systeme', 'unten-links']);
+  const text = x => [x.satz, x.kaeufer_will, x.testfrage, x.werkzeug_name].join(' ');
+  // „Alles an einem Ort“ gehört zu den Prozessen.
+  assert.match(text(p), /an einem Ort/);
+  assert.doesNotMatch(text(s), /an einem Ort|im System|Zettel|nachlesen|finden/i);
+  // Systeme heißt: wachsen können, ohne im gleichen Maß mehr Leute.
+  assert.match(text(s), /wachsen/);
+  assert.match(s.kaeufer_will, /mehr Aufträge/);
+  assert.equal(s.werkzeug_name, 'Wachstumsprobe');
+  // Jeder der beiden Schritte sagt in einem Satz, was er misst, und verweist auf den anderen.
+  assert.match(p.abgrenzung, /Schritt 4/);
+  assert.match(s.abgrenzung, /Schritt 2/);
+  for (const x of schritte.filter(y => ![2, 4].includes(y.nr))) assert.equal(x.abgrenzung, undefined, `Schritt ${x.nr}`);
+  const formel = json('web/daten/formel.json');
+  assert.deepEqual([2, 4].map(nr => formel.bausteine.find(b => b.nr === nr).name), ['Standardisierte Prozesse', 'Digitale, skalierbare Systeme']);
+  const digital = formel.messgroessen.find(m => m.id === 'digitale_reife');
+  assert.equal(digital.name, 'Abläufe digital');
+  assert.equal(digital.ziel, '100 % der wichtigsten Abläufe digital');
+  assert.doesNotMatch(digital.frage, /im System/);
+  const d1 = json('web/daten/massnahmen.json').find(m => m.id === 'd1_ein_system');
+  assert.doesNotMatch(d1.titel, /Ein System für/, 'die Maßnahme sagt, was digital durchläuft, nicht wo etwas steht');
+});
+
+test('Wörterbuch erklärt „skalierbar“ und „standardisiert“', () => {
+  const woerter = json('web/daten/woerter.json').woerter;
+  const skalierbar = woerter.find(w => w.id === 'skalierbar');
+  const standard = woerter.find(w => w.id === 'standardisiert');
+  assert.equal(skalierbar.route, 'schritt/4');
+  assert.equal(standard.route, 'schritt/2');
+  assert.match(skalierbar.satz, /mehr Aufträge/i);
+  assert.match(standard.satz, /an einem Ort/);
 });

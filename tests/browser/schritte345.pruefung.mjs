@@ -20,9 +20,28 @@ export async function pruefe(t) {
   assert.match(await t.text('[data-messgroesse="wiederkehrende_umsaetze"]'), /16,9 %.*5,1 von 15 Punkten/);
   assert.equal(await t.js(keinUnsinn), false);
 
-  // Schritt 4: Kennzahlen.
-  await t.oeffne('/demo#/schritt/4');
+  // Schritt 2 sagt, was er misst, und grenzt sich von Schritt 4 ab.
+  await t.oeffne('/demo#/schritt/2');
+  assert.match(await t.text('[data-kaeufer-will]'), /an einem Ort/);
+  assert.match(await t.text('[data-abgrenzung]'), /Standardisierte Prozesse.*Schritt 4/s);
+  await t.klick('[data-abgrenzung] a');
+  await t.warteBis(`location.hash === '#/schritt/4' && /wachsen/.test(document.querySelector('h1').textContent)`);
+
+  // Schritt 4: Digitale, skalierbare Systeme. Die Wachstumsprobe rechnet, was mehr Aufträge an Handarbeit kosten.
+  assert.match(await t.text('h1'), /Es kann wachsen\./);
+  assert.match(await t.text('[data-abgrenzung]'), /Digitale, skalierbare Systeme.*Schritt 2/s);
+  assert.equal(await t.text('#werkzeug-titel'), 'Wachstumsprobe');
   assert.equal(await t.text('[data-wert="digital-anteil"]'), '5 von 12');
+  const probe = () => t.js(`['hand-heute', 'hand-mehr', 'hand-inhaber'].map(n => document.querySelector('[data-wert="' + n + '"]').textContent.replace(/\\s/g, ' '))`);
+  assert.deepEqual(await probe(), ['44', '+8,8', '+3,6']);
+  assert.match(await t.text('[data-engpass]'), /Leistung erbringen und dokumentieren.*3,2 Stunden/s);
+  assert.equal(await t.js(`document.querySelector('[data-stufe] input:checked').value`), '20');
+  await t.klick('[data-stufe="30"]');
+  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+13,2'`);
+  assert.deepEqual(await probe(), ['44', '+13,2', '+5,4']);
+  await t.klick('[data-stufe="20"]');
+  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+8,8'`);
+  assert.doesNotMatch(await t.text('main'), /im System|auf Zettel/);
   assert.match(await t.text('[data-messgroesse="digitale_reife"]'), /nur gesagt/);
   assert.equal(await t.js('document.querySelectorAll("[data-kennzahl] svg").length'), 4);
   assert.match(await t.js('document.querySelector("[data-kennzahl] svg").getAttribute("aria-label")'), /470\.000.*495\.000/);
@@ -30,6 +49,8 @@ export async function pruefe(t) {
   assert.equal(await t.js('document.querySelectorAll("[data-im-system]").length'), 12);
   await t.klick('[data-im-system="zettel"] [data-aktion="umgestellt"]');
   await t.warteBis(`document.querySelector('[data-wert="digital-anteil"]').textContent === '6 von 12'`);
+  // „Material und Leistungen bestellen“ (9 Stunden von Hand) läuft jetzt digital: Die Handarbeit sinkt sofort.
+  assert.deepEqual(await probe(), ['35', '+7', '+1,8']);
   assert.equal(await t.js('document.querySelectorAll("[data-im-system=\\"ja\\"]").length'), 6);
   assert.equal(await t.js(keinUnsinn), false);
 
