@@ -61,6 +61,11 @@ export async function pruefe(t) {
       await messe(t, `#/${route} (große Schrift)`, breite, gross);
     }
   }
+  // Die Breiten dazwischen: Die Leiste unten steht auf jeder Seite, darum genügt hier das Cockpit.
+  for (const breite of [360, 375]) {
+    await t.oeffne('/demo#/cockpit', breite);
+    await messe(t, '#/cockpit (große Schrift)', breite, gross);
+  }
   await t.js(`(() => { const z = JSON.parse(localStorage.getItem('mw:zustand:v1')); z.schrift = 'normal'; localStorage.setItem('mw:zustand:v1', JSON.stringify(z)); return true; })()`);
   assert.deepEqual(gross, []);
 

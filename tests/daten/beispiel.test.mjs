@@ -78,7 +78,8 @@ test('Käuferbrille des Beispiels: sechs feste Punkte, der siebte wird abgeleite
 test('Jeder Ablauf nennt seine Handarbeit pro Woche; was digital läuft, hat keine', () => {
   for (const a of ablaeufe.ablaeufe) {
     assert.ok(Number.isFinite(a.handarbeit_std) && a.handarbeit_std >= 0 && a.handarbeit_std <= 40, `${a.id}: ${a.handarbeit_std}`);
-    if (a.im_system === 'ja') assert.equal(a.handarbeit_std, 0, a.id);
+    // Was digital läuft, hat keine Schreibarbeit von Hand; alles andere hat welche, sonst stünde „von Hand“ ohne Zahl da.
+    assert.equal(a.handarbeit_std === 0, a.im_system === 'ja', a.id);
   }
-  assert.equal(summe(ablaeufe.ablaeufe, 'handarbeit_std'), 44);
+  assert.equal(summe(ablaeufe.ablaeufe, 'handarbeit_std'), 45);
 });

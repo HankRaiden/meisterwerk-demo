@@ -33,14 +33,17 @@ export async function pruefe(t) {
   assert.equal(await t.text('#werkzeug-titel'), 'Wachstumsprobe');
   assert.equal(await t.text('[data-wert="digital-anteil"]'), '5 von 12');
   const probe = () => t.js(`['hand-heute', 'hand-mehr', 'hand-inhaber'].map(n => document.querySelector('[data-wert="' + n + '"]').textContent.replace(/\\s/g, ' '))`);
-  assert.deepEqual(await probe(), ['44', '+8,8', '+3,6']);
-  assert.match(await t.text('[data-engpass]'), /Leistung erbringen und dokumentieren.*3,2 Stunden/s);
+  assert.deepEqual(await probe(), ['45', '+9', '+3,6']);
+  assert.match(await t.text('[data-engpass]'), /Leistung erbringen und dokumentieren.*3,2 Stunden mehr Schreibarbeit/s);
+  // Gezählt ist die Schreibarbeit, nicht die Arbeit beim Kunden. Das steht da.
+  assert.match(await t.text('[data-wachstum]'), /nur die Schreibarbeit, nicht die Arbeit beim Kunden/);
   assert.equal(await t.js(`document.querySelector('[data-stufe] input:checked').value`), '20');
   await t.klick('[data-stufe="30"]');
-  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+13,2'`);
-  assert.deepEqual(await probe(), ['44', '+13,2', '+5,4']);
+  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+13,5'`);
+  assert.deepEqual(await probe(), ['45', '+13,5', '+5,4']);
+  assert.equal(await t.js(`document.activeElement === document.querySelector('[data-stufe="30"] input')`), true, 'die Wahl behält den Fokus');
   await t.klick('[data-stufe="20"]');
-  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+8,8'`);
+  await t.warteBis(`document.querySelector('[data-wert="hand-mehr"]').textContent === '+9'`);
   assert.doesNotMatch(await t.text('main'), /im System|auf Zettel/);
   assert.match(await t.text('[data-messgroesse="digitale_reife"]'), /nur gesagt/);
   assert.equal(await t.js('document.querySelectorAll("[data-kennzahl] svg").length'), 4);
@@ -50,7 +53,7 @@ export async function pruefe(t) {
   await t.klick('[data-im-system="zettel"] [data-aktion="umgestellt"]');
   await t.warteBis(`document.querySelector('[data-wert="digital-anteil"]').textContent === '6 von 12'`);
   // „Material und Leistungen bestellen“ (9 Stunden von Hand) läuft jetzt digital: Die Handarbeit sinkt sofort.
-  assert.deepEqual(await probe(), ['35', '+7', '+1,8']);
+  assert.deepEqual(await probe(), ['36', '+7,2', '+1,8']);
   assert.equal(await t.js('document.querySelectorAll("[data-im-system=\\"ja\\"]").length'), 6);
   assert.equal(await t.js(keinUnsinn), false);
 

@@ -9,10 +9,10 @@ const stamm = json('web/daten/beispiel/ablaeufe.json').ablaeufe;
 const stunden = Object.fromEntries(stamm.map(a => [a.id, a.handarbeit_std]));
 const kopie = () => JSON.parse(JSON.stringify(stamm));
 
-test('Beispiel: 44 Stunden von Hand, 20 % mehr Aufträge bringen 8,8 Stunden mehr', () => {
+test('Beispiel: 45 Stunden von Hand, 20 % mehr Aufträge bringen 9 Stunden mehr', () => {
   const p = wachstumsprobe(stamm, stunden, 20);
-  assert.equal(p.heute, 44);
-  assert.equal(p.mehr, 8.8);
+  assert.equal(p.heute, 45);
+  assert.equal(p.mehr, 9);
   assert.equal(p.arbeitstage, 1.1);
   assert.equal(p.digital, 5);
   assert.equal(p.zeilen.length, 12);
@@ -31,14 +31,14 @@ test('beim Inhaber landet, wofür er zuständig ist', () => {
 
 test('die drei Stufen rechnen gerade durch', () => {
   assert.deepEqual(STUFEN, [10, 20, 30]);
-  assert.deepEqual(STUFEN.map(s => wachstumsprobe(stamm, stunden, s).mehr), [4.4, 8.8, 13.2]);
+  assert.deepEqual(STUFEN.map(s => wachstumsprobe(stamm, stunden, s).mehr), [4.5, 9, 13.5]);
 });
 
 test('ein umgestellter Ablauf wächst nicht mehr mit', () => {
   const ablaeufe = kopie();
   ablaeufe.find(a => a.id === 'bestellung').im_system = 'ja';
   const p = wachstumsprobe(ablaeufe, stunden, 20);
-  assert.deepEqual([p.heute, p.mehr, p.digital, p.beimInhaber], [35, 7, 6, 1.8]);
+  assert.deepEqual([p.heute, p.mehr, p.digital, p.beimInhaber], [36, 7.2, 6, 1.8]);
   assert.equal(p.zeilen.find(z => z.id === 'bestellung').heute, 0);
 });
 
@@ -50,7 +50,7 @@ test('alles digital: keine Handarbeit, kein Engpass', () => {
 
 test('ein gespeicherter Stand ohne Stunden rechnet mit den Stammdaten; fehlt beides, zählt null', () => {
   const alt = kopie().map(({ handarbeit_std, ...rest }) => rest);
-  assert.equal(wachstumsprobe(alt, stunden, 20).heute, 44);
+  assert.equal(wachstumsprobe(alt, stunden, 20).heute, 45);
   const p = wachstumsprobe(alt, {}, 20);
   assert.deepEqual([p.heute, p.mehr, p.engpass], [0, 0, null]);
   assert.ok(p.zeilen.every(z => Number.isFinite(z.heute) && Number.isFinite(z.mehr)));

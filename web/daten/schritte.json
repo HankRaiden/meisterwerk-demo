@@ -45,10 +45,10 @@
     "kurz": "Systeme",
     "wirkung": "Intern",
     "feld": "unten-links",
-    "kaeufer_will": "Ein Käufer will mehr Aufträge annehmen können, ohne im gleichen Maß Leute einzustellen.",
+    "kaeufer_will": "Ein Käufer will mehr Aufträge annehmen können, ohne dass die Schreibarbeit im gleichen Maß mitwächst.",
     "abgrenzung": "Hier geht es darum, wer die Routine erledigt: Menschen oder die Technik. Wie gearbeitet wird und wo es steht, misst Schritt 2.",
     "team_zeile": "",
-    "testfrage": "Könnten Sie 20 % mehr Aufträge annehmen, ohne neue Leute einzustellen?",
+    "testfrage": "Könnten Sie 20 % mehr Aufträge annehmen, ohne selbst mehr zu arbeiten?",
     "werkzeug": "kennzahlen",
     "werkzeug_name": "Wachstumsprobe",
     "messgroessen": ["digitale_reife"]

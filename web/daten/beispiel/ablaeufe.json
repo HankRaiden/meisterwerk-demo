@@ -30,7 +30,7 @@
      "ausloeser": "", "schritte": [], "ergebnis": ""},
     {"id": "reklamation", "name": "Reklamation bearbeiten", "stand": "offen", "zustaendig": "GF", "pruefung": "2027-02", "im_system": "teils", "handarbeit_std": 2,
      "ausloeser": "", "schritte": [], "ergebnis": ""},
-    {"id": "einarbeitung", "name": "Neue Mitarbeitende einarbeiten", "stand": "offen", "zustaendig": "KL", "pruefung": "2027-06", "im_system": "zettel", "handarbeit_std": 0,
+    {"id": "einarbeitung", "name": "Neue Mitarbeitende einarbeiten", "stand": "offen", "zustaendig": "KL", "pruefung": "2027-06", "im_system": "zettel", "handarbeit_std": 1,
      "ausloeser": "", "schritte": [], "ergebnis": ""}
   ],
   "diktat": {

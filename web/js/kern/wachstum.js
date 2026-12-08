@@ -1,5 +1,6 @@
 // Wachstumsprobe zu Schritt 4 (Digitale, skalierbare Systeme):
-// Was kosten mehr Aufträge an Handarbeit, und wo wird es zuerst eng?
+// Was kosten mehr Aufträge an Schreibarbeit von Hand (Zettel, Abtippen, Nachtragen),
+// und wo wird es zuerst eng? Die Arbeit beim Kunden zählt nicht mit.
 //
 // Annahme, die auch auf der Seite steht: Was von Hand läuft, wächst mit den Aufträgen.
 // Was digital läuft, wächst nicht mit. Die Stunden je Ablauf sind geschätzt.
