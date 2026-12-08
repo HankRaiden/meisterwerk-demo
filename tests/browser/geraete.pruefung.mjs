@@ -1,7 +1,7 @@
 // Jede Breite, jeder Bildschirm: nichts rollt seitlich, nichts ragt hinaus;
 // am Handy sind Tippflächen groß genug und die Hauptzahl bleibt beim Bedienen sichtbar.
 import assert from 'node:assert/strict';
-import { UEBERLAUF, TIPPFLAECHEN } from './hilfe-messen.mjs';
+import { UEBERLAUF, TIPPFLAECHEN, ABGESCHNITTEN, KLEINE_SCHRIFT } from './hilfe-messen.mjs';
 
 const BREITEN = [320, 360, 390, 430, 600, 768, 1024, 1180, 1440];
 
@@ -17,13 +17,16 @@ async function gehe(t, route) {
   await t.warteBis(`location.hash === '#/${route}' && document.querySelector('main').firstElementChild && !document.querySelector('main').firstElementChild.dataset.alt`);
 }
 
-async function messe(t, ort, breite, verstoesse) {
+// finger: Das Gerät wird mit dem Finger bedient (Handy, Tablet hoch und quer).
+async function messe(t, ort, breite, verstoesse, finger = breite < 900) {
   // Ist die Seite breiter als das Handy, verkleinert der Browser sie, und das Fenster wächst mit. Dann greift die Messung darunter nicht.
   const fenster = await t.js('innerWidth');
   if (fenster !== breite) verstoesse.push(`${breite} ${ort}: Seite ist ${fenster} breit, der Browser verkleinert sie`);
   for (const v of await t.js(UEBERLAUF)) verstoesse.push(`${breite} ${ort}: ${v}`);
   for (const v of await t.js(PLATZHALTER)) verstoesse.push(`${breite} ${ort}: Beispieltext abgeschnitten ${v}`);
-  if (breite <= 430) for (const v of await t.js(TIPPFLAECHEN)) verstoesse.push(`${breite} ${ort}: Tippfläche ${v}`);
+  for (const v of await t.js(ABGESCHNITTEN)) verstoesse.push(`${breite} ${ort}: Wort abgeschnitten ${v}`);
+  for (const v of await t.js(KLEINE_SCHRIFT)) verstoesse.push(`${breite} ${ort}: Schrift zu klein ${v}`);
+  if (finger) for (const v of await t.js(TIPPFLAECHEN)) verstoesse.push(`${breite} ${ort}: Tippfläche ${v}`);
 }
 
 export async function pruefe(t) {
@@ -44,6 +47,37 @@ export async function pruefe(t) {
     }
   }
   assert.deepEqual(verstoesse, []);
+
+  // Große Schrift am Handy: Auch dann rollt nichts seitlich, und kein Wort und kein Beispieltext ist abgeschnitten.
+  const gross = [];
+  await t.oeffne('/demo#/cockpit', 390);
+  await t.js(`(() => { const z = JSON.parse(localStorage.getItem('mw:zustand:v1')); z.schrift = 'gross'; localStorage.setItem('mw:zustand:v1', JSON.stringify(z)); return true; })()`);
+  for (const breite of [320, 390]) {
+    await t.oeffne('/demo#/cockpit', breite);
+    assert.equal(await t.js('document.documentElement.dataset.schrift'), 'gross');
+    for (const route of ROUTEN) {
+      if (route !== 'cockpit') await gehe(t, route);
+      await messe(t, `#/${route} (große Schrift)`, breite, gross);
+    }
+  }
+  await t.js(`(() => { const z = JSON.parse(localStorage.getItem('mw:zustand:v1')); z.schrift = 'normal'; localStorage.setItem('mw:zustand:v1', JSON.stringify(z)); return true; })()`);
+  assert.deepEqual(gross, []);
+
+  // Tablet im Querformat: Seitenleiste wie am Rechner, bedient wird mit dem Finger. Jede Tippfläche ist groß genug.
+  const quer = [];
+  for (const breite of [1024, 1180]) {
+    await t.oeffne('/demo#/cockpit', breite, { beruehrung: true });
+    await t.js(`document.querySelectorAll('.leiste details').forEach(d => { d.open = true; })`);
+    for (const route of ROUTEN) {
+      if (route !== 'cockpit') await gehe(t, route);
+      for (const v of await t.js(TIPPFLAECHEN)) quer.push(`${breite} #/${route}: Tippfläche ${v}`);
+    }
+    for (const seite of SEITEN) {
+      await t.oeffne(seite, breite, { bereit: seite === '/', beruehrung: true });
+      for (const v of await t.js(TIPPFLAECHEN)) quer.push(`${breite} ${seite}: Tippfläche ${v}`);
+    }
+  }
+  assert.deepEqual([...new Set(quer.map(v => v.replace(/^\d+ \S+: /, '')))].slice(0, 40), []);
 
   // Die große Tippfläche verändert den Abstand im Text nicht: Titel und Zeile darunter bleiben beieinander.
   await t.oeffne('/demo#/cockpit', 390);
@@ -88,5 +122,19 @@ export async function pruefe(t) {
     await t.tippe('#' + await t.js(`[...document.querySelectorAll('input[data-annahme]')].pop().id`), '55');
     assert.ok((await t.text('[data-preis-im-blick]')).includes(await t.text('[data-wert="preis-unten"]')), 'Der Streifen zeigt die Spanne nach der Eingabe');
     assert.equal(await imBild('[data-preis-im-blick]'), true);
+  }
+
+  // Handy im Querformat (844 × 390): Kopf und Unterleiste rollen mit, damit dem Inhalt mehr als die halbe Höhe bleibt.
+  for (const route of ['aktionsplan', 'notfall', 'cockpit']) {
+    await t.oeffne(`/demo#/${route}`, 844);
+    await t.cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
+    await t.warte(120);
+    await t.js('window.scrollTo(0, 400)');
+    await t.warte(120);
+    const quer = await t.js(`(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const oben = Math.max(0, r('.kopf').bottom, r('.unterleiste').bottom);
+      return { frei: Math.round(r('.fussleiste').top - oben), hoehe: innerHeight, leisteUnten: Math.round(r('.fussleiste').bottom), breit: document.documentElement.scrollWidth <= innerWidth }; })()`);
+    assert.ok(quer.frei >= quer.hoehe * 0.8, `Querformat #/${route}: Dem Inhalt bleiben ${quer.frei} von ${quer.hoehe} Pixel`);
+    assert.equal(quer.leisteUnten, quer.hoehe, 'Die Leiste unten bleibt stehen');
+    assert.equal(quer.breit, true);
   }
 }

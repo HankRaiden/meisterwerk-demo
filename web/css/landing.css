@@ -20,6 +20,8 @@
 .lp-nav a:hover { color: var(--akzent-text); }
 .lp-kopf .btn { flex: none; }
 .lp-kopf-rechts { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+/* Der Platz ist von Anfang an da, damit nichts springt. Zu sehen ist der Knopf, sobald er arbeitet. */
+[data-schema-schalter]:not([data-bereit]) { visibility: hidden; }
 
 /* Held */
 .lp-held { padding-block: clamp(28px, 6vw, 88px) var(--lp-raum); border-bottom: 1px solid var(--linie); }

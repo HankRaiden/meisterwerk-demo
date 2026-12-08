@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lebenswerk-meisterwerk.vercel.app/sitemap.xml

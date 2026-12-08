@@ -19,6 +19,35 @@ export const UEBERLAUF = `(() => {
   return liste.slice(0, 6);
 })()`;
 
+// Kein Wort ist abgeschnitten: Text, der in seinem Kasten nicht ganz zu sehen ist („Verkaufsr…“).
+export const ABGESCHNITTEN = `(() => {
+  const kurz = ${KURZ}, sichtbar = ${SICHTBAR};
+  const liste = [];
+  for (const e of document.body.querySelectorAll('*')) {
+    if (!sichtbar(e) || !e.checkVisibility() || e.closest('.sr-only, [data-falle], svg, select, textarea, input')) continue;
+    if (![...e.childNodes].some(k => k.nodeType === 3 && k.textContent.trim())) continue;
+    const s = getComputedStyle(e);
+    const fest = w => w === 'hidden' || w === 'clip';
+    if (!fest(s.overflowX) && !fest(s.overflowY)) continue;
+    if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2) liste.push(kurz(e) + ' braucht ' + e.scrollWidth + ', hat ' + e.clientWidth);
+  }
+  return liste.slice(0, 6);
+})()`;
+
+// Keine Schrift unter 11 Pixel. Darunter liest ein Mensch über 60 am Handy nicht mehr mühelos.
+// 11 Pixel tragen nur die Wörter in der Leiste unten; jede andere Beschriftung hat mindestens 12.
+export const KLEINE_SCHRIFT = `(() => {
+  const sichtbar = ${SICHTBAR};
+  const liste = new Set();
+  for (const e of document.body.querySelectorAll('*')) {
+    if (!sichtbar(e) || !e.checkVisibility() || e.closest('.sr-only, [data-falle], svg, [aria-hidden="true"]')) continue;
+    if (![...e.childNodes].some(k => k.nodeType === 3 && k.textContent.trim())) continue;
+    const groesse = parseFloat(getComputedStyle(e).fontSize);
+    if (groesse < (e.closest('.fussleiste') ? 11 : 12)) liste.add(groesse + 'px ' + e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]);
+  }
+  return [...liste].slice(0, 8);
+})()`;
+
 // Tippflächen mindestens 44 × 44, Schrift in Eingaben mindestens 16 px.
 // Ausgenommen: Verweise im Fließtext (WCAG 2.5.8) und Kästchen, deren Beschriftung die Fläche trägt.
 export const TIPPFLAECHEN = `(() => {

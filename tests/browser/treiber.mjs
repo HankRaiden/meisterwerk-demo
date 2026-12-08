@@ -106,10 +106,11 @@ export async function starte() {
     cdp,
     // Öffnet eine Adresse. Wartet, bis die Seite sich als bereit meldet
     // (data-bereit an <html>), sofern sie das tut.
-    async oeffne(pfad, breite = 1280, { bereit = true } = {}) {
+    // beruehrung: ein Gerät mit Finger statt Maus, auch in der Breite eines Tablets im Querformat.
+    async oeffne(pfad, breite = 1280, { bereit = true, beruehrung } = {}) {
       const mobil = breite < 900;
       await cdp('Emulation.setDeviceMetricsOverride', { width: breite, height: mobil ? 844 : 900, deviceScaleFactor: 1, mobile: mobil });
-      await cdp('Emulation.setTouchEmulationEnabled', { enabled: mobil });
+      await cdp('Emulation.setTouchEmulationEnabled', { enabled: beruehrung === undefined ? mobil : beruehrung });
       await cdp('Page.navigate', { url: 'about:blank' });
       await cdp('Page.navigate', { url: basis + pfad });
       if (bereit) await warteAuf('html[data-bereit]');

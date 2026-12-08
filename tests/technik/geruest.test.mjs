@@ -64,3 +64,38 @@ test('Kein Bildschirm verwendet den Namen einer Aktion der Schale (sonst öffnet
     }
   }
 });
+
+const ADRESSE = 'https://lebenswerk-meisterwerk.vercel.app';
+
+test('Eine Adresse: Die Nebenadressen leiten auf lebenswerk-meisterwerk.vercel.app weiter', () => {
+  const v = json('vercel.json');
+  for (const gast of ['meisterwerk-demo-mu.vercel.app', 'meisterwerk-demo-turkeytrader.vercel.app']) {
+    const regel = (v.redirects || []).find(r => (r.has || []).some(h => h.type === 'host' && h.value === gast));
+    assert.ok(regel, gast);
+    assert.equal(regel.source, '/:pfad*');
+    assert.equal(regel.destination, `${ADRESSE}/:pfad*`);
+    assert.equal(regel.permanent, true);
+  }
+  assert.match(lies('web/index.html'), new RegExp(`<link rel="canonical" href="${ADRESSE}/">`));
+});
+
+test('Suchmaschinen finden die Landingpage: robots.txt und Sitemap nennen die eine Adresse', () => {
+  const robots = lies('web/robots.txt');
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.match(robots, /^Allow: \/$/m);
+  assert.equal(/Disallow: \/\S/.test(robots), false, 'Die Demo ist über ihre Kopfzeile ausgenommen; gesperrt würde die Suchmaschine das nicht lesen');
+  assert.match(robots, new RegExp(`^Sitemap: ${ADRESSE}/sitemap\\.xml$`, 'm'));
+  const karte = lies('web/sitemap.xml');
+  assert.deepEqual([...karte.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [`${ADRESSE}/`], 'nur die Landingpage; Demo, Impressum und Datenschutz sind ausgenommen');
+});
+
+test('Falsche Adresse: eine eigene Seite mit Weg zurück, nicht im Suchindex', () => {
+  const seite = lies('web/404.html');
+  assert.match(seite, /<html lang="de">/);
+  assert.match(seite, /<meta name="robots" content="noindex">/);
+  assert.match(seite, /<h1>Diese Seite gibt es nicht\.<\/h1>/);
+  assert.match(seite, /href="\/"[^>]*>Zur Startseite</);
+  assert.match(seite, /\/js\/schema-frueh\.js/);
+  assert.equal(/style=|<style|onclick=/.test(seite), false, 'nichts, was die Richtlinie sperrt');
+  assert.equal(/\b(ich|mir|mich)\b/i.test(seite.replace(/<[^>]+>/g, ' ')), false);
+});

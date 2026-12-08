@@ -19,3 +19,9 @@
 .text-fuss { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-6) var(--text-rand); border-top: 1px solid var(--linie); font-size: 14px; color: var(--text-leise); }
 .text-fuss a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
 @media print { .text-kopf nav, .text-fuss { display: none; } }
+
+/* Seite für falsche Adressen: zwei Wege zurück. */
+.text-wege { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8, 27.2px) !important; }
+.text-inhalt a.btn { text-decoration: none; }
+.text-inhalt a.btn-primary { color: var(--auf-akzent); }
+.text-inhalt a.btn-secondary { color: var(--color-text); }

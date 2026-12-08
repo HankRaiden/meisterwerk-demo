@@ -39,7 +39,11 @@ export function starte(port = 0, { ohneDatenbank = false } = {}) {
       const ziel = normalize(join(WEB, decodeURIComponent(url.pathname)));
       if (ziel !== WEB && !ziel.startsWith(WEB + sep)) { antwort.writeHead(403).end('Nicht erlaubt'); return; }
       const datei = await finde(ziel);
-      if (!datei) { antwort.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; }
+      if (!datei) {
+        // Wie bei Vercel: Eine falsche Seitenadresse bekommt 404.html, eine fehlende Datei nur die Meldung.
+        if (extname(ziel) === '') { antwort.writeHead(404, { ...fest, 'content-type': ARTEN['.html'], 'cache-control': 'no-store' }).end(await readFile(join(WEB, '404.html'))); return; }
+        antwort.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return;
+      }
       let inhalt = await readFile(datei);
       if (ohneDatenbank && datei === join(WEB, 'js', 'konfig.js')) {
         inhalt = inhalt.toString('utf8').replace(/export const KONFIG = \{[^}]*\};/, "export const KONFIG = { url: '', schluessel: '' };");

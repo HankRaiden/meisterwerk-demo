@@ -116,7 +116,7 @@ if (schalter) {
     benenne();
   });
   benenne();
-  schalter.hidden = false;
+  schalter.dataset.bereit = 'ja';
 }
 
 document.documentElement.dataset.bereit = 'ja';

@@ -6,9 +6,9 @@ import { knopf, verweis } from '../bausteine.js';
 import { kurzprofilVon, kurzprofil } from '../kern/werk.js';
 
 const FELDER = [
-  ['branche', 'Branche', 'zum Beispiel: Heizung und Sanitär', 80],
+  ['branche', 'Branche', 'zum Beispiel: Heizung, Sanitär', 80],
   ['region', 'Region, grob', 'zum Beispiel: Süddeutschland', 80],
-  ['groesse', 'Größe', 'zum Beispiel: 20–30 Mitarbeitende', 80],
+  ['groesse', 'Größe', 'zum Beispiel: 20–30 Leute', 80],
   ['satz', 'Wofür das Unternehmen steht', '', 200],
   ['kontakt', 'Kontakt über', 'zum Beispiel: Ihr Steuerberater', 80],
 ];

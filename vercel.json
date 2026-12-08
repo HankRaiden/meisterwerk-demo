@@ -5,6 +5,30 @@
   "installCommand": null,
   "outputDirectory": "web",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:pfad*",
+      "has": [
+        {
+          "type": "host",
+          "value": "meisterwerk-demo-mu.vercel.app"
+        }
+      ],
+      "destination": "https://lebenswerk-meisterwerk.vercel.app/:pfad*",
+      "permanent": true
+    },
+    {
+      "source": "/:pfad*",
+      "has": [
+        {
+          "type": "host",
+          "value": "meisterwerk-demo-turkeytrader.vercel.app"
+        }
+      ],
+      "destination": "https://lebenswerk-meisterwerk.vercel.app/:pfad*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

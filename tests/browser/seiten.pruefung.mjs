@@ -22,6 +22,25 @@ export async function pruefe(t) {
   assert.equal(await t.js('location.hash'), '#/pakete');
   await t.klick('[data-sicht="inhaber"]');
 
+  // Falsche Adresse: eine eigene Seite mit Weg zurück, als „nicht gefunden“ gemeldet.
+  assert.deepEqual(t.fehler(), [], 'bis hierher keine Fehler in der Konsole');
+  for (const breite of [1280, 390]) {
+    await t.oeffne('/gibt-es-nicht', breite, { bereit: false });
+    await t.warteAuf('main h1');
+    assert.equal(await t.text('h1'), 'Diese Seite gibt es nicht.');
+    assert.equal(await t.js(`fetch('/gibt-es-nicht').then(a => a.status)`), 404);
+    assert.equal(await t.js('document.documentElement.scrollWidth <= innerWidth'), true);
+    const wege = await t.js(`[...document.querySelectorAll('main a.btn')].map(a => ({ ziel: a.getAttribute('href'), text: a.textContent.trim(), hoehe: Math.round(a.getBoundingClientRect().height) }))`);
+    assert.deepEqual(wege.map(w => [w.ziel, w.text]), [['/', 'Zur Startseite'], ['/demo', 'Zur Demo']]);
+    assert.ok(wege.every(w => w.hoehe >= 44));
+    assert.equal(await t.js(`getComputedStyle(document.querySelector('h1')).fontFamily.includes('Barlow Condensed')`), true, 'Schrift geladen');
+  }
+  // Ein fehlendes Bild oder Skript bekommt keine ganze Seite, nur die Meldung.
+  assert.equal(await t.js(`fetch('/js/gibt-es-nicht.js').then(a => a.status)`), 404);
+  // Der Browser meldet jede dieser Antworten in der Konsole. Das ist hier gewollt; alles andere bleibt ein Fehler.
+  assert.deepEqual(t.fehler().filter(f => !/status of 404/.test(f)), []);
+  t.leereFehler();
+
   // Rechtsseiten: eigenständig, mit Rückweg, ohne Überlauf am Handy.
   for (const [pfad, titel] of [['/impressum', /Wer hinter Meisterwerk steht/], ['/datenschutz', /Was mit Ihren Daten geschieht/]]) {
     for (const breite of [1280, 390]) {

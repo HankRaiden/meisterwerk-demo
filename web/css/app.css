@@ -21,7 +21,7 @@ main:focus { outline: none; }
 .leiste-zu { display: none; }
 .leiste-titel {
   display: block; margin: 0 0 var(--space-2); padding-inline: var(--space-3);
-  font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-leise);
+  font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-leise);
 }
 .leiste-sicht .leiste-titel { padding-inline: 0; }
 .leiste-app { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -125,11 +125,6 @@ main:focus { outline: none; }
   .fussleiste [aria-current="true"] { border-top-color: var(--akzent-text); color: var(--akzent-text); }
   .fussleiste a:active, .fussleiste button:active { background: var(--akzent-toenung); }
   .meldung { bottom: calc(var(--fuss-hoehe) + env(safe-area-inset-bottom) + 12px); }
-}
-/* Kleines Handy: Marke, große Schrift, Hell/Dunkel und Kontakt passen in eine Zeile. */
-@media (max-width: 359.98px) {
-  .kopf { gap: var(--space-2); }
-  .kopf-marke .marke { letter-spacing: 0.08em; }
 }
 
 /* ── Bausteine ──────────────────────────────────────────────────────── */
@@ -242,7 +237,7 @@ main:focus { outline: none; }
 .lageplan-feld[data-aktiv] { fill: var(--akzent-flaeche); stroke: var(--akzent-flaeche); }
 .lageplan figcaption { font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--akzent-text); }
 .seitenkopf .lageplan + * { margin-top: 0; }
-.schritt-wirkung { margin-left: var(--space-2); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--akzent-text); vertical-align: middle; white-space: nowrap; }
+.schritt-wirkung { margin-left: var(--space-2); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--akzent-text); vertical-align: middle; white-space: nowrap; }
 @media (max-width: 899.98px) { .lageplan { width: 64px; margin-left: var(--space-3); } }
 .testfrage { display: grid; gap: 2px; max-inline-size: 62ch; padding: var(--space-3) var(--space-4); border-left: 2px solid var(--akzent-text); background: var(--akzent-toenung); }
 .testfrage span:last-child { font-family: var(--font-heading); font-weight: 600; font-size: 22px; line-height: 1.2; }
@@ -269,7 +264,7 @@ main:focus { outline: none; }
 
 .tabelle { border-block: 1px solid var(--linie); }
 .tabelle-kopf, .zeile.bereich { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 4fr); align-items: center; gap: var(--space-4); }
-.tabelle-kopf { padding: var(--space-2) 0; border-bottom: 1px solid var(--linie); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.tabelle-kopf { padding: var(--space-2) 0; border-bottom: 1px solid var(--linie); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
 .zeilenliste { margin: 0; padding: 0; list-style: none; }
 .zeilenliste > li + li { border-top: 1px solid var(--linie-fein); }
 .zeile { min-height: 56px; padding: var(--space-2) 0; }
@@ -497,7 +492,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
   .zweizahlen { gap: var(--space-4); }
   .zweizahl + .zweizahl { padding-left: var(--space-4); }
   .zweizahl .kennzahl-zahl { font-size: 60px; }
-  .skala-stufe span { font-size: 11px; hyphens: auto; }
+  .skala-stufe span { font-size: 12px; hyphens: auto; }
   .messzeile { grid-template-columns: minmax(0, 1fr) auto; }
   .mess-wert { text-align: right; }
   .mess-balken, .mess-beleg { grid-column: 1 / -1; }
@@ -522,7 +517,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
   margin-inline: calc(var(--rand) * -1); padding: var(--space-3) var(--rand); border-block: 1px solid var(--linie); background: var(--color-bg);
 }
 .streifen > div { display: grid; gap: 1px; }
-.streifen-name { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.streifen-name { font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
 .streifen-zahl { font-family: var(--font-heading); font-weight: 600; font-size: 30px; line-height: 1; }
 .streifen-breit .streifen-zahl { color: var(--warnung); }
 
@@ -588,9 +583,10 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 .fussnote-fest { padding: var(--space-3) var(--space-4); border-left: 2px solid var(--color-text); font-size: 15px; color: var(--color-text); }
 
 @media (max-width: 899.98px) {
-  .streifen { grid-template-columns: auto auto 1fr auto; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
+  /* Passt ein Name nicht in seine Spalte, bricht er in zwei Zeilen. Die Zahlen bleiben auf einer Linie. */
+  .streifen { grid-template-columns: auto auto 1fr auto; align-items: end; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
   .streifen-zahl { font-size: 22px; }
-  .streifen-name { font-size: 10px; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .streifen-name { font-size: 12px; line-height: 1.2; letter-spacing: 0.02em; }
   .eintrag > p, .eintrag-kopf { padding-left: 0; }
   .eingaben { grid-template-columns: minmax(0, 1fr); }
   .ergebnis .kennzahlen-drei { grid-template-columns: minmax(0, 1fr); }
@@ -871,7 +867,7 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
 .blatt-satz { font-family: var(--font-heading); font-size: 20px; font-weight: 600; line-height: 1.25; }
 .blatt-tabelle, .blatt-linien { margin: 0; padding: 0; list-style: none; }
 .blatt-tabelle > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--linie-fein); line-height: 1.35; }
-.blatt-tabelle > .blatt-spalten { padding-top: 0; border-bottom-color: var(--linie); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.blatt-tabelle > .blatt-spalten { padding-top: 0; border-bottom-color: var(--linie); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
 .blatt-tabelle [data-offen] .blatt-wert { color: var(--warnung); font-weight: 500; }
 .blatt-linien { display: grid; gap: var(--space-3); }
 .blatt-linien > li { display: flex; align-items: flex-end; gap: var(--space-3); min-height: 30px; font-size: 15px; }
@@ -933,7 +929,7 @@ select.input.input-klein { min-height: 44px; min-width: 200px; max-width: 100%; 
 .eintrag[data-da] .eintrag-text { display: none; }
 
 /* Blatt für die Bank: Zwischenüberschriften auf dem Blatt. */
-.blatt-titel { margin-top: var(--space-2); font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
+.blatt-titel { margin-top: var(--space-2); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-leise); }
 .blatt-titel + .blatt-tabelle { margin-top: calc(-1 * var(--space-2)); border-top: 1px solid var(--linie); }
 .blatt-wert { font-variant-numeric: tabular-nums; }
 
@@ -1152,3 +1148,31 @@ html[data-schrift="gross"] .krumen { font-size: 16px; }
 @media (hover: hover) { .leiste-gruppe > summary:hover { background: var(--akzent-toenung); color: var(--color-text); } }
 .leiste-gruppe > .leiste-liste { padding-bottom: var(--space-2); }
 html[data-schrift="gross"] .leiste-gruppe > summary { font-size: 19px; }
+
+/* ── Mit dem Finger bedient ─────────────────────────────────────────────
+   Tablet hoch und quer: Jede Tippfläche ist mindestens 44 Pixel hoch,
+   auch dort, wo das Layout dem am Rechner gleicht. */
+@media (pointer: coarse) {
+  .leiste-liste a, .leiste-liste button, .leiste-recht a, .wort-ort { min-height: 44px; }
+  /* Einzeln stehende Verweise: Die Fläche wächst über den Text hinaus, ohne den Satz zu verschieben. */
+  .woche-titel, .mess-name a, .eintrag-meta a, .heute-liste .zeile > a { display: inline-block; padding-block: 14px; margin-block: -14px; }
+}
+
+/* ── Kleines Handy (unter 360 Pixel) ──────────────────────────────────
+   Alles passt in die Zeile, kein Wort ist abgeschnitten. */
+@media (max-width: 359.98px) {
+  .kopf { gap: var(--space-2); }
+  .kopf-marke .marke { letter-spacing: 0.08em; }
+  .fussleiste a, .fussleiste button { padding-inline: 0; letter-spacing: -0.01em; }
+  html[data-schrift="gross"] .fussleiste span { font-size: 11px; }
+  .streifen { gap: var(--space-2) var(--space-3); }
+  .streifen-name { letter-spacing: 0; }
+}
+
+/* ── Handy im Querformat ──────────────────────────────────────────────
+   Wenig Höhe: Kopf und Unterleiste rollen mit dem Inhalt weg. Die Leiste
+   unten bleibt, damit der Weg zu jedem Bereich einen Tipp entfernt ist. */
+@media (max-height: 500px) and (max-width: 899.98px) {
+  .kopf, .unterleiste { position: static; }
+  main, .unterleiste:not([hidden]) ~ main { --klebt-oben: 0px; }
+}
