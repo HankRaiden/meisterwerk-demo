@@ -11,7 +11,8 @@ export function einstellung(umgebung) {
     // Supabase sperrt die Ports 25 und 587. Bleibt der Port mit sofortiger Verschlüsselung.
     port: Number(lies('SMTP_PORT')) || 465,
     benutzer,
-    passwort: String(umgebung('SMTP_PASSWORT') || ''),
+    // Ein Enter nach dem Passwort landet im Feld von Supabase mit. Leerzeichen gehören zum Passwort.
+    passwort: String(umgebung('SMTP_PASSWORT') || '').replace(/[\r\n]+$/, ''),
     von: lies('MAIL_ABSENDER') || benutzer,
     seite: (lies('SEITE') || 'https://lebenswerk-meisterwerk.vercel.app').replace(/\/+$/, ''),
   };

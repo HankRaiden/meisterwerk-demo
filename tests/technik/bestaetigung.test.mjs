@@ -123,6 +123,13 @@ test('Einstellung: Standard ist der Postausgang von mailbox.org auf Port 465, Ab
   assert.equal(einstellung(umgebung({ ...VOLL, SEITE: 'https://x.de/' })).seite, 'https://x.de');
 });
 
+test('Ein Zeilenumbruch am Ende des Passworts zählt nicht mit (das Feld in Supabase nimmt mehrere Zeilen an)', () => {
+  for (const ende of ['\n', '\r\n', '\n\n']) assert.equal(einstellung(umgebung({ ...VOLL, SMTP_PASSWORT: `geheim${ende}` })).passwort, 'geheim', JSON.stringify(ende));
+  // Leerzeichen gehören zum Passwort und bleiben stehen.
+  assert.equal(einstellung(umgebung({ ...VOLL, SMTP_PASSWORT: ' geh eim ' })).passwort, ' geh eim ');
+  assert.equal(einstellung(umgebung({ ...VOLL, SMTP_BENUTZER: 'ab@firma-beispiel.de\n' })).benutzer, 'ab@firma-beispiel.de');
+});
+
 test('Ohne Passwort wird nichts aus der Datenbank geholt und nichts verschickt', async () => {
   for (const werte of [{}, { SMTP_BENUTZER: 'ab@firma-beispiel.de' }, { SMTP_PASSWORT: 'x' }, { SMTP_BENUTZER: 'kein-at', SMTP_PASSWORT: 'x' }]) {
     const d = db([{ id: '1', email: 'x@y-beispiel.de', schluessel: SCHLUESSEL }]);
