@@ -137,6 +137,23 @@ export async function pruefe(t) {
     const klein = await t.js(`[...document.querySelectorAll('a.btn, button, .lp-nav a, .lp-fuss a')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim())`);
     assert.deepEqual(klein, [], 'Tippflächen unter 44 Pixel');
   }
+
+  // Die Datenbank ist eingerichtet, antwortet aber nicht, und der Besucher klickt doppelt:
+  // ein einziger Aufruf, die Demo öffnet sich trotzdem, die Adresse bleibt zum Nachreichen liegen.
+  await t.leereSpeicher();
+  await t.oeffne('/');
+  await t.js(`import('/js/konfig.js').then(m => { m.KONFIG.url = 'https://test.supabase.co'; m.KONFIG.schluessel = 'oeffentlich'; return true; })`);
+  await t.js(`(() => { window.__aufrufe = []; window.fetch = (adresse, optionen) => { window.__aufrufe.push(String(adresse)); sessionStorage.setItem('aufrufe', String(window.__aufrufe.length)); return new Promise(() => {}); }; })()`);
+  await t.tippe(FELD, 'inhaber@beispielbetrieb.de');
+  const geklickt = Date.now();
+  await t.js(`(() => { const k = document.querySelector('${FORM} button[type="submit"]'); k.click(); k.click(); })()`);
+  assert.equal(await t.js(`document.querySelector('${FORM} button[type="submit"]').getAttribute('aria-busy')`), 'true');
+  await t.warteBis(`location.pathname === '/demo'`);
+  assert.ok(Date.now() - geklickt < 4000, 'die Demo öffnet sich, ohne auf die Datenbank zu warten');
+  assert.equal(await t.js(`sessionStorage.getItem('aufrufe')`), '1', 'der Doppelklick sendet nur einmal');
+  assert.match(await t.js(`localStorage.getItem('mw:zugang:offen')`), /inhaber@beispielbetrieb\.de/, 'die Adresse wartet auf das Nachreichen');
+  await t.leereSpeicher();
+
   await t.setzeZugang(true);
   await farbschema(t);
   await kennzahlen(t);

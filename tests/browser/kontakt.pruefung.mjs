@@ -94,7 +94,7 @@ export async function pruefe(t) {
   assert.equal(mit.messwerte.prozess_dokumentation, 40);
   assert.equal(/800000|jahresergebnis|faktor/.test(JSON.stringify(mit)), false);
 
-  // Start der Demo trotz hängender Verbindung: Der Start wird gemeldet, blockiert aber nichts.
+  // Die Demo startet auch in einem neuen Tab ohne Datenbank. Die hängende Verbindung prüft tests/technik/verbindung.test.mjs.
   await t.js('sessionStorage.clear()');
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.gibtEs('[data-lage]'), true);

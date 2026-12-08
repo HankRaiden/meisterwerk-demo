@@ -161,9 +161,11 @@ export function zeichneSchale(el, k) {
       if (aktion === 'schema') k.speicher.aendere(z => { z.schema = document.documentElement.dataset.schema === 'dunkel' ? 'hell' : 'dunkel'; });
       if (aktion === 'demo-zuruecksetzen') { k.speicher.setzeBeispielZurueck(); schliesse(); k.melde('Die Demo ist zurückgesetzt.'); }
       if (aktion === 'tour-starten' && k.befehle.tourStarten) { schliesse(); k.befehle.tourStarten(); }
-      if (aktion === 'beispiel-zeigen') k.speicher.aendere(z => { z.modus = 'beispiel'; });
-      if (aktion === 'eigene-zeigen') k.speicher.aendere(z => { if (z.eigen) z.modus = 'eigen'; });
-      if (aktion === 'meine-zahlen-loeschen') { k.speicher.loescheEigeneZahlen(); k.melde('Ihre Zahlen sind von diesem Gerät gelöscht.'); }
+      // Die drei Knöpfe am Unternehmen werden neu gezeichnet. Der Fokus geht auf den Knopf, der an ihre Stelle tritt.
+      const fokusAuf = auswahl => { const ziel = el.querySelector(`[data-firma] ${auswahl}`); if (ziel) ziel.focus(); };
+      if (aktion === 'beispiel-zeigen') { k.speicher.aendere(z => { z.modus = 'beispiel'; }); fokusAuf('[data-aktion="eigene-zeigen"]'); }
+      if (aktion === 'eigene-zeigen') { k.speicher.aendere(z => { if (z.eigen) z.modus = 'eigen'; }); fokusAuf('[data-aktion="beispiel-zeigen"]'); }
+      if (aktion === 'meine-zahlen-loeschen') { k.speicher.loescheEigeneZahlen(); k.melde('Ihre Zahlen sind von diesem Gerät gelöscht.'); fokusAuf('a[href="#/meine-zahlen"]'); }
     }
     if (ereignis.target.closest('.leiste a')) schliesse();
   });

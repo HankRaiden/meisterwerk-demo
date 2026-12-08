@@ -28,6 +28,24 @@ test('Die Datenbank prüft dieselben Grenzen wie der Browser', () => {
   for (const teil of ["'mobil'", "'computer'", "'landingpage'", "'demo'", 'eingabe', 'zuviel', 'einwilligung']) assert.ok(klein.includes(teil), teil);
 });
 
+test('Jede Grenze steht als Vergleich am richtigen Feld, in beiden Migrationen', () => {
+  const vergleiche = [
+    `char_length(v_name) < ${GRENZEN.name[0]} or char_length(v_name) > ${GRENZEN.name[1]}`,
+    `char_length(v_email) > ${GRENZEN.email}`,
+    `char_length(v_unternehmen) > ${GRENZEN.unternehmen}`,
+    `char_length(v_telefon) > ${GRENZEN.telefon}`,
+    `char_length(v_branche) > ${GRENZEN.branche}`,
+    'char_length(p_ergebnis::text) > 4000',
+    "coalesce(p_geraet, '') not in ('mobil', 'computer')",
+    "coalesce(p_herkunft, '') not in ('landingpage', 'demo')",
+  ];
+  // Die Adresse wird in Kontakt und Zugang begrenzt; 0002 prüft sie zusätzlich in email_sauber.
+  for (const [name, text, mal] of [['0001', sql, 2], ['0002', lies('supabase/migrations/0002_email_sauber.sql'), 3]]) {
+    for (const v of vergleiche) assert.ok(text.includes(v), `${name}: ${v}`);
+    assert.equal(text.split(`char_length(v_email) > ${GRENZEN.email}`).length - 1, mal, `${name}: Länge der Adresse`);
+  }
+});
+
 test('Kein geheimer Schlüssel im Repo', () => {
   for (const datei of [...dateien('web', ['.js', '.html', '.json']), ...dateien('supabase', ['.sql'])]) {
     assert.equal(/service_role|sb_secret_|SUPABASE_SERVICE/i.test(lies(datei)), false, datei);

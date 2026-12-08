@@ -128,4 +128,24 @@ export async function pruefe(t) {
   await t.klick('.leiste-zu');
   await t.warteBis(`!document.getElementById('leiste').hasAttribute('data-offen')`);
   assert.equal(await menue(), JSON.stringify(['false', null, null]));
+
+  // Aktionsplan: Die Punkte je Maßnahme gelten in der gezeigten Reihenfolge; das steht da.
+  await t.leereSpeicher();
+  await t.oeffne('/demo#/aktionsplan');
+  assert.match(await t.text('main .fussnote'), /gelten in der gezeigten Reihenfolge/);
+  // Ein Plan ohne Maßnahmen, aber mit offenen Fragen heißt nicht „abgearbeitet“:
+  // beste Zahlen eingetragen, die sieben Fragen der Käuferbrille übersprungen.
+  await t.oeffne('/demo#/meine-zahlen');
+  for (const [id, w] of [['prozess_dokumentation', '100'], ['inhaber_unabhaengigkeit', '365'], ['team_kompetenz', '100'], ['wiederkehrende_umsaetze', '100'], ['digitale_reife', '100'], ['kerngebiet', '100']]) await t.tippe(`[data-frage="${id}"]`, w);
+  await t.klick('[data-aktion="weiter"]');
+  await t.warteAuf('[data-blatt="2"]');
+  await t.klick('[data-aktion="weiter"]');
+  await t.warteAuf('[data-blatt="3"]');
+  await t.klick('[data-aktion="auswerten"]');
+  await t.warteBis(`location.hash === '#/ergebnis'`);
+  await t.oeffne('/demo#/aktionsplan');
+  assert.equal(await t.js(`document.querySelectorAll('main input[data-massnahme]').length`), 0);
+  assert.equal(await t.js(`document.querySelectorAll('[data-abschnitt="klaeren"] [data-eintrag]').length`), 7);
+  assert.equal(await t.text('h1'), '7 Punkte sind noch zu klären.');
+  await t.leereSpeicher();
 }

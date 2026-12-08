@@ -115,11 +115,14 @@ export async function pruefe(t) {
 
   // Schalter zurück zum Beispiel und wieder hin.
   await t.klick('[data-aktion="beispiel-zeigen"]');
+  // Die Tastatur behält ihren Platz: Der Fokus steht auf dem Knopf, der an derselben Stelle erscheint.
+  assert.equal(await t.js('document.activeElement.dataset.aktion'), 'eigene-zeigen');
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-wert="score"]'), '38');
   await t.oeffne('/demo#/ergebnis');
   assert.equal(await t.text('[data-wert="score"]'), '24', 'das Ergebnis zeigt immer die eigenen Zahlen');
   await t.klick('[data-aktion="eigene-zeigen"]');
+  assert.equal(await t.js('document.activeElement.dataset.aktion'), 'beispiel-zeigen');
 
   // Team und Käufer sehen immer das Beispiel.
   await t.klick('[data-sicht="kaeufer"]');
@@ -128,8 +131,13 @@ export async function pruefe(t) {
   await t.klick('[data-sicht="inhaber"]');
 
   // Löschen entfernt die Zahlen von diesem Gerät.
-  await t.oeffne('/demo#/schritt/2');
+  // Auch auf dem ersten Blatt der Eingabe: Was gerade getippt ist, verschwindet mit.
+  await t.oeffne('/demo#/meine-zahlen');
+  await t.tippe('[data-frage="prozess_dokumentation"]', '77');
+  assert.equal(await t.js(wert('[data-frage="prozess_dokumentation"]')), '77');
   await t.klick('[data-aktion="meine-zahlen-loeschen"]');
+  assert.equal(await t.js(wert('[data-frage="prozess_dokumentation"]')), '', 'getippte Werte bleiben nach dem Löschen nicht stehen');
+  assert.equal(await t.js(`document.activeElement.matches('.leiste a.btn[href="#/meine-zahlen"]')`), true, 'nach dem Löschen steht der Fokus auf „Mit meinen Zahlen rechnen“');
   assert.equal(await t.js(`/"eigen":null/.test(localStorage.getItem('mw:zustand:v1')) && !/300000/.test(localStorage.getItem('mw:zustand:v1'))`), true);
   await t.oeffne('/demo#/cockpit');
   assert.equal(await t.text('[data-wert="score"]'), '38');

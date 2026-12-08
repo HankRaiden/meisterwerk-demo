@@ -13,12 +13,16 @@ const ABSCHNITTE = [
 ];
 const summePunkte = lage => lage.ergebnis.messgroessen.reduce((s, m) => s + m.punkte, 0);
 
+// Der Plan hat keine Maßnahme mehr, die Punkte bringt. Was unter „Klären“ steht, ist trotzdem noch offen.
+const offeneFragen = n => n === 0 ? 'Der Plan ist abgearbeitet.'
+  : `${n === 1 ? 'Ein Punkt ist' : `${zahl(n)} Punkte sind`} noch zu klären.`;
+
 function fuelle(el, k) {
   const { lage } = k;
   const e = lage.ergebnis;
   el.querySelector('h1').textContent = lage.plan.prognose_score > lage.ergebnisBasis.score
     ? `Der Plan hebt den Score von ${zahl(lage.ergebnisBasis.score)} auf ${zahl(lage.plan.prognose_vorsichtig)} bis ${zahl(lage.plan.prognose_score)} Punkte.`
-    : 'Der Plan ist abgearbeitet.';
+    : offeneFragen(lage.plan.klaeren.length);
 
   const streifen = el.querySelector('[data-streifen]');
   zaehle(streifen.querySelector('[data-wert="score"]'), e.score);
@@ -161,7 +165,7 @@ export const aktionsplan = {
 
       plan.hinweis ? h('p', { class: 'einleitung' }, plan.hinweis) : null,
       h('p', { class: 'leise', data: { fortschritt: true }, 'aria-live': 'polite' }),
-      h('p', { class: 'fussnote' }, 'Wirkung und Aufwand der Maßnahmen sind Erfahrungswerte, keine Messungen. Erledigte Maßnahmen zählen als belegt, weil sie ihren Beleg im System hinterlassen.'),
+      h('p', { class: 'fussnote' }, 'Wirkung und Aufwand der Maßnahmen sind Erfahrungswerte, keine Messungen. Die Punkte je Maßnahme gelten in der gezeigten Reihenfolge. Erledigte Maßnahmen zählen als belegt, weil sie ihren Beleg im System hinterlassen.'),
       h('div', { class: 'knopfzeile' },
         h('a', { class: 'btn btn-primary', href: '#/preishebel' }, 'Was das in Euro heißt'),
         h('a', { class: 'btn btn-secondary', href: '#/fahrplan' }, 'Fahrplan'),
