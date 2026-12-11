@@ -2,7 +2,7 @@
 
 **Vom Lebenswerk zum Meisterwerk.** Klickbare Produkt-Demo für Geschäftsführer und Inhaber, die über einen Verkauf nachdenken. Sie zeigt am Beispiel eines erfundenen Unternehmens die Software, mit der ein Unternehmen verkaufsfertig wird.
 
-Dieses Repo ist privat. Das offene Konzept für das Handwerk liegt getrennt in `meisterwerk-ai`.
+Das offene Konzept für das Handwerk liegt getrennt in [`meisterwerk-ai`](https://github.com/HankRaiden/meisterwerk-ai).
 
 ## Starten
 
@@ -24,7 +24,6 @@ npm run test:browser   # Durchläufe im Browser (braucht Google Chrome)
 | `web/daten/` | Formel, Maßnahmen, Käuferbrille, die fünf Schritte, Beispielunternehmen |
 | `supabase/` | Tabellen und Funktionen für Kontaktanfragen und Startzähler |
 | `werkzeug/` | lokaler Server, Erzeugung der Vergleichswerte |
-| `docs/` | Spezifikation und Umsetzungsplan |
 
 ## Grundsätze
 
