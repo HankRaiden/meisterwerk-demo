@@ -43,7 +43,7 @@ function zeichne(el, k, fehler = '') {
   };
 
   fuege(el, h('div', { class: 'seite', data: { stundenplan: true } },
-    h('header', { class: 'seitenkopf' },
+    h('header', { class: 'seitenkopf', data: { tour: 'woche' } },
       h('p', { class: 'vorzeile' }, 'Im Alltag · Meine Woche'),
       h('h1', null, offen > 0 ? `Der Plan gibt Ihnen ${std(w.zurueck)} Stunden pro Woche zurück.` : `Sie haben ${std(w.zurueck)} Stunden pro Woche zurückgewonnen.`),
       h('p', { class: 'einleitung' }, 'Was das Unternehmen unabhängiger macht, nimmt Ihnen Arbeit ab. Hier steht, wie viele Stunden pro Woche. Das gilt auch, wenn Sie nie verkaufen.')),

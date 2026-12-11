@@ -1,0 +1,107 @@
+[
+  {
+    "nr": 1,
+    "titel": "Sie sehen, wo Ihr Unternehmen steht",
+    "nutzen": "Ein Blick genügt, und Sie wissen, wie weit Ihr Unternehmen für einen Verkauf vorbereitet ist.",
+    "text": "Die Formel hat fünf Felder. Gefüllt heißt belegt, schraffiert heißt nur gesagt. Die Tour zeigt in 13 kurzen Schritten, was Sie davon haben.",
+    "route": "cockpit",
+    "ziel": "formel"
+  },
+  {
+    "nr": 2,
+    "titel": "Sie sehen Ihr Unternehmen wie ein Käufer",
+    "nutzen": "Sie erkennen, was ein Käufer als belegt anerkennt und was für ihn nur eine Behauptung ist.",
+    "text": "Der Exit-Score fasst sechs Messgrößen in einer Zahl von 0 bis 100 zusammen. Die zweite Zahl zeigt, wie viel davon belegt ist. Für einen Käufer zählt die zweite.",
+    "route": "exit-score",
+    "ziel": "score"
+  },
+  {
+    "nr": 3,
+    "titel": "Sie sehen, was es beim Preis ausmacht",
+    "nutzen": "Sie sehen in Euro, was fehlende Vorbereitung beim Preis kosten kann.",
+    "text": "Der Preishebel rechnet mit Ihren Annahmen. Das ist ein Rechenbeispiel und keine Unternehmensbewertung. Jede Annahme können Sie ändern.",
+    "route": "preishebel",
+    "ziel": "preis"
+  },
+  {
+    "nr": 4,
+    "titel": "Sie prüfen, ob Ihr Betrieb ohne Sie läuft",
+    "nutzen": "Sie wissen vor dem Urlaub, wer Sie vertritt und wo noch eine zweite Person fehlt.",
+    "text": "Hier steht, wer wen vertritt. Der Urlaubstest macht aus einer Aussage einen Beleg. Planen Sie zum Ausprobieren einen neuen Urlaubstest.",
+    "route": "schritt/1",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 5,
+    "titel": "Sie sehen, wie viel Zeit Sie zurückgewinnen",
+    "nutzen": "Sie sehen, wie viele Stunden pro Woche Ihnen der Plan abnehmen kann, auch wenn Sie nie verkaufen.",
+    "text": "Was Ihr Unternehmen unabhängiger macht, nimmt Ihnen Arbeit ab. Die Stunden hier sind Schätzungen aus dem Beispiel. Mit Ihren Zahlen tragen Sie Ihre eigene Woche ein.",
+    "route": "woche",
+    "ziel": "woche"
+  },
+  {
+    "nr": 6,
+    "titel": "Sie wissen, was als Nächstes dran ist",
+    "nutzen": "Sie fangen mit dem an, was am meisten bewirkt, und nicht mit Nebensachen.",
+    "text": "Der Plan ordnet die Maßnahmen nach Wirkung je Arbeitstag. Haken Sie unten eine Maßnahme ab. Score, Abschlag und Ihre Stunden bewegen sich mit.",
+    "route": "aktionsplan",
+    "ziel": "plan"
+  },
+  {
+    "nr": 7,
+    "titel": "Sie kennen Absagegründe, bevor es zählt",
+    "nutzen": "Sie erfahren früh, woran ein Verkauf scheitern kann, und haben Zeit, es zu ändern.",
+    "text": "Die Käuferbrille prüft sieben Gründe, aus denen ein Käufer absagen kann, auch bei gutem Score. Jeder Punkt trifft zu, trifft nicht zu oder ist noch ungeklärt.",
+    "route": "kaeuferbrille",
+    "ziel": "brille"
+  },
+  {
+    "nr": 8,
+    "titel": "Ihr Wissen bleibt im Betrieb",
+    "nutzen": "Was heute nur in Ihrem Kopf steckt, steht aufgeschrieben, und Ihr Nachfolger kann damit arbeiten.",
+    "text": "Hier diktiert jemand einen Ablauf, und die Software schreibt ihn auf. Drücken Sie „Ablauf diktieren“ und geben Sie den Entwurf frei.",
+    "route": "schritt/2",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 9,
+    "titel": "Sie zeigen, welcher Umsatz schon feststeht",
+    "nutzen": "Sie sehen, welcher Teil Ihres Umsatzes vertraglich feststeht und mit welchen Stammkunden er wachsen kann.",
+    "text": "Ein Käufer rechnet mit dem Umsatz, der schon vertraglich feststeht. Hier stehen die Stammkunden, die noch keinen Vertrag haben. Bieten Sie einem davon einen Vertrag an.",
+    "route": "schritt/3",
+    "ziel": "werkzeug"
+  },
+  {
+    "nr": 10,
+    "titel": "Sie wissen, wann Sie anfangen müssen",
+    "nutzen": "Sie sehen, wann Sie beginnen müssen, damit Ihr Wunschtermin erreichbar bleibt.",
+    "text": "Der Fahrplan rechnet vom Wunschtermin zurück: Vorbereitung, Nachweis, Verkauf. Auch die Dauern sind Annahmen, die Sie ändern können.",
+    "route": "fahrplan",
+    "ziel": "fahrplan"
+  },
+  {
+    "nr": 11,
+    "titel": "Ihr Team zieht mit",
+    "nutzen": "Ihr Team arbeitet am Plan mit, und in seiner Ansicht steht nichts vom Verkauf.",
+    "text": "So sieht Ihr Team dieselbe Software: nur, was heute zu tun ist. Eine dritte Sicht zeigt einem Käufer nur, was belegt ist.",
+    "route": "heute",
+    "ziel": "team",
+    "sicht": "team"
+  },
+  {
+    "nr": 12,
+    "titel": "Sie geben dem Käufer alles in einer Mappe",
+    "nutzen": "Wenn ein Käufer fragt, liegt alles Belegte schon in einer Mappe bereit.",
+    "text": "Was noch nicht belegt ist, steht offen als Lücke darin. Drücken Sie „Übergabemappe erstellen“.",
+    "route": "uebergabemappe",
+    "ziel": "mappe"
+  },
+  {
+    "nr": 13,
+    "titel": "Jetzt mit Ihren eigenen Zahlen",
+    "nutzen": "In drei kurzen Blättern sehen Sie Ihren eigenen Stand, und Ihre Zahlen bleiben in Ihrem Browser.",
+    "text": "Alles, was Sie gesehen haben, rechnet dann mit Ihren Zahlen. Wenn Sie über Ihr Ergebnis sprechen wollen, führt „Kontakt“ zum Gespräch.",
+    "route": "meine-zahlen",
+    "ziel": "zahlen"
+  }
+]

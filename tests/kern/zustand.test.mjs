@@ -19,7 +19,7 @@ function ablageMit(inhalt) {
 }
 
 test('ladeStamm liefert Stammdaten und Beispiel', () => {
-  assert.deepEqual(Object.keys(stamm).sort(), ['beispiel', 'formel', 'kaeuferbrille', 'massnahmen', 'pakete', 'schritte', 'tour', 'unterlagen', 'werk', 'woerter']);
+  assert.deepEqual(Object.keys(stamm).sort(), ['beispiel', 'formel', 'kaeuferbrille', 'massnahmen', 'pakete', 'schritte', 'tour', 'tour-nutzen', 'unterlagen', 'werk', 'woerter']);
   assert.deepEqual(Object.keys(stamm.beispiel).sort(), ['ablaeufe', 'kaeuferbrille', 'kennzahlen', 'marktstellung', 'unternehmen', 'vertraege', 'vertretung']);
 });
 

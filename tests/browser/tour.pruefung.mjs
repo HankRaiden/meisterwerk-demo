@@ -1,3 +1,4 @@
+// Demo-Tour, Fassung 1 (Aufruf mit ?tour=1): dreizehn Schritte in der Reihenfolge der Spec.
 import assert from 'node:assert/strict';
 import { json } from '../hilfe.mjs';
 
@@ -23,13 +24,13 @@ export async function pruefe(t) {
   }
 
   // Direktaufruf eines anderen Bildschirms: Die Tour drängt sich nicht auf.
-  await t.oeffne('/demo#/aktionsplan');
+  await t.oeffne('/demo?tour=1#/aktionsplan');
   assert.equal(await karteDa(), false);
   assert.equal(await t.js('location.hash'), '#/aktionsplan');
   assert.equal(await t.sichtbar('[data-aktion="tour-starten"]'), true);
 
   // Erstes Öffnen des Cockpits: Die Tour startet von selbst.
-  await t.oeffne('/demo#/cockpit');
+  await t.oeffne('/demo?tour=1#/cockpit');
   await t.warteAuf(KARTE);
   await pruefeSchritt(1);
   assert.equal(await t.sichtbar('[data-aktion="tour-zurueck"]'), false, 'im ersten Schritt gibt es kein Zurück');
@@ -50,7 +51,7 @@ export async function pruefe(t) {
   await pruefeSchritt(13);
 
   // Neuladen mitten in der Tour: Die Karte ist wieder da, die Adresse bleibt.
-  await t.oeffne('/demo#/aktionsplan');
+  await t.oeffne('/demo?tour=1#/aktionsplan');
   assert.equal(await karteDa(), true);
   await zaehler(13);
   assert.equal(await t.js('location.hash'), '#/aktionsplan');
@@ -68,14 +69,14 @@ export async function pruefe(t) {
   assert.match(await t.text('[data-meldung]'), /Tour beendet/);
 
   // Einmal gesehen, startet sie nicht noch einmal von selbst.
-  await t.oeffne('/demo#/cockpit');
+  await t.oeffne('/demo?tour=1#/cockpit');
   assert.equal(await karteDa(), false);
 
   // Neu starten über das Menü. Beenden in der Team-Sicht führt zurück zum Inhaber.
   await t.klick('[data-aktion="tour-starten"]');
   await pruefeSchritt(1);
   await t.js(`(() => { const s = JSON.parse(localStorage.getItem('mw:zustand:v1')); s.tour.schritt = 10; localStorage.setItem('mw:zustand:v1', JSON.stringify(s)); })()`);
-  await t.oeffne('/demo#/fahrplan');
+  await t.oeffne('/demo?tour=1#/fahrplan');
   await pruefeSchritt(10);
   await t.klick('[data-aktion="tour-weiter"]');
   await pruefeSchritt(11);
@@ -86,7 +87,7 @@ export async function pruefe(t) {
 
   // Am Handy liegt die Karte über der unteren Leiste und verdeckt den Anfang des Ziels nicht.
   await t.leereSpeicher();
-  await t.oeffne('/demo#/cockpit', 390);
+  await t.oeffne('/demo?tour=1#/cockpit', 390);
   await t.warteAuf(KARTE);
   for (let i = 1; i <= 13; i++) {
     if (i > 1) await t.klick('[data-aktion="tour-weiter"]');

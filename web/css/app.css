@@ -826,6 +826,36 @@ html[data-tour-laeuft] .seite { padding-bottom: calc(var(--raum-16) + 220px); }
   html[data-tour-laeuft] .meldung { top: calc(var(--kopf-hoehe) + 12px); bottom: auto; }
 }
 
+/* Fassung 2: nach Nutzen. Größere Schrift für Leser über 60; die Erklärung klappt auf. */
+.tourkarte[data-fassung="2"] .tour-inhalt { gap: var(--space-2); }
+.tourkarte[data-fassung="2"] .tour-zaehler { font-size: 14px; letter-spacing: 0.02em; text-transform: none; }
+.tourkarte[data-fassung="2"] .tour-titel { font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.tour-nutzen { font-size: 17px; line-height: 1.45; font-weight: 500; text-wrap: pretty; }
+.tour-nutzen[hidden], .tour-mehr[hidden] { display: none; }
+.tour-mehr { margin: 0; }
+.tour-mehr > summary {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; list-style: none;
+  font-family: var(--font-heading); font-weight: 600; font-size: 16px;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.tour-mehr > summary::-webkit-details-marker { display: none; }
+.tour-mehr > summary::before { content: '+'; display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; font-size: 15px; line-height: 1; text-decoration: none; }
+.tour-mehr[open] > summary::before { content: '–'; }
+.tour-mehr > summary:focus-visible { outline: 2px solid var(--color-bg); outline-offset: 2px; }
+.tourkarte[data-fassung="2"] .tour-satz { font-size: 16px; line-height: 1.5; padding-bottom: var(--space-1); }
+html[data-schrift="gross"] .tourkarte[data-fassung="2"] { zoom: 1.12; }
+/* Die gemessene Höhe enthält die große Schrift schon. */
+html[data-tour-laeuft][data-tour-fassung="2"] .seite { padding-bottom: calc(var(--tourkarte-hoehe, 320px) + 140px); }
+@media (max-width: 899.98px) {
+  .tourkarte[data-fassung="2"] .tour-titel { font-size: 22px; }
+  .tour-nutzen { font-size: 16px; }
+}
+@media (max-height: 520px) {
+  .tourkarte[data-fassung="2"] { gap: var(--space-1); padding-bottom: var(--space-1); }
+  .tourkarte[data-fassung="2"] .tour-inhalt { gap: 2px; padding-top: var(--space-1); }
+  .tourkarte[data-fassung="2"] .tour-titel { font-size: 20px; }
+}
+
 /* ── Übergang beim ersten Öffnen ────────────────────────────────────── */
 .uebergang { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--color-bg); pointer-events: none; animation: ue-blende 1.05s ease-in both; }
 .uebergang > * { grid-area: 1 / 1; }

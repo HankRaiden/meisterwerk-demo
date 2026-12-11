@@ -8,6 +8,7 @@ import { erzeugeRouter } from './router.js';
 import { zeichneSchale, aktualisiereSchale, erzeugeMelder } from './schale.js';
 import { h, leere, fuege } from './dom.js';
 import { erzeugeTour } from './tour.js';
+import { tourFassung } from './tour-fassung.js';
 import { hatZugang, reicheNach } from './zugang.js';
 import { spieleUebergang } from './uebergang.js';
 import { verbindung, geraetetyp } from './verbindung.js';
@@ -103,7 +104,8 @@ async function starte() {
     befehle: {},
   };
 
-  const tour = erzeugeTour(stamm.tour, { wurzel, speicher, geheZu: route => router.geheZu(route), route: () => k.route, melde: text => k.melde(text) });
+  const fassung = tourFassung(window.location.search);
+  const tour = erzeugeTour(fassung === 2 ? stamm['tour-nutzen'] : stamm.tour, { fassung, wurzel, speicher, geheZu: route => router.geheZu(route), route: () => k.route, melde: text => k.melde(text) });
   k.befehle.tourStarten = () => tour.starte();
 
   wendeSchemaAn(k.zustand.schema); wendeSchriftAn(k.zustand.schrift);
